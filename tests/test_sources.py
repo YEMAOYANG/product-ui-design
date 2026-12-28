@@ -1,6 +1,5 @@
 """Exercise release selection and optional downloads entirely in memory."""
 import io
-import json
 from pathlib import Path
 import stat
 import sys
@@ -51,15 +50,36 @@ class SourceTests(unittest.TestCase):
                 sources.unpack(snapshot({path: None if "symlink" in path else "x"}), self.path, ["id"])
         self.assertFalse((self.path / "outside").exists())
 
+    def test_release_redirect_uses_public_page_without_rest_quota(self):
+        url = f"https://github.com/{sources.ORIGIN}/releases"
+        with patch.object(sources.urllib.request, "urlopen") as get:
+            get.return_value.__enter__.return_value.geturl.return_value = url + "/tag/v2.0.1"
+            self.assertEqual(sources.latest_tag(), "v2.0.1")
+            self.assertEqual(get.call_args.args[0].full_url, url + "/latest")
+
+    def test_unexpected_release_redirect_is_rejected_before_download(self):
+        base = f"https://github.com/{sources.ORIGIN}/releases/tag/"
+        for target in (base + "v2.0.1/../main", base + "v2.0.1-rc1", base + "main",
+                       base.replace("github.com/", "example.org/") + "v2.0.1",
+                       base.replace(sources.ORIGIN, "other/project") + "v2.0.1"):
+            with self.subTest(target=target), patch.object(sources.urllib.request, "urlopen") as get, \
+                    patch.object(sources, "fetch") as fetch:
+                get.return_value.__enter__.return_value.geturl.return_value = target
+                with self.assertRaises(ValueError):
+                    sources.release(self.path)
+                fetch.assert_not_called()
+
     def test_release_ignores_executable_wrappers(self):
         files = {"VERSION": "1.2.3", "tools/manage.py": "ignored", "install.command": "ignored",
                  "skills/product-ui-design/SKILL.md": "skill", "examples/AGENTS.ui.md": "instructions"}
-        with patch.object(sources, "fetch", side_effect=[json.dumps({"tag_name": "v1.2.3"}), snapshot(files)]):
+        with patch.object(sources, "latest_tag", return_value="v1.2.3"), \
+                patch.object(sources, "fetch", return_value=snapshot(files)):
             sources.release(self.path)
         self.assertEqual({p.name for p in self.path.iterdir()}, {"VERSION", "skills", "examples"})
 
     def test_release_version_must_match_tag(self):
-        with patch.object(sources, "fetch", side_effect=[json.dumps({"tag_name": "v1.2.3"}), snapshot({"VERSION": "1.2.2"})]):
+        with patch.object(sources, "latest_tag", return_value="v1.2.3"), \
+                patch.object(sources, "fetch", return_value=snapshot({"VERSION": "1.2.2"})):
             with self.assertRaises(ValueError):
                 sources.release(self.path)
 

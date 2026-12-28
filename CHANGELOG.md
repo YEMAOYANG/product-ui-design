@@ -1,5 +1,11 @@
 # Changelog · 更新记录
 
+## 2.0.1
+
+在线更新通过本仓库的最新发行页定位正式版本，避免受 GitHub 匿名 REST API 限额影响。仍会核对仓库、标签、包内版本和专项摘要。2.0.0 用户请重新下载压缩包，以获得新版更新器。
+
+The updater follows this repository's latest release page without requiring GitHub REST API quota. It checks the repository, stable tag, package version and companion digests. Download a fresh ZIP to replace the 2.0.0 updater.
+
 ## 2.0.0
 
 - 只发布一个完整版。主技能和 30 个带来源及许可证的专项随包离线安装，另检测 6 种外部能力。按任务选择需要的设计、动效、工程和验收方法。

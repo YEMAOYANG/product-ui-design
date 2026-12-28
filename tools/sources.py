@@ -1,6 +1,5 @@
 """Read bounded GitHub archives. Never execute code from a download."""
 import io
-import json
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -74,11 +73,23 @@ def optional(item, tmp):
     return tmp / path
 
 
-def release(tmp):
-    meta = json.loads(fetch(f"https://api.github.com/repos/{ORIGIN}/releases/latest", 2_000_000))
-    tag = meta["tag_name"]
+def latest_tag():
+    """Read GitHub's stable release redirect without consuming REST API quota."""
+    releases = f"https://github.com/{ORIGIN}/releases"
+    request = urllib.request.Request(releases + "/latest", headers={"User-Agent": "product-ui-design"})
+    with urllib.request.urlopen(request, timeout=40) as response:
+        target = response.geturl()
+    prefix = releases + "/tag/"
+    if not target.startswith(prefix):
+        raise ValueError("Unexpected GitHub release destination")
+    tag = target[len(prefix):]
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise ValueError("Cannot interpret release tag")
+    return tag
+
+
+def release(tmp):
+    tag = latest_tag()
     content = fetch(f"https://codeload.github.com/{ORIGIN}/zip/refs/tags/{tag}")
     unpack(content, tmp, ["skills/product-ui-design", "examples/AGENTS.ui.md", "tools/catalog.json", "companions", "VERSION"])
     if tag != "v" + (tmp / "VERSION").read_text(encoding="utf-8").strip():
