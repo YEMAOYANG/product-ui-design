@@ -50,9 +50,42 @@ python3 tools/manage.py install --agent all --with-rules
 
 The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a nonempty `AGENTS.override.md`. The installer leaves Claude and Gemini instruction files alone. Restart the host if discovery needs refreshing. [Paths, permissions and verification](docs/compatibility.md). Network access, image generation, browser control and device testing depend on the host.
 
+## How v2.2.0 handles design at any scale
+
+“Polish this area,” “The transition feels abrupt,” and “What effects would work here?” all start the workflow. You can describe the problem in your own words and leave reference discovery to the agent.
+
+1. **Start from intent.** New products, rebuilds, individual pages, local visual changes and single-component effects qualify. Typo corrections, known defects and straightforward reuse can stay small. Offline, static-only, approved-design and review-only requests retain their scope.
+2. **Separate the task, the visuals and the motion.** Look for comparable products by goal and device. Search across industries by visible object, trigger and state change. Search in Chinese and English, inspect at least one actual interface from China and one international counterpart, compare at least three relevant motion candidates and play or operate at least one. Copy, indexes, source code and stills cannot establish how an interaction moves.
+3. **Apply specialist guidance.** Use at least one visual and one motion specialist selected for the platform, stage and problem. When the host exposes only files, read each selected guide in full and apply the relevant steps. Explain what each changed.
+4. **Check before drawing.** Check the [evidence record](skills/product-ui-design/references/design-evidence.md), share useful links and describe observed details and trade-offs. Fill gaps and disclose restrictions. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before development. Local changes keep the requested scope.
+5. **Replay and refine.** Test the preview and implementation separately. Compare start, middle, end, occlusion, timing, settling, rapid reversals and reduced motion. Check the approved design decisions and real task outcomes, then fix and retest.
+
+| Request | Research focus | What to verify |
+| --- | --- | --- |
+| Keep my place when the sidebar folds | Active markers and label timing | Rapid reversals preserve the current destination |
+| Smooth out a chart update | Object identity, sorting and scale | Values, labels and focus stay aligned after filtering |
+| Make form feedback clearer | Inline validation, pending and error states | Feedback follows real responses and retries keep input |
+| Give the homepage character | Composition, materials, depth and scroll rhythm | The message and main action still work without effects |
+
+### Using Stringers
+
+The [design skills directory](https://stringers.io/skills/) helps shortlist UI, motion, graphic and video skills. Review reports, limitations, licensing clues and related bundled skills. [Motion](https://stringers.io/motion/) helps locate live demos and recordings. [Brand and interface references](skills/product-ui-design/references/stringers.md) provide additional context. Try other terms and sources when matches are weak. Public indexes may cover fewer items than the site. The suite still ships 30 specialists. It does not copy gallery assets or auto-install third-party results.
+
+Run these independent examples from the lead skill folder. On Windows use `py -3` in place of `python3`. Both search helpers fetch a public index only with `--online`, match terms locally and accept `--file` for saved indexes. [Skill search](skills/product-ui-design/references/stringers-skills.md) defaults to the bundled catalog. [Motion search](skills/product-ui-design/references/motion-discovery.md) requires a source. For general web research use public, non-identifying terms.
+
+```sh
+python3 -B scripts/find_stringers_skills.py chart data --category ui --online
+python3 -B scripts/find_motion.py "search morph" --online
+python3 -B scripts/route_skills.py component preview sequence --read
+python3 -B scripts/check_design_evidence.py --stage design /path/to/brief.json
+python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
+```
+
+Pass JSON on standard input or keep the record outside the project. Exit codes are `0` for complete records, `1` for missing evidence or a mismatch, `2` for invalid input and `3` for limited coverage. The checker cannot establish that the agent watched a demo, matched the design or received approval. Execution depends on host skill, browsing and runtime access.
+
 ## From the first request to a verified build
 
-Try “Redesign the workflow dashboard so the on-call team can find out why a run failed.” New products and full redesigns default to a preview and approval step. Reviews are read-only. Small fixes usually follow the existing components. You can explicitly skip the preview or supply a final design for implementation.
+Try “Redesign the workflow dashboard so the on-call team can find out why a run failed.” New products and full redesigns default to a preview and approval step. Reviews are read-only. Routine fixes use existing components. Visual polish still starts with research. You can explicitly skip the preview or supply a final design for implementation.
 
 1. **Find the hardest step.** The agent checks who makes the decision, on which device, and how the current screens, components, theme and `DESIGN.md` support them. For a redesign it traces entry points, deep links, permissions, shortcuts and outcomes. Can the user see the action, perform it and verify the result?
 2. **Research the task.** Before choosing a layout, the agent searches in Chinese and English and examines comparable products in China and elsewhere through live interfaces, official screenshots or demos. It compares what draws attention, how close actions are to results and how users recover from errors. It links the most useful examples and explains which ideas influenced the design. Searches omit private details. Offline work uses local evidence and identifies gaps.
@@ -147,6 +180,8 @@ python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/appro
 ```
 
 ## Updates, duplicate cleanup and recovery
+
+**Updates are manual.** No scheduled jobs, background checks or automatic replacements. From the extracted release run `python3 -B tools/manage.py update --agent codex --verify`. The installer preserves existing personal instructions. If they exempt local creative work from research, merge the [updated example](examples/AGENTS.ui.md).
 
 - **Inspect.** `python3 tools/manage.py doctor --agent all` checks skill directories, the six external integrations and Pillow. Preview changes with `--dry-run`.
 - **Update.** `python3 tools/manage.py update --agent codex` fetches the latest stable suite. Use `--local` to apply a downloaded copy offline. Specify the original target when using another host. Download a fresh ZIP to update launchers and management code.

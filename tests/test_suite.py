@@ -66,6 +66,55 @@ class SuiteTests(unittest.TestCase):
         self.assertIn("fixing-accessibility", review)
         self.assertNotIn("site-md", review)
 
+    def test_component_requires_design_motion_and_reads_selected_guides(self):
+        names = routes.choose("component", "preview", ["sequence"])
+        self.assertEqual(names, ["interface-design", "motion-design", "choreograph"])
+        guides = routes.read_guides(routes.resolve(names, [ROOT / "companions"]))
+        for name in names:
+            self.assertEqual(guides[name]["text"],
+                             (ROOT / "companions" / name / "SKILL.md").read_text(encoding="utf-8-sig"))
+        review = routes.choose("component", "review", ["motion-review"])
+        self.assertIn("improve-animations", review)
+        self.assertIn("fixing-motion-performance", review)
+
+    def test_specialists_follow_the_surface_and_interaction(self):
+        examples = [
+            ("component", ["motion", "a11y"], {"interface-design", "animate", "fixing-accessibility"}),
+            ("product", ["data", "sequence"], {"ui-ux-pro-max", "choreograph"}),
+            ("site", ["brand", "scroll"], {"design-taste-frontend", "gsap-scrolltrigger"}),
+            ("mobile", ["ios"], {"apple-design", "mobile-native"}),
+            ("desktop", ["edge"], {"harden", "interface-design"}),
+        ]
+        for surface, needs, expected in examples:
+            with self.subTest(surface=surface, needs=needs):
+                names = routes.choose(surface, "preview", needs)
+                self.assertTrue(expected.union({"motion-design"}).issubset(names))
+                self.assertEqual("gsap-scrolltrigger" in names, "scroll" in needs)
+                guides = routes.read_guides(routes.resolve(names, [ROOT / "companions"]))
+                external = {"awesome-design-md"} if surface == "site" else set()
+                self.assertEqual({k for k, g in guides.items() if g is None}, external)
+                for name in set(names) - external:
+                    self.assertEqual(guides[name]["text"],
+                                     (ROOT / "companions" / name / "SKILL.md").read_text(encoding="utf-8-sig"))
+                if external:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        file = Path(tmp) / "awesome-design-md" / "SKILL.md"
+                        file.parent.mkdir()
+                        file.write_text("---\nname: awesome-design-md\n---\nBrand reference", encoding="utf-8")
+                        both = routes.resolve(names, [ROOT / "companions", Path(tmp)])
+                        loaded = routes.read_guides(both)
+                        self.assertTrue(all(g and g["text"].strip() for g in loaded.values()))
+                        self.assertEqual(loaded["awesome-design-md"]["text"], file.read_text(encoding="utf-8"))
+
+    def test_route_respects_disabled_guides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp)
+            file = ROOT / "companions/animate/SKILL.md"
+            (config / "config.toml").write_text("[[skills.config]]\npath = " + json.dumps(str(file)) +
+                                                 "\nenabled = false\n", encoding="utf-8")
+            paths = routes.resolve(["animate"], [ROOT / "companions"], routes.disabled_paths(config))
+            self.assertEqual(routes.read_guides(paths), {"animate": None})
+
     def test_duplicate_prefers_active_copy_and_keeps_settings(self):
         with tempfile.TemporaryDirectory() as tmp:
             host = Path(tmp).resolve()

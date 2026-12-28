@@ -1,0 +1,174 @@
+"""Check a design evidence record offline. This is not visual verification or user approval."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+
+
+# Only design and motion instructions can fill these two roles.
+ROLES = {
+    "design": set("design-taste-frontend interface-design baseline-ui improve-ui ui-ux-pro-max "
+                  "adapt apple-design mobile-native web-design-guidelines impeccable "
+                  "frontend-design enhance-prompt".split()),
+    "motion": set("motion-design animate animate-expo choreograph improve-animations "
+                  "animation-vocabulary fixing-motion-performance".split()),
+}
+
+
+def text(value):
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    return "" if value.casefold() in {"todo", "tbd", "n/a", "...", "-", "待补", "待定", "未验证"} else value
+
+
+def local_file(value, base):
+    # Reject UNC and URL-shaped paths before a filesystem lookup. Keep drive paths.
+    if (not value or value.replace("\\", "/").startswith("//")
+            or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]+:", value)):
+        return None
+    path = base / Path(value).expanduser()
+    if str(path).replace("\\", "/").startswith("//"):
+        return None
+    if path.is_file():
+        return path.resolve()
+    return None
+
+
+def source(value, base, *, moving=False):
+    """Normalize public references for counting, without fetching URLs."""
+    address = text(value)
+    parsed = urlsplit(address)
+    suffix = Path(parsed.path).suffix.casefold()
+    if suffix in {".txt", ".md", ".json", ".tsv", ".csv", ".swift", ".js", ".tsx", ".ts", ".css"}:
+        return None
+    if moving and suffix in {".jpg", ".jpeg", ".bmp"}:
+        return None
+    if parsed.scheme in ("https", "http") and parsed.hostname:
+        return (parsed.hostname, parsed.port, parsed.path.rstrip("/"), parsed.query)
+    if address.startswith("attachment:") and text(address[11:]):
+        return address
+    return local_file(address, base)
+
+
+def skill_name(value, base):
+    name = text(value)
+    if Path(name).name != "SKILL.md":
+        return ""
+    path = local_file(name, base)
+    if not path or path.name != "SKILL.md":
+        return ""
+    with path.open(encoding="utf-8-sig") as f:
+        header = re.match(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", f.read(16384), re.S)
+    if not header:
+        return ""
+    names = re.findall(r"""(?m)^name:[ \t]*['"]?([\w.-]+)['"]?[ \t]*(?:#.*)?$""", header[1])
+    return names[0] if len(names) == 1 else ""
+
+
+def check(record, stage="design", base=None):
+    if not isinstance(record, dict) or stage not in ("design", "review"):
+        raise ValueError("Expected a JSON object and a design or review stage")
+    base = Path.cwd() if base is None else Path(base)
+    gaps = []
+    limits = record.get("limitations", [])
+    if not isinstance(limits, list) or not all(text(item) for item in limits):
+        raise ValueError("limitations must be a list of specific reasons")
+
+    def rows(key):
+        values = record.get(key, [])
+        if not isinstance(values, list) or not all(isinstance(v, dict) for v in values):
+            raise ValueError(f"{key} must be a list of objects")
+        return values
+
+    def require(obj, label, fields):
+        missing = [field for field in fields.split() if not text(obj.get(field))]
+        if missing:
+            gaps.append(f"{label} missing {', '.join(missing)}")
+
+    def sequence(obj, label):
+        if not isinstance(obj, dict):
+            raise ValueError(f"{label} must be an object")
+        if obj.get("kind") not in ("interactive", "video", "frames"):
+            gaps.append(f"{label} needs a live interaction, recording or continuous frames")
+        require(obj, label, "start middle end layers timing interrupt")
+        if len({text(obj.get(k)) for k in ("start", "middle", "end")}) == 1:
+            gaps.append(f"{label} needs separate observations of the motion phases")
+
+    require(record, "brief", "task business direction")
+    cases = {"cn": set(), "global": set()}
+    for i, case in enumerate(rows("visual")):
+        key = f"visual[{i}]"
+        require(case, key, "product layout take")
+        region, ref = case.get("region"), source(case.get("source"), base)
+        if region not in ("cn", "global") or not ref or case.get("kind") not in (
+                "page", "screenshot", "demo", "video"):
+            gaps.append(f"{key} needs a cn/global visual source, not copy or search results")
+        else:
+            cases[region].add((text(case.get("product")).casefold(), ref))
+    if not any(p != q and a != b for p, a in cases["cn"] for q, b in cases["global"]):
+        gaps.append("visual requires distinct cn and global products and sources")
+
+    candidates, observed = set(), []
+    for i, item in enumerate(rows("motion")):
+        key = f"motion[{i}]"
+        ref = source(item.get("source"), base, moving="seen" in item)
+        if not ref or not text(item.get("fit")):
+            gaps.append(f"{key} needs a source and fit")
+        else:
+            candidates.add(ref)
+        if "seen" in item:
+            sequence(item["seen"], key + ".seen")
+            observed.append(ref)
+    if len(candidates) < 3:
+        gaps.append("motion needs at least three distinct relevant candidates")
+    if not observed:
+        gaps.append("motion needs a selected candidate with seen observations")
+
+    applied = set()
+    for i, item in enumerate(rows("skills")):
+        role = item.get("role")
+        name = skill_name(item.get("path"), base)
+        if role in ("design", "motion") and text(item.get("use")) and (
+                name in ROLES[role] or (role == "motion" and name.startswith("gsap-"))):
+            applied.add(role)
+        else:
+            gaps.append(f"skills[{i}] needs a matching specialist SKILL.md and a concrete use")
+    for role in sorted(ROLES.keys() - applied):
+        gaps.append(f"skills missing applied {role} specialist")
+
+    mismatch = False
+    if stage == "review":
+        result = record.get("review", {})
+        sequence(result, "review")
+        require(result, "review", "target comparison replay reduced")
+        if len(observed) > 1 and source(result.get("reference"), base) not in observed:
+            gaps.append("review.reference must identify one observed motion source")
+        mismatch = result.get("matches") is False
+        if result.get("matches") is not True:
+            gaps.append("review needs a verified match after comparing motion with its reference")
+
+    status = "mismatch" if mismatch else "limited" if limits else "incomplete" if gaps else "complete"
+    return {"stage": stage, "status": status, "gaps": gaps, "limitations": limits,
+            "scope": "Record completeness only. Does not prove observation, fidelity or approval."}
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("record", nargs="?", default="-", help="UTF-8 JSON path or - for stdin")
+    cli.add_argument("--stage", choices=("design", "review"), default="design")
+    args = cli.parse_args()
+    try:
+        path = None if args.record == "-" else Path(args.record)
+        raw = sys.stdin.buffer.read() if path is None else path.read_bytes()
+        result = check(json.loads(raw.decode("utf-8-sig")), args.stage, path.parent if path else None)
+    except (ValueError, OSError, RuntimeError) as exc:
+        cli.error(str(exc))
+    print(json.dumps(result))
+    return {"complete": 0, "incomplete": 1, "mismatch": 1, "limited": 3}[result["status"]]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

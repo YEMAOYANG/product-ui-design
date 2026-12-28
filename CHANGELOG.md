@@ -1,5 +1,13 @@
 # Changelog · 更新记录
 
+## 2.2.0
+
+- 将主动调研扩展到局部美化与单组件创意。按用户目标、对象、触发和状态变化跨行业找参考。分别检查国内外界面、业务和动态资料。
+- 新增 Stringers 设计技能与动效只读检索。实际应用视觉与动效专项，设计前检查调研记录，预览与实装分别复验并精修。
+- 核心判断原则、先审稿再开发和手动更新保持不变。同步更新中英文说明与全局规则示例。
+- Creative changes of any size now start with bilingual research, separate interface and motion observations, and applied specialist guidance. Read-only Stringers helpers cover skill discovery and motion references.
+- Check evidence before design and replay transitions during preview and implementation review. The core principles, approval workflow and manual updates remain in place.
+
 ## 2.1.0
 
 在中英文首页添加一句话安装示例和 [AI 安装指南](INSTALL.md)。`install --verify` 和 `update --verify` 可在操作后核验主技能和 30 个专项。独立的 `verify` 只读取本机文件，遇到缺失、内容不匹配、重复副本或明确禁用的 Codex 路径时返回非零退出码。
