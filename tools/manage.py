@@ -43,6 +43,15 @@ def plain(path):
         raise ValueError(f"Linked path requires manual review: {path}")
 
 
+def runtime_cache(file):
+    return file.name in (".DS_Store", "Thumbs.db") or (
+        file.parent.name == "__pycache__" and file.suffix == ".pyc")
+
+
+def skip_runtime_cache(folder, names):
+    return [n for n in names if runtime_cache(Path(folder) / n) and (Path(folder) / n).is_file()]
+
+
 def inventory(folder, installed=False):
     files = {}
     plain(folder)
@@ -53,6 +62,8 @@ def inventory(folder, installed=False):
             continue
         if not file.is_file() or rel == RECEIPT:
             raise ValueError(f"Unexpected file: {file}")
+        if runtime_cache(file):
+            continue
         files[rel] = hashlib.sha256(file.read_bytes()).hexdigest()
     return files
 
@@ -91,7 +102,8 @@ def rule_plan(previous, root, remove, requested):
         if not original or old.count(original) != 1 or not original.lstrip().startswith(b"<!-- product-ui-design:begin -->"):
             raise ValueError(f"Your managed rule block changed. Review {file} before continuing.")
     elif NAME.encode() in old:
-        raise ValueError(f"Existing design rules in {file}. Omit --with-rules and merge manually.")
+        print(f"Existing personal design rules preserved: {file}")
+        return None, None
     if remove:
         result = old.replace(original, b"", 1)
         return None, (file, old, None if created and not result else result)
@@ -104,54 +116,6 @@ def rule_plan(previous, root, remove, requested):
     result = old.replace(original, block.encode(), 1) if managed else old + block.encode()
     details = {"file": str(file), "block": block, "prefix": prefix, "created": created}
     return details, None if old == result else (file, old if exists else None, result)
-
-
-def plan(agent, name, src, ver, root, command, with_rules):
-    dest = TARGETS[agent] / name
-    remove = command in ("remove", "uninstall")
-    if agent in LEGACY and not remove:
-        alt = LEGACY[agent] / name
-        if present(alt) and alt.resolve() != dest.resolve():
-            raise ValueError(f"Existing legacy copy: {alt}. Compare it before installing a second copy.")
-    current = {}
-    if present(dest):
-        plain(dest)
-        receipt = dest / RECEIPT
-        if not receipt.is_file():
-            raise ValueError(f"Unmanaged skill. No changes made to {dest}")
-        plain(receipt)
-        current = json.loads(receipt.read_text(encoding="utf-8"))
-        if current.get("name") != name or current.get("agent") != agent:
-            raise ValueError(f"Invalid receipt: {receipt}")
-        if inventory(dest, installed=True) != current.get("files"):
-            raise ValueError(f"Local edits detected in {dest}. Keep a copy and reconcile before updating or removing.")
-    elif remove:
-        print(f"{agent}: {name} is absent")
-        return None
-    elif command == "update":
-        raise ValueError(f"Not installed: {dest}. Use install first.")
-    rule_edit = details = None
-    if agent == "codex" and name == NAME:
-        details, rule_edit = rule_plan(current, root, remove, with_rules)
-    new = None
-    if not remove:
-        files = inventory(src)
-        if "SKILL.md" not in files:
-            raise ValueError(f"No SKILL.md found for {name}")
-        header = (src / "SKILL.md").read_text(encoding="utf-8-sig").split("---", 2)
-        if len(header) != 3 or not re.search(r"(?m)^name:\s*['\"]?" + re.escape(name) + r"""['"]?\s*$""", header[1]):
-            raise ValueError(f"Unexpected skill name in {src}")
-        new = dict(name=name, agent=agent, version=ver, files=files)
-        if details:
-            new["rules"] = details
-        if current == new and not rule_edit:
-            print(f"{agent}: {name} {ver} already installed")
-            return None
-        if current and command == "install" and current["files"] != files:
-            raise ValueError("A different version is installed. Use update or update --local.")
-        if command == "update" and tuple(map(int, ver.split("."))) < tuple(map(int, current["version"].split("."))):
-            raise ValueError("Refusing to downgrade this installation.")
-    return dest, src, new, current, rule_edit
 
 
 def write_rules(edit, backup):
@@ -177,44 +141,257 @@ def write_rules(edit, backup):
         Path(temp.name).unlink(missing_ok=True)
 
 
-def apply(change):
-    dest, src, new, current, rule_edit = change
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    backup = None
-    if current or (rule_edit and rule_edit[1] is not None):
-        BACKUPS.mkdir(parents=True, exist_ok=True)
-        prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
-        backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix=prefix))
-        print("Backup:", backup)
-    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".product-stage-") as temp:
-        staged = Path(temp) / dest.name
-        if new:
-            shutil.copytree(src, staged)
-            if inventory(staged) != new["files"]:
-                raise ValueError("Staging verification failed")
-            (staged / RECEIPT).write_text(json.dumps(new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        if current:
-            if inventory(dest, installed=True) != current["files"]:
-                raise ValueError("Concurrent skill modification")
-            dest.rename(backup / dest.name)
-        elif present(dest):
-            raise ValueError(f"Concurrent installation: {dest}")
-        placed = False
+def skill_name(directory):
+    file = directory / "SKILL.md"
+    if not file.is_file():
+        return None
+    plain(file)
+    text = file.read_text(encoding="utf-8-sig")[:32768]
+    header = re.match(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
+    if not header or len(re.findall(r"(?m)^name:", header[1])) != 1:
+        return None
+    match = re.search(r"""(?m)^name:[ \t]*(['"]?)([A-Za-z0-9_.-]+)\1[ \t]*(?:#.*)?$""", header[1])
+    return match[2] if match else None
+
+
+def disabled_codex_paths():
+    """Prefer the already enabled copy without editing the user's host settings."""
+    config = CONFIG / "config.toml"
+    if not config.is_file():
+        return set()
+    text = config.read_text(encoding="utf-8-sig")
+    try:
+        import tomllib
+    except ImportError:  # Standard Codex path entries on Python 3.9 and 3.10
+        result = set()
+        for section in re.split(r"(?m)^\s*\[\[skills\.config\]\]\s*$", text)[1:]:
+            section = re.split(r"(?m)^\s*\[", section, 1)[0]
+            match = re.search(r"""(?m)^\s*path\s*=\s*(['"])(.+?)\1\s*$""", section)
+            if match and re.search(r"(?m)^\s*enabled\s*=\s*false\s*$", section):
+                result.add(Path(match[2]).expanduser())
+        return result
+    return {Path(row["path"]).expanduser() for row in tomllib.loads(text).get("skills", {}).get("config", [])
+            if row.get("enabled") is False and "path" in row}
+
+
+def locations(agent, name):
+    """Never add a second copy when a recognized legacy or versioned folder exists."""
+    hits = []
+    for parent in dict.fromkeys([TARGETS[agent], LEGACY.get(agent, TARGETS[agent])]):
+        if not parent.is_dir():
+            continue
+        for folder in (parent / name, *sorted(parent.glob(name + "-[0-9]*"))):
+            if not present(folder):
+                continue
+            if folder.name != name and not re.fullmatch(re.escape(name) + r"-\d+(?:\.\d+)*(?:[-+][\w.-]+)?", folder.name):
+                continue
+            plain(folder)
+            if skill_name(folder) != name and not (
+                    not present(folder / "SKILL.md") and read_receipt(folder, name, agent)):
+                if folder.name == name:
+                    raise ValueError(f"Different or invalid skill at {folder}. No overwrite.")
+                continue
+            if not any(folder.samefile(other) for other in hits):
+                hits.append(folder)
+    disabled = disabled_codex_paths() if agent == "codex" and len(hits) > 1 else set()
+    hits.sort(key=lambda p: (p / "SKILL.md" in disabled, not (p / RECEIPT).is_file(), p.name != name))
+    return hits or [TARGETS[agent] / name]
+
+
+def signature(files):
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def read_receipt(folder, name, agent):
+    record = folder / RECEIPT
+    if not present(record):
+        return {}
+    plain(record)
+    data = json.loads(record.read_text(encoding="utf-8"))
+    if data.get("name") != name or data.get("agent") != agent:
+        raise ValueError(f"Receipt does not match {folder}")
+    return data
+
+
+def validate_name(name):
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+        raise ValueError(f"Invalid skill name: {name}")
+
+
+def bundle(root):
+    catalog = json.loads((root / "tools/catalog.json").read_text(encoding="utf-8"))
+    for name, info in catalog.items():
+        validate_name(name)
+        if name == NAME:
+            raise ValueError("Core cannot also be a companion")
+        if "bundle" not in info:
+            continue
+        source = root / "companions" / name
+        files = inventory(source)
+        if (skill_name(source) != name or "LICENSE" not in files
+                or not re.fullmatch(r"[0-9a-f]{40}", info.get("commit", ""))
+                or signature(files) != info["bundle"]):
+            raise ValueError(f"Invalid bundled skill: {name}")
+    return catalog
+
+
+def prior_path(original, dest):
+    # Only restore a backup belonging to the same host folder from our own backup tree.
+    key = original["key"]
+    if not re.fullmatch(r"\d{8}T\d{6}Z-[a-f0-9]{12}/\d+", key):
+        raise ValueError("Invalid backup key")
+    location = BACKUPS / key
+    location.resolve().relative_to(BACKUPS.resolve())
+    if original["dest"] != str(dest) or signature(inventory(location, True)) != original["digest"]:
+        raise ValueError(f"Original backup changed: {location}. Check it before uninstalling.")
+    return location
+
+
+def plan(agent, dest, name, src, ver, root, command, with_rules, companions, key):
+    remove = command in ("uninstall", "remove")
+    duplicate = command == "archive"
+    before = inventory(dest, True) if present(dest) else None
+    current = read_receipt(dest, name, agent)
+    if before is not None:
+        if (dest / ".git").exists() or dest.resolve() == src.resolve():
+            raise ValueError(f"Refusing to replace a source checkout: {dest}")
+    if remove and not current:
+        return None
+    edit = rules = original = None
+    if current:
+        original = current.get("original")
+    if duplicate and current.get("rules"):
+        raise ValueError(f"Duplicate manages its own global instructions: {dest}. Review first.")
+    if not duplicate and agent == "codex" and name == NAME:
+        rules, edit = rule_plan(current, root, remove, with_rules)
+    new = None
+    if duplicate:
+        src, files, action = None, None, "archive duplicate"
+    elif remove:
+        if before != current["files"]:
+            raise ValueError(f"Local edits in {dest}. Save or reconcile them before uninstalling.")
+        src = prior_path(original, dest) if original else None
+        files = inventory(src) if src else None
+        action = "restore" if src else "remove"
+    else:
+        if skill_name(src) != name:
+            raise ValueError(f"Skill name mismatch at {src}")
+        files = inventory(src)
+        new = dict(name=name, agent=agent, version=ver, files=files)
+        if name == NAME:
+            new["companions"] = companions
+            if current and tuple(map(int, ver.split("."))) < tuple(map(int, current["version"].split("."))):
+                raise ValueError("Refusing to downgrade an installed suite")
+        if rules:
+            new["rules"] = rules
+        if before is not None and not current:
+            original = {"key": key, "dest": str(dest), "digest": signature(before)}
+        if original:
+            new["original"] = original
+        if before == files and current == new and not edit:
+            return None
+        action = "backup + replace" if before is not None else "install"
+    print(f"{action:17} {dest}")
+    return dict(dest=dest, src=src, files=files, before=before, current=current,
+                new=new, edit=edit, key=key, agent=agent, name=name)
+
+
+def apply_all(plans):
+    """Stage all copies, then replace them as one rollback group on the same volume."""
+    if not plans:
+        print("No changes needed.")
+        return
+    import contextlib
+    targets = [c["dest"].resolve() for c in plans]
+    if len(set(targets)) != len(targets):
+        raise ValueError("Two targets resolve to the same folder")
+    backups = BACKUPS / plans[0]["key"].split("/")[0]
+    edits = [c["edit"] for c in plans if c["edit"]]
+    if len(edits) > 1:
+        raise ValueError("Multiple copies tried to manage the same instruction file")
+    history = []
+    with contextlib.ExitStack() as stack:
+        for c in plans:
+            dest = c["dest"]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            temp = stack.enter_context(tempfile.TemporaryDirectory(dir=dest.parent, prefix=".product-stage-"))
+            staged = c["staged"] = Path(temp) / dest.name
+            if c["src"]:
+                shutil.copytree(c["src"], staged, ignore=skip_runtime_cache if c["new"] else None)
+                if inventory(staged) != c["files"]:
+                    raise ValueError(f"Copy verification failed: {dest}")
+                if c["new"]:
+                    (staged / RECEIPT).write_text(json.dumps(c["new"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        existing = [c for c in plans if c["before"] is not None]
+        if existing or (edits and edits[0][1] is not None):
+            backups.mkdir(parents=True, exist_ok=False)
+            mapping = {c["key"].split("/")[-1]: str(c["dest"]) for c in existing}
+            (backups / "paths.json").write_text(json.dumps(mapping, indent=2), encoding="utf-8")
+            print("Backup:", backups)
         try:
-            if new:
-                staged.rename(dest)
-                placed = True
-            if rule_edit:
-                write_rules(rule_edit, backup)
-        except Exception:
-            if placed:
-                dest.rename(staged)
-            if current:
-                (backup / dest.name).rename(dest)
+            for c in plans:
+                dest = c["dest"]
+                saved = BACKUPS / c["key"]
+                if c["before"] is not None:
+                    if (inventory(dest, True) != c["before"]
+                            or read_receipt(dest, c["name"], c["agent"]) != c["current"]):
+                        raise ValueError(f"Concurrent skill modification: {dest}")
+                    dest.rename(saved)
+                elif present(dest):
+                    raise ValueError(f"Concurrent installation: {dest}")
+                history.append(c)
+                if c["src"]:
+                    c["staged"].rename(dest)
+            if edits:
+                write_rules(edits[0], backups)
+        except BaseException:
+            for c in reversed(history):
+                if c["src"] and not present(c["staged"]) and present(c["dest"]):
+                    c["dest"].rename(c["staged"])
+                if c["before"] is not None:
+                    (BACKUPS / c["key"]).rename(c["dest"])
             raise
-    print("Installed" if new else "Uninstalled", dest, new["version"] if new else "")
-    if rule_edit:
-        print("Updated Codex instructions:", rule_edit[0])
+    if edits:
+        print("Updated Codex instructions:", edits[0][0])
+    print(f"Completed {len(plans)} skill changes.")
+
+
+def suite(agents, command, root, with_rules=False, one=None, dry_run=False):
+    import uuid
+    catalog = bundle(root)
+    ver = version(root)
+    names = [n for n in catalog if "bundle" in catalog[n]]
+    if not names:
+        raise ValueError("Missing companion catalog")
+    if one and one not in names:
+        raise ValueError("Choose a bundled skill ID. See doctor.")
+    run = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
+    plans = []
+    for agent in agents:
+        selected = [one] if one else [NAME] + names
+        if command == "uninstall":
+            for dest in locations(agent, NAME):
+                for old in read_receipt(dest, NAME, agent).get("companions", []):
+                    validate_name(old)
+                    if old not in selected:
+                        selected.append(old)
+        for name in selected:
+            core = name == NAME
+            source = root / ("skills" if core else "companions") / name
+            pin = ver if core else catalog.get(name, {}).get("commit")
+            targets = locations(agent, name)
+            if command == "update" and core and not present(targets[0]):
+                raise ValueError(f"Install {name} for {agent} before updating it")
+            for index, dest in enumerate(targets):
+                operation = "archive" if index and command in ("install", "update", "add") else command
+                change = plan(agent, dest, name, source, pin, root, operation,
+                              with_rules and index == 0, names, f"{run}/{len(plans)}")
+                if change:
+                    plans.append(change)
+    if dry_run:
+        print(f"Preview only. {len(plans)} changes, no files written to skill or rule directories.")
+    else:
+        apply_all(plans)
 
 
 def doctor(agents, catalog):
@@ -222,6 +399,7 @@ def doctor(agents, catalog):
           "available" if importlib.util.find_spec("PIL") else "missing")
     for agent in agents:
         roots = [TARGETS[agent]]
+        disabled = disabled_codex_paths() if agent == "codex" else set()
         if agent in LEGACY:
             roots.append(LEGACY[agent])
         if agent == "codex":
@@ -237,12 +415,16 @@ def doctor(agents, catalog):
                     try:
                         front = entry.read_text(encoding="utf-8-sig")[:8192].split("---", 2)
                         match = re.search(r"""(?m)^name:\s*['"]?([\w.-]+)""", front[1]) if len(front) == 3 else None
-                        found.setdefault(match[1] if match else entry.parent.name, entry.parent)
+                        key = match[1] if match else entry.parent.name
+                        if key not in found or found[key] / "SKILL.md" in disabled:
+                            found[key] = entry.parent
                     except (OSError, UnicodeError):
                         print("Cannot read:", entry)
         for name, info in {NAME: {}, **catalog}.items():
             if name in found:
                 state = "present " + str(found[name])
+                if found[name] / "SKILL.md" in disabled:
+                    state += " (disabled in Codex)"
                 receipt = found[name] / RECEIPT
                 if receipt.is_file():
                     try:
@@ -250,7 +432,7 @@ def doctor(agents, catalog):
                     except (ValueError, KeyError, OSError):
                         state += " (invalid receipt)"
             else:
-                state = "missing" if name == NAME else ("optional: add " + name if "repo" in info else "optional: detect only")
+                state = "missing" if name == NAME else ("missing: bundled" if "bundle" in info else "external: detect only")
             print(f"  {name}: {state}")
 
 
@@ -261,6 +443,7 @@ def main():
     parser.add_argument("--agent", choices=[*TARGETS, "all"], default="codex")
     parser.add_argument("--with-rules", action="store_true", help="install the optional Codex UI instructions")
     parser.add_argument("--local", action="store_true", help="update from this checkout instead of the latest release")
+    parser.add_argument("--dry-run", action="store_true", help="preview changes without writing skills or rules")
     args = parser.parse_args()
     cmd = args.command
     agents = list(TARGETS) if args.agent == "all" else [args.agent]
@@ -270,29 +453,19 @@ def main():
     if args.local and cmd != "update":
         parser.error("--local is for update only")
     if cmd in ("add", "remove"):
-        if args.skill not in catalog or "repo" not in catalog[args.skill]:
+        if args.skill not in catalog or "bundle" not in catalog[args.skill]:
             parser.error("Choose an installable optional skill. See doctor.")
     elif args.skill:
         parser.error("Only add/remove take a skill ID")
     if cmd == "doctor":
-        doctor(agents, catalog)
+        doctor(agents, bundle(ROOT))
         return
-    with tempfile.TemporaryDirectory() as temp:
-        tmp = Path(temp)
-        root = sources.release(tmp) if cmd == "update" and not args.local else ROOT
-        name = args.skill or NAME
-        src = root / "skills" / NAME
-        ver = version(root)
-        if args.skill:
-            info = catalog[args.skill]
-            ver = info["commit"]
-            if cmd == "add":
-                print("Fetching", info["repo"], "at", ver, flush=True)
-                src = sources.optional(info, tmp)
-        plans = [plan(a, name, src, ver, root, cmd, args.with_rules) for a in agents]
-        for change in plans:
-            if change:
-                apply(change)
+    if cmd == "update" and not args.local:
+        with tempfile.TemporaryDirectory() as temp:
+            root = sources.release(Path(temp))
+            suite(agents, cmd, root, args.with_rules, args.skill, args.dry_run)
+    else:
+        suite(agents, cmd, ROOT, args.with_rules, args.skill, args.dry_run)
 
 
 if __name__ == "__main__":

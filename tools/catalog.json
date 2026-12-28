@@ -1,24 +1,275 @@
 {
-  "ui-ux-pro-max": {
-    "purpose": "Look up UX guidelines, palettes, chart types and typography.",
-    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-    "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
-    "path": ".claude/skills/ui-ux-pro-max",
-    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max"
-  },
-  "design-taste-frontend": {
-    "purpose": "Plan the art direction and composition of a brand site or portfolio.",
-    "repo": "Leonxlnx/taste-skill",
-    "commit": "73adb37611dbaf84d996d01131ab90f711947383",
-    "path": "skills/taste-skill",
-    "url": "https://github.com/Leonxlnx/taste-skill/tree/73adb37611dbaf84d996d01131ab90f711947383/skills/taste-skill"
+  "adapt": {
+    "repo": "pbakaus/impeccable",
+    "commit": "3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8",
+    "path": ".claude/skills/adapt",
+    "license": "Apache-2.0",
+    "purpose": "Adapt layouts and interactions to screen sizes and device capabilities.",
+    "url": "https://github.com/pbakaus/impeccable/tree/3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8/.claude/skills/adapt",
+    "bundle": "a795ee7b19792a3e438fa433c8b78e6b393fc4791a6922779ca087d2af5c77d7"
   },
   "animate": {
     "purpose": "Design and implement motion for web interactions.",
     "repo": "emilkowalski/skills",
     "commit": "f1090bec277140d02ed202440185ad9d02ac1490",
     "path": "skills/animate",
-    "url": "https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/animate"
+    "url": "https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/animate",
+    "license": "MIT",
+    "bundle": "cc3c50e854966021d9667496aa8add67083f5f02a082d8ba8626b89123b1f152"
+  },
+  "animate-expo": {
+    "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+    "license": "MIT",
+    "path": "skills/animate-expo",
+    "purpose": "Design React Native and Expo motion, gestures, haptics and transitions.",
+    "repo": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/animate-expo",
+    "bundle": "81c7b95481dba986832b47c8b65976eb6fc7be244d780ec8825a130974c8fb53"
+  },
+  "animation-vocabulary": {
+    "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+    "license": "MIT",
+    "path": "skills/animation-vocabulary",
+    "purpose": "Identify animation terms from a description of the visual effect.",
+    "repo": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/animation-vocabulary",
+    "bundle": "6f4727a76b14e3595a877aa3d72a9c9db4e68518c03ad0e50b395754f888548a"
+  },
+  "apple-design": {
+    "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+    "license": "MIT",
+    "path": "skills/apple-design",
+    "purpose": "Apply fluid gestures, momentum, springs and spatial continuity to web UI.",
+    "repo": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/apple-design",
+    "bundle": "5e426c37fd806df72540b87e147d3e9be2cfc13fb73021717d8bdc5605c94eec"
+  },
+  "baseline-ui": {
+    "repo": "ibelick/skills",
+    "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+    "path": "skills/baseline-ui",
+    "license": "MIT",
+    "purpose": "Review spacing, type hierarchy, controls and motion in an existing UI.",
+    "url": "https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/baseline-ui",
+    "bundle": "fc7ae9206caf2a721e7f351ad91c2b8837c95416c752543895f07412ae7cf04e"
+  },
+  "choreograph": {
+    "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+    "license": "MIT",
+    "path": "skills/choreograph",
+    "purpose": "Coordinate multi-element entrances, exits, overlap and interruption.",
+    "repo": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/choreograph",
+    "bundle": "154ab923c2feeb66235dd6a741d92902100f4c178a8047d4084cb07e9c05886a"
+  },
+  "clarify": {
+    "repo": "pbakaus/impeccable",
+    "commit": "3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8",
+    "path": ".claude/skills/clarify",
+    "license": "Apache-2.0",
+    "purpose": "Revise interface copy, labels, error messages and instructions.",
+    "url": "https://github.com/pbakaus/impeccable/tree/3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8/.claude/skills/clarify",
+    "bundle": "6355a981ab7fda66d7a7376064eb4c9340abb53803bba97506eaa89d511e6753"
+  },
+  "design-taste-frontend": {
+    "purpose": "Plan the art direction and composition of a brand site or portfolio.",
+    "repo": "Leonxlnx/taste-skill",
+    "commit": "73adb37611dbaf84d996d01131ab90f711947383",
+    "path": "skills/taste-skill",
+    "url": "https://github.com/Leonxlnx/taste-skill/tree/73adb37611dbaf84d996d01131ab90f711947383/skills/taste-skill",
+    "license": "MIT",
+    "bundle": "a8f7f95bb0739a2c131de1a30f787d02b0df56f9d5cb16d1880304cd244b6fd5"
+  },
+  "enhance-prompt": {
+    "repo": "google-labs-code/stitch-skills",
+    "commit": "5f0a59a4b58fd4e1eac60b95447bfb8005412902",
+    "path": "plugins/stitch-utilities/skills/enhance-prompt",
+    "license": "Apache-2.0",
+    "purpose": "Refine UI briefs into structured prompts for Stitch using its public guidance.",
+    "url": "https://github.com/google-labs-code/stitch-skills/tree/5f0a59a4b58fd4e1eac60b95447bfb8005412902/plugins/stitch-utilities/skills/enhance-prompt",
+    "bundle": "79fb10f21d641fea26012b548ecf05632f77e86eed93545a1e94cfba8404dddc",
+    "change": "Removed allowed-tools metadata. Host permissions remain in effect."
+  },
+  "fixing-accessibility": {
+    "repo": "ibelick/skills",
+    "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+    "path": "skills/fixing-accessibility",
+    "license": "MIT",
+    "purpose": "Audit semantic structure, keyboard use, focus, forms and contrast.",
+    "url": "https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/fixing-accessibility",
+    "bundle": "bb6748af6ee4f69ed25d110047af53550b22fb329b80f493e1b64c09fe6f96e1"
+  },
+  "fixing-metadata": {
+    "repo": "ibelick/skills",
+    "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+    "path": "skills/fixing-metadata",
+    "license": "MIT",
+    "purpose": "Audit page titles, canonical links, social previews and structured metadata.",
+    "url": "https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/fixing-metadata",
+    "bundle": "178c733a921eac5026c2783b30f4de2b5504e3d5405618d3b126aee67eddbbb9"
+  },
+  "fixing-motion-performance": {
+    "repo": "ibelick/skills",
+    "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+    "path": "skills/fixing-motion-performance",
+    "license": "MIT",
+    "purpose": "Investigate layout thrashing, compositor work and expensive animation effects.",
+    "url": "https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/fixing-motion-performance",
+    "bundle": "523775a4ca87657c1049968075fe8f10dad0dbb214a8566923128b008dc1f6af"
+  },
+  "gsap-core": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-core",
+    "purpose": "Create GSAP tweens with easing, responsive behavior and reduced motion.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-core",
+    "bundle": "bd8c8b3d5113f44bce74c2261ca724571d35c2203e641c8ef0df38f50ac640db"
+  },
+  "gsap-frameworks": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-frameworks",
+    "purpose": "Scope GSAP animation and cleanup in Vue, Svelte and related frameworks.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-frameworks",
+    "bundle": "1a43b1dba5f0a711ba7e45aa445d4a94f0765d0eb255ff0bb2447399c5d691fe"
+  },
+  "gsap-performance": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-performance",
+    "purpose": "Reduce layout work and batch updates in GSAP animation.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-performance",
+    "bundle": "5b077e2b0cc6e5f8a53b87ad71a492c80eea0116feec2d609e91764ed6a0bbd0"
+  },
+  "gsap-plugins": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-plugins",
+    "purpose": "Plan GSAP plugin registration, FLIP, drag, SVG, text and physics effects.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-plugins",
+    "bundle": "9658dd8977e50e4317bdbc242a406ebae8a3f4793c9d2c172139516a09192ede"
+  },
+  "gsap-react": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-react",
+    "purpose": "Integrate GSAP with React refs, hooks, context and cleanup.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-react",
+    "bundle": "9c528ac4554cb33d0b41a11efb9e5ad1a5e67b1553ad78e9bffe20bfbf8456c8"
+  },
+  "gsap-scrolltrigger": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-scrolltrigger",
+    "purpose": "Coordinate scroll-linked motion, pinning, scrubbing and parallax.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-scrolltrigger",
+    "bundle": "1418ceb80a5cd3d8f2f921457a90ee9dc501eb27cbd7764537be5db3c7886eec"
+  },
+  "gsap-timeline": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-timeline",
+    "purpose": "Sequence and control nested GSAP timelines.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-timeline",
+    "bundle": "67dbc114826eb762a83b54fb92abb4e8cdc5e2a8f620822a3fef47b0b51c533d"
+  },
+  "gsap-utils": {
+    "commit": "a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab",
+    "license": "MIT",
+    "path": "skills/gsap-utils",
+    "purpose": "Interpolate, map and constrain animation values with GSAP utilities.",
+    "repo": "greensock/gsap-skills",
+    "url": "https://github.com/greensock/gsap-skills/tree/a05aa99b0803bb4d7fbbd35d4adc1fa3b495faab/skills/gsap-utils",
+    "bundle": "db75c7d164ba2e83007a428cc548ac9690ea7dc8565a9b7276f6b8393986387b"
+  },
+  "harden": {
+    "repo": "pbakaus/impeccable",
+    "commit": "3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8",
+    "path": ".claude/skills/harden",
+    "license": "Apache-2.0",
+    "purpose": "Handle interface edge cases, localization, overflow and failure states.",
+    "url": "https://github.com/pbakaus/impeccable/tree/3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8/.claude/skills/harden",
+    "bundle": "547acaeb946ceb69e6f974d3490067eb205d4074a46a7ea76464563658debb7b"
+  },
+  "improve-animations": {
+    "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+    "license": "MIT",
+    "path": "skills/improve-animations",
+    "purpose": "Review existing motion for interruption, performance and unnecessary effects.",
+    "repo": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/improve-animations",
+    "bundle": "2ea927a733cd85ef5ad6c5583e495b52a8dd6af860fdf1a3b14ea7a3bbca9fd9"
+  },
+  "improve-ui": {
+    "repo": "ibelick/skills",
+    "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+    "path": "skills/improve-ui",
+    "license": "MIT",
+    "purpose": "Review existing interfaces against project evidence and plan approved changes.",
+    "url": "https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/improve-ui",
+    "bundle": "77c893edc725e95b7ac43a86c47c374794b7104668ec2eaa73da6222c20808b8"
+  },
+  "interface-design": {
+    "repo": "Dammyjay93/interface-design",
+    "commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+    "path": ".claude/skills/interface-design",
+    "license": "MIT",
+    "purpose": "Design product interfaces with clear hierarchy, cohesive states and reusable patterns.",
+    "url": "https://github.com/Dammyjay93/interface-design/tree/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design",
+    "bundle": "05446f6d9e3d77c26ec8082e6aefa896a75e6a5bb72c4c02925cc60186e4bfbb"
+  },
+  "mobile-native": {
+    "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+    "license": "MIT",
+    "path": "skills/mobile-native",
+    "purpose": "Refine mobile web touch feedback, viewport behavior, scrolling and safe areas.",
+    "repo": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/mobile-native",
+    "bundle": "7937437af5c8765d8136e3093e14c89ddedf5ec6c784f023b9d975bcc887d9ce"
+  },
+  "motion-design": {
+    "commit": "f9a8a041b85185ee4881b3471d3415e939aac772",
+    "license": "MIT",
+    "path": "skills/motion-design",
+    "purpose": "Plan expressive UI motion, timing, easing, choreography and state feedback.",
+    "repo": "LottieFiles/motion-design-skill",
+    "url": "https://github.com/LottieFiles/motion-design-skill/tree/f9a8a041b85185ee4881b3471d3415e939aac772/skills/motion-design",
+    "bundle": "97809fd2fc0615d036b02dda05cce8ec5f181bb5b92862722c73ed93044eaa8c"
+  },
+  "site-md": {
+    "repo": "google-labs-code/stitch-skills",
+    "commit": "5f0a59a4b58fd4e1eac60b95447bfb8005412902",
+    "path": "plugins/stitch-utilities/skills/site-md",
+    "license": "Apache-2.0",
+    "purpose": "Write a Stitch SITE.md from a project brief when requested.",
+    "url": "https://github.com/google-labs-code/stitch-skills/tree/5f0a59a4b58fd4e1eac60b95447bfb8005412902/plugins/stitch-utilities/skills/site-md",
+    "bundle": "39fe72c47245b0d84eef774d776399ff9442e2974a127f77aa902b7659740763",
+    "change": "Removed allowed-tools metadata. Host permissions remain in effect."
+  },
+  "ui-ux-pro-max": {
+    "purpose": "Look up UX guidelines, palettes, chart types and typography.",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+    "path": ".claude/skills/ui-ux-pro-max",
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max",
+    "license": "MIT",
+    "bundle": "bc2fdd99bc990bcc8d4ab466b386f08fe4036e97ad72977e00011ecd1e82e216"
+  },
+  "web-design-guidelines": {
+    "repo": "vercel-labs/agent-skills",
+    "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "path": "skills/web-design-guidelines",
+    "license": "MIT",
+    "purpose": "Review UI code against the bundled Vercel Web Interface Guidelines.",
+    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines",
+    "bundle": "2869491444d2c720983a61db8f4ee7f5d32a88182d4a47d6bacb2516ed7f6ae4"
   },
   "awesome-design-md": {
     "purpose": "Find brand design references and read individual DESIGN.md files.",

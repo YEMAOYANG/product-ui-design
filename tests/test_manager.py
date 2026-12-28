@@ -1,4 +1,4 @@
-"""Exercise the public CLI in disposable homes. No releases or add-ons are fetched."""
+"""Exercise the offline CLI in disposable homes, including replacement and recovery."""
 import json
 import os
 from pathlib import Path
@@ -12,11 +12,38 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = "product-ui-design"
 SOURCE = ROOT / "skills" / SKILL
 RULE_BLOCK = ROOT / "examples" / "AGENTS.ui.md"
+RECEIPT = Path(".product-ui-design.json")
+CATALOG = json.loads((ROOT / "tools/catalog.json").read_text(encoding="utf-8"))
+BUNDLED = [name for name, item in CATALOG.items() if "bundle" in item]
+
+# Keep even negative tests offline. Optionally fail one destination rename to
+# exercise rollback after preceding copies have already been placed.
+RUN_CLI = """
+import os, runpy, sys
+def guard(event, args):
+    if event in ("socket.connect", "socket.getaddrinfo", "urllib.Request"):
+        raise RuntimeError("Unexpected network operation in manager test")
+    if event == "os.rename" and args[1] == os.environ.get("FAIL_ON_RENAME"):
+        del os.environ["FAIL_ON_RENAME"]
+        raise OSError("Test destination unavailable")
+sys.addaudithook(guard)
+sys.argv.pop(0)
+sys.path.insert(0, os.path.dirname(sys.argv[0]))
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
 
 
 def files(directory):
     return {p.relative_to(directory): p.read_bytes()
             for p in directory.rglob("*") if p.is_file()}
+
+
+def personal_copy(directory, name):
+    directory.mkdir(parents=True)
+    (directory / "SKILL.md").write_bytes(
+        f'---\r\nname: "{name}"\r\ndescription: My version\r\n---\r\n保留原件'.encode())
+    (directory / "notes.txt").write_bytes(b"Personal notes\x00\n")
+    return files(directory)
 
 
 class ManagerTests(unittest.TestCase):
@@ -42,15 +69,15 @@ class ManagerTests(unittest.TestCase):
                         APPDATA=str(self.home / "Roaming"), LOCALAPPDATA=str(self.home / "Local"),
                         TMPDIR=str(self.sandbox), TEMP=str(self.sandbox), TMP=str(self.sandbox))
 
-    def cli(self, *args, success=True):
+    def cli(self, *args, success=True, fail_on_rename=None):
         if args[0] == "update":
             self.assertIn("--local", args, "Network updates are forbidden in these tests")
-        if args[0] == "add":
-            catalog = json.loads((ROOT / "tools/catalog.json").read_text(encoding="utf-8"))
-            self.assertNotIn("repo", catalog.get(args[1], {}), "Never download an add-on")
+        env = self.env.copy()
+        if fail_on_rename:
+            env["FAIL_ON_RENAME"] = str(fail_on_rename)
         result = subprocess.run(
-            [sys.executable, "-B", str(ROOT / "tools" / "manage.py"), *args],
-            cwd=self.sandbox, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            [sys.executable, "-B", "-c", RUN_CLI, str(ROOT / "tools" / "manage.py"), *args],
+            cwd=self.sandbox, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", timeout=30,
         )
         detail = f"{args} exited with {result.returncode}\n{result.stdout}"
@@ -58,31 +85,60 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, detail)
         return result.stdout
 
-    def assert_installed(self, target):
-        self.assertTrue((target / "SKILL.md").is_file(), target)
-        for name, content in files(SOURCE).items():
-            self.assertEqual((target / name).read_bytes(), content, name)
+    def assert_installed(self, target, name=SKILL):
+        actual = files(target)
+        self.assertIn(RECEIPT, actual.keys(), target)
+        receipt = json.loads(actual.pop(RECEIPT))
+        self.assertEqual(receipt["name"], name)
+        expected = files(SOURCE if name == SKILL else ROOT / "companions" / name)
+        self.assertIn(Path("SKILL.md"), expected.keys(), target)
+        self.assertEqual(actual.keys(), expected.keys(), target)
+        for path, content in expected.items():
+            self.assertEqual(actual[path], content, target / path)
+
+    def assert_suite(self, target):
+        self.assertTrue(BUNDLED, "The full edition needs bundled skills")
+        self.assertEqual({d.name for d in target.parent.iterdir()}, {SKILL, *BUNDLED})
+        for name in [SKILL, *BUNDLED]:
+            self.assert_installed(target.parent / name, name)
+
+    def test_runtime_files_do_not_block_uninstall_or_hide_edits(self):
+        self.cli("add", "ui-ux-pro-max")
+        target = self.targets["codex"].parent / "ui-ux-pro-max"
+        cache = target / "scripts" / "__pycache__"
+        cache.mkdir(exist_ok=True)
+        (cache / "core.cpython-312.pyc").write_bytes(b"compiled")
+        (target / ".DS_Store").write_bytes(b"Finder")
+        (target / "Thumbs.db").write_bytes(b"Explorer")
+        note = cache / "notes.md"
+        note.write_bytes(b"keep")
+        self.cli("remove", "ui-ux-pro-max", success=False)
+        self.assertEqual(note.read_bytes(), b"keep")
+        note.rename(self.home / "notes.md")
+        self.cli("remove", "ui-ux-pro-max")
+        self.assertFalse(target.exists())
 
     def test_all_hosts_install_reinstall_update_and_uninstall(self):
         for command in (("install",), ("install",), ("update", "--local")):
             self.cli(*command, "--agent", "all")
             for host, target in self.targets.items():
                 with self.subTest(command=command, host=host):
-                    self.assert_installed(target)
+                    self.assert_suite(target)
             self.assertFalse(self.rules.exists())
             self.assertFalse((self.home / ".claude" / "CLAUDE.md").exists())
             self.assertFalse((self.home / ".gemini" / "GEMINI.md").exists())
 
         self.cli("uninstall", "--agent", "all")
         for target in self.targets.values():
-            self.assertFalse(target.exists(), target)
+            for name in [SKILL, *BUNDLED]:
+                self.assertFalse((target.parent / name).exists(), name)
         before = files(self.home)
         self.cli("uninstall", "--agent", "all")
         self.assertEqual(files(self.home), before)
 
     def test_default_agent_and_read_only_doctor(self):
         self.cli("install")
-        self.assert_installed(self.targets["codex"])
+        self.assert_suite(self.targets["codex"])
         self.assertFalse(self.targets["claude"].exists())
         self.assertFalse(self.targets["antigravity"].exists())
         before = files(self.home)
@@ -125,7 +181,7 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(override.read_bytes(), b"Override rules\n")
         self.assertEqual(self.rules.read_bytes(), b"Ordinary rules\n")
 
-    def test_unmanaged_skill_cannot_be_replaced_or_deleted(self):
+    def test_invalid_unmanaged_skill_cannot_be_replaced_or_deleted(self):
         target = self.targets["claude"]
         target.mkdir(parents=True)
         (target / "SKILL.md").write_bytes(b"Personal copy\n")
@@ -144,18 +200,24 @@ class ManagerTests(unittest.TestCase):
         self.assertFalse(self.targets["codex"].exists())
         self.assertFalse(self.rules.exists())
 
-    def test_local_edits_block_update_and_uninstall(self):
+    def test_local_edits_block_uninstall_but_update_saves_them_and_repairs(self):
         self.cli("install", "--with-rules")
         target = self.targets["codex"]
         with (target / "SKILL.md").open("ab") as out:
             out.write(b"\nLocal changes\n")
         before = files(target)
         merged = self.rules.read_bytes()
-        for command in (("update", "--local"), ("uninstall",)):
-            with self.subTest(command=command):
-                self.cli(*command, success=False)
-                self.assertEqual(files(target), before)
-                self.assertEqual(self.rules.read_bytes(), merged)
+        self.cli("uninstall", success=False)
+        self.assertEqual(files(target), before)
+        self.assertEqual(self.rules.read_bytes(), merged)
+        self.cli("update", "--local")
+        self.assert_installed(target)
+        self.assertEqual(self.rules.read_bytes(), merged)
+        backups = files(self.home / ".product-ui-design" / "backups")
+        self.assertIn(before[Path("SKILL.md")], backups.values())
+        self.cli("uninstall")
+        self.assertFalse(target.exists())
+        self.assertFalse(self.rules.exists())
 
     def test_modified_rule_block_is_protected(self):
         self.cli("install", "--with-rules")
@@ -184,6 +246,120 @@ class ManagerTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.cli("add", name, success=False)
                 self.assertEqual(files(self.home), {})
+
+    def test_replace_reinstall_and_restore_original_without_running_its_scripts(self):
+        target = self.targets["codex"]
+        personal_copy(target, SKILL)
+        sentinel = self.sandbox / "unexpected-script-execution"
+        script = f"from pathlib import Path\nPath({str(sentinel)!r}).touch()\n"
+        (target / "scripts").mkdir()
+        for path in (target / "install.py", target / "scripts" / "setup.py"):
+            path.write_text(script, encoding="utf-8")
+        original = files(target)
+        self.cli("install")
+        self.assert_installed(target)
+        self.assertFalse(sentinel.exists())
+        (target / "SKILL.md").write_bytes(original[Path("SKILL.md")] + b"\nChanged again\n")
+        self.cli("install")
+        self.assert_installed(target)
+        self.cli("update", "--local")
+        self.cli("uninstall")
+        self.assertEqual(files(target), original)
+        self.assertFalse(sentinel.exists())
+        self.cli("uninstall")
+        self.assertEqual(files(target), original)
+
+    def test_legacy_and_versioned_folders_are_upgraded_in_place(self):
+        core = self.codex / "skills" / SKILL
+        target = self.targets["codex"]
+        name = BUNDLED[0]
+        versioned = target.parent / (name + "-0.1.0")
+        originals = {core: personal_copy(core, SKILL), versioned: personal_copy(versioned, name)}
+        for command in (("install",), ("update", "--local")):
+            self.cli(*command)
+            self.assert_installed(core)
+            self.assert_installed(versioned, name)
+            self.assertFalse(target.exists())
+            self.assertFalse((target.parent / name).exists())
+        self.cli("uninstall")
+        for path, content in originals.items():
+            self.assertEqual(files(path), content)
+
+    def test_duplicate_version_is_archived_and_only_canonical_copy_stays_active(self):
+        name = BUNDLED[0]
+        canonical = self.targets["codex"].parent / name
+        duplicate = canonical.with_name(name + "-0.1.0")
+        original = personal_copy(canonical, name)
+        personal_copy(duplicate, name)
+        (duplicate / "notes.txt").write_bytes(b"Unique old version")
+        previous = files(duplicate)
+        self.cli("install")
+        self.assert_installed(canonical, name)
+        self.assertFalse(duplicate.exists())
+        backups = self.home / ".product-ui-design" / "backups"
+        self.assertTrue(any(files(p.parent) == previous for p in backups.rglob("notes.txt")))
+        self.cli("update", "--local")
+        self.assertFalse(duplicate.exists())
+        self.cli("uninstall")
+        self.assertEqual(files(canonical), original)
+
+    def test_reject_different_names_and_ambiguous_metadata_before_writing(self):
+        target = self.targets["antigravity"].parent / BUNDLED[-1]
+        target.mkdir(parents=True)
+        name = BUNDLED[-1]
+        for text in (None, "---\nname: unrelated-skill\n---\n",
+                     f"Body text\n---\nname: {name}\n---\n",
+                     f"---\nname: {name}\nname: unrelated-skill\n---\n"):
+            with self.subTest(text=text):
+                if text is not None:
+                    (target / "SKILL.md").write_text(text, encoding="utf-8")
+                before = files(self.home)
+                self.cli("install", "--agent", "all", "--with-rules", success=False)
+                self.assertEqual(files(self.home), before)
+                self.assertFalse(self.targets["codex"].exists())
+                self.assertFalse(self.targets["claude"].exists())
+
+    def test_late_batch_failure_rolls_back_preceding_replacements(self):
+        core = self.targets["codex"]
+        original = personal_copy(core, SKILL)
+        self.rules.write_bytes(b"Keep my rules\n")
+        last = core.parent / BUNDLED[-1]
+        output = self.cli("install", "--with-rules", success=False, fail_on_rename=last)
+        self.assertIn("Test destination unavailable", output)
+        self.assertEqual(files(core), original)
+        self.assertEqual(list(core.parent.iterdir()), [core])
+        self.assertEqual(self.rules.read_bytes(), b"Keep my rules\n")
+
+    def test_dry_run_does_not_write_rules_skills_or_backups(self):
+        personal_copy(self.targets["codex"], SKILL)
+        self.rules.write_bytes(b"# Stay unchanged\n")
+        before = files(self.home)
+        paths = set(self.home.rglob("*"))
+        self.cli("install", "--agent", "all", "--with-rules", "--dry-run")
+        self.assertEqual(files(self.home), before)
+        self.assertEqual(set(self.home.rglob("*")), paths)
+
+    def test_update_repairs_missing_files_and_reinstalls_missing_companion(self):
+        core = self.targets["codex"]
+        first, second = BUNDLED[:2]
+        self.cli("install")
+        (core / "SKILL.md").unlink()
+        (core.parent / first / "LICENSE").unlink()
+        self.cli("remove", second)
+        self.assertFalse((core.parent / second).exists())
+        self.cli("update", "--local")
+        self.assert_suite(core)
+
+    def test_add_and_remove_only_affect_requested_companion(self):
+        name = BUNDLED[0]
+        core = self.targets["codex"]
+        target = core.parent / name
+        original = personal_copy(target, name)
+        self.cli("add", name)
+        self.assert_installed(target, name)
+        self.assertEqual(list(core.parent.iterdir()), [target])
+        self.cli("remove", name)
+        self.assertEqual(files(target), original)
 
 
 if __name__ == "__main__":

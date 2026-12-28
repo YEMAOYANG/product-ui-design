@@ -1,39 +1,28 @@
 # Product UI Design
 
-[简体中文](README.zh-CN.md) · [Download the latest release](https://github.com/YEMAOYANG/product-ui-design/releases/latest) · [Interactive demo](demos/README.md) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Download the complete ZIP](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [Examples](demos/README.md) · [Changelog](CHANGELOG.md) · [Credits and licenses](THIRD_PARTY_NOTICES.md)
 
-**See the design and try the interactions before your agent changes your app.** A local skill for Codex, Claude Code and Google Antigravity. Use it for a new product, a complete UI rebuild or a focused design review.
+**Try a working prototype before your agent changes the app.** A single installation for Codex, Claude Code and Google Antigravity, with a lead design skill and **30 specialist skills** for research, art direction, interaction, implementation and visual QA.
 
-![Linjian prototype with the egret and fern illustrations changing on hover, followed by a trip to the site details and back](demos/linjian/preview.gif)
+![Linjian demo showing a hover transition from an egret to a fern, navigation to a field site and back](demos/linjian/preview.gif)
 
-[Download the offline prototype](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html) or open `demos/linjian/index.html` from the ZIP. Compare two phone layouts side by side. Hover over the second field note, then follow its link to the hillside and back. The [walkthrough](demos/README.md) also includes a reproducible screenshot comparison.
+[Download the offline prototype](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html) or open `demos/linjian/index.html` from the ZIP. Select the phone view in a wide window to compare two layouts. Hover over the second note, open the hillside and return. Switch to the reference images to inspect the same scenes. The [cinema schedule example](demos/README.md) shows how to reproduce and verify a layout fix.
 
-## What happens when you ask for a rebuild?
+## Install
 
-1. **Map the current product.** Record deep links, permissions, keyboard behavior and task outcomes. The interface can change while these contracts stay intact.
-2. **Research and design.** Look at relevant products from China and other markets. Use public references such as Stringers to inform an original layout, visual effects and motion. If offline, work from local evidence.
-3. **Review a real preview.** Get matching high-fidelity screens and an interactive prototype outside the app. Ask for revisions or approve a specific version and scope. The agent waits for approval before implementation.
-4. **Build and verify.** Capture the approved decisions in the project's `DESIGN.md` where useful. Compare real screens at matching viewports, test the interaction and motion, repair differences and repeat.
+Download and extract the [latest release](https://github.com/YEMAOYANG/product-ui-design/releases/latest). **Coming from 1.x? Use the new launchers once.** The old updater only knows about the lead skill. Keep the extracted folder for further updates. Launchers require **Python 3.9+** with the standard library. Installation works offline and needs no administrator privileges. It neither executes third-party scripts nor installs packages in your application.
 
-This is an agent workflow. Actual browsing, rendering and file access depend on the host and its permissions. Existing-style fixes stay lightweight. An explicitly approved design or an explicit request to skip preview can go directly to implementation.
-
-## Install in Codex
-
-Download and extract the [release ZIP](https://github.com/YEMAOYANG/product-ui-design/releases/latest). Keep the folder for updates and removal. The launchers use **Python 3.9+** and its standard library. Review [the rules](examples/AGENTS.ui.md) before installing.
-
-| Action | Windows | macOS |
+| In the extracted folder | Windows | macOS |
 | --- | --- | --- |
-| Install skill and Codex UI rules | `install.cmd` | `install.command` |
-| Update managed copy from the latest release | `update.cmd` | `update.command` |
-| Remove managed copy and its rule block | `uninstall.cmd` | `uninstall.command` |
+| Install the full set and merge the [Codex UI instructions](examples/AGENTS.ui.md) | `install.cmd` | `install.command` |
+| Refresh the managed set from the latest GitHub release | `update.cmd` | `update.command` |
+| Uninstall and restore previous copies | `uninstall.cmd` | `uninstall.command` |
 
-Run the matching file in the extracted folder. If macOS doesn't open the launcher, open Terminal there and run `sh install.command` after review. No admin privileges are needed. To install the skill alone, run `python3 tools/manage.py install`. On Windows substitute `py -3` or `python` for `python3`.
+Double-click the relevant launcher. If macOS does not open the file, review the script and run `sh install.command` from Terminal. **Matching personal skills are backed up and replaced**, including custom versions. Preview with `python3 tools/manage.py install --with-rules --dry-run`. On Windows use `py -3` or `python` in place of `python3`.
 
-No Python? Copy the full [skill folder](skills/product-ui-design) into the [appropriate skills directory](docs/compatibility.md) and merge the optional rules yourself. Manual copies remain under your control.
+### Claude Code and Antigravity
 
-## Claude Code and Antigravity
-
-Select the host you use. All commands run from the repository root. Installing for all hosts adds the optional global rules only to Codex when requested.
+Choose one command. Every target gets the same 30 specialists and the lead skill. A standalone `SKILL.md` or a third-party installer that copies only the lead directory will not include the full collection.
 
 ```sh
 python3 tools/manage.py install --agent claude
@@ -41,34 +30,116 @@ python3 tools/manage.py install --agent antigravity
 python3 tools/manage.py install --agent all --with-rules
 ```
 
-| Host | Personal skill root | Try in a fresh session |
+| Client | Personal skills directory | Try in a fresh session |
 | --- | --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$product-ui-design` in CLI or IDE |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$product-ui-design` in the CLI or IDE |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/product-ui-design` |
-| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | `/product-ui-design` in the CLI, or mention the skill in the IDE |
+| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | `/product-ui-design` in the CLI or mention the skill in the IDE |
 
-[Host differences, project installs and verification](docs/compatibility.md) · These paths follow vendor documentation. Installer tests exercise isolated home directories and do not certify every client build.
+The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a nonempty `AGENTS.override.md`. The installer leaves Claude and Gemini instruction files alone. Restart the host if discovery needs refreshing. [Paths, permissions and verification](docs/compatibility.md). Network access, image generation, browser control and device testing depend on the host.
 
-> Rebuild my field journal UI for desktop and phone. Preserve the entry links and navigation. Let me try a prototype before implementation.
+## From the first request to a verified build
 
-## Optional skills and updates
+Try “Redesign the workflow dashboard so the on-call team can find out why a run failed.” New products and full redesigns default to a preview and approval step. Reviews are read-only. Small fixes usually follow the existing components. You can explicitly skip the preview or supply a final design for implementation.
 
-The core skill works independently. `doctor` checks local skill names and Pillow availability. `add` downloads only the named integration at a pinned upstream commit from GitHub. The installer doesn't run downloaded scripts. Check [the full catalog and its limitations](docs/optional-skills.md).
+1. **Find the hardest step.** The agent checks who makes the decision, on which device, and how the current screens, components, theme and `DESIGN.md` support them. For a redesign it traces entry points, deep links, permissions, shortcuts and outcomes. Can the user see the action, perform it and verify the result?
+2. **Research the task.** Before choosing a layout, the agent searches in Chinese and English and examines comparable products in China and elsewhere through live interfaces, official screenshots or demos. It compares what draws attention, how close actions are to results and how users recover from errors. It links the most useful examples and explains which ideas influenced the design. Searches omit private details. Offline work uses local evidence and identifies gaps.
+3. **Design around the content.** The agent compares layouts and chooses an original direction. Align fields for comparison across records. Keep status, evidence and actions together for a single item. Plan a [signature visual effect](skills/product-ui-design/references/visual-effects.md), [transitions and immediate feedback](skills/product-ui-design/references/motion-library.md), including triggers, interruptions, recovery and fallbacks. This step installs no project dependencies.
+4. **Review the screens and try the prototype.** The agent builds and tests both outside your project. You get separate links to matching high-fidelity screens and a working prototype, a short walkthrough, and notes on what’s simulated, tested and proposed for implementation. The agent updates and retests both on revision. **Your project, dependencies and project-level `DESIGN.md` stay untouched until you explicitly approve the version and scope.** Preview-only requests end at design review.
+5. **[Verify each outcome](skills/product-ui-design/references/design-scoring.md).** During implementation the agent updates `DESIGN.md` as needed. It compares screens with matching data, viewport and theme, replays prototype interactions and checks behavior against the previous product. Checks cover narrow screens, keyboard focus, reduced motion and performance. After fixes it retests the failure and adjacent paths, reporting what passed, needs polish, failed or remains unverified.
+
+**Example · From alert to failed step**
+
+Imagine operators copying a run ID and searching the canvas node by node. In the proposed design, selecting a failed run traces its execution path and shows the error and input summary beside the first failed node. Reduced motion keeps static connectors and labels. Switch quickly from run A to B, then go back. A late response from A must leave B intact. Returning should restore filters, scroll position and keyboard focus.
+
+| Your feedback | What happens next |
+| --- | --- |
+| “Pick a direction and deliver a working app.” | Expect both a prototype and matching screens, then a pause for your approval. |
+| “Looks good. Shorten the phone illustration.” | Keep the previous version, revise the preview, retest and ask again. |
+| “Approve v2 for the list only.” | If implementation was requested, work on the list. Keep details in preview. |
+| “Only review motion.” | Report observable issues and reproduction steps without editing files. |
+
+## How the agent chooses collaborators
+
+The lead skill chooses a small set of specialists based on the task, surface and current stage. It reads their instructions when needed and checks the result against the project's actual constraints. Specialist preferences cannot authorize new dependencies or bypass approval. See [orchestration](skills/product-ui-design/references/design-orchestration.md).
+
+- **Marketing sites** use Taste for composition. Consider motion and scroll storytelling, then choose GSAP or native techniques appropriate to the existing project. Check keyboard navigation, metadata and reduced motion.
+- **Dashboards** use Interface Design and UI UX Pro Max to prioritize content, alignment and density. Concentrate animation on selection, execution paths and chart updates. Apply Impeccable's adaptation, recovery and copy guidance.
+- **Mobile and desktop** need different evidence. Exercise cancellations, navigation and touch targets on phones. Test window resizing, keyboard focus and host integrations on desktop.
+- **Reviews** use the approved version and actual product behavior. A screenshot alone cannot establish timing or interaction fidelity.
+
+This read-only example finds candidate files for a product preview with data, motion and a sequence. Omit `--root companions` to search default local roots. The host determines which skills are enabled.
 
 ```sh
-python3 tools/manage.py doctor --agent all
-python3 tools/manage.py add animate --agent claude
-python3 tools/manage.py remove animate --agent claude
+python3 skills/product-ui-design/scripts/route_skills.py product preview data motion sequence --root companions
 ```
 
-Available on demand: `ui-ux-pro-max`, `design-taste-frontend` and `animate`. Six other integrations are detection-only. Browser tools, model access and external libraries remain separate. The optional [screenshot checker](skills/product-ui-design/scripts/compare_screens.py) needs Pillow.
+## All 30 bundled specialists
 
-- Use `update --agent claude`, `update --agent antigravity` or `update --agent all` after `python3 tools/manage.py`. Use the same target for `uninstall`. With `--local`, update reads the extracted release or your checkout without network access.
-- Updates refresh the managed core skill and any managed Codex rule block. To refresh the launchers or catalog, download a new release. Optional skills are managed separately with `add` and `remove`.
-- The installer checks for existing skills and local edits before writing. If a previous copy exists, compare it first. Backups go to `~/.product-ui-design/backups/`. User text outside the managed block is preserved. No credentials or user settings are bundled.
+| Skill · open the source | Area | When to use it |
+| --- | --- | --- |
+| [ui-ux-pro-max](companions/ui-ux-pro-max/SKILL.md) | Product and industry | Search the local catalog for product patterns, palettes, type and chart choices using the included Python tools. |
+| [design-taste-frontend](companions/design-taste-frontend/SKILL.md) | Art direction | Shape hierarchy and narrative for marketing sites and portfolios. |
+| [interface-design](companions/interface-design/SKILL.md) | Product surfaces | Design dense dashboards and editors around actual task frequency. |
+| [enhance-prompt](companions/enhance-prompt/SKILL.md) | Google Stitch | Turn a vague request into a brief for Stitch when that workflow is selected. |
+| [site-md](companions/site-md/SKILL.md) | Google Stitch | Describe the site and its pages in SITE.md only when authorized. |
+| [baseline-ui](companions/baseline-ui/SKILL.md) | UI Skills | Check spacing, states and interaction conventions. |
+| [improve-ui](companions/improve-ui/SKILL.md) | UI Skills | Audit changes against the project’s own evidence. Keep review-only requests read-only. |
+| [fixing-accessibility](companions/fixing-accessibility/SKILL.md) | UI Skills | Trace focus, keyboard paths, accessible names and touch behavior. |
+| [fixing-metadata](companions/fixing-metadata/SKILL.md) | UI Skills | Inspect titles, descriptions and social previews on actual pages. |
+| [fixing-motion-performance](companions/fixing-motion-performance/SKILL.md) | UI Skills | Identify layout, painting and main-thread work during animation. |
+| [adapt](companions/adapt/SKILL.md) | Impeccable | Adapt layouts for narrow screens, large text and different inputs. |
+| [harden](companions/harden/SKILL.md) | Impeccable | Exercise long content, empty states, errors and late responses in isolation. |
+| [clarify](companions/clarify/SKILL.md) | Impeccable | Make actions, errors and recovery instructions clear. |
+| [web-design-guidelines](companions/web-design-guidelines/SKILL.md) | Vercel | Review forms, navigation, interaction and accessibility against web guidelines. |
+| [motion-design](companions/motion-design/SKILL.md) | LottieFiles | Set the visual lead, timing, anticipation and follow-through. |
+| [animate](companions/animate/SKILL.md) | Emil | Build an interaction with concrete timing, easing and feedback. |
+| [animation-vocabulary](companions/animation-vocabulary/SKILL.md) | Emil | Name an effect from an informal description. |
+| [choreograph](companions/choreograph/SKILL.md) | Emil | Coordinate entrances, overlaps and exits across elements. |
+| [improve-animations](companions/improve-animations/SKILL.md) | Emil | Check existing effects for interruptions, reversals, dropped frames and input blocking. |
+| [mobile-native](companions/mobile-native/SKILL.md) | Mobile | Account for native navigation, safe areas and gesture conflicts. |
+| [apple-design](companions/apple-design/SKILL.md) | Apple platform patterns | Consider platform controls, hierarchy and input expectations. |
+| [animate-expo](companions/animate-expo/SKILL.md) | Mobile | Plan gesture, haptic and navigation feedback for Expo and React Native. |
+| [gsap-core](companions/gsap-core/SKILL.md) | GSAP | Control tweens, easing, contexts and teardown. |
+| [gsap-timeline](companions/gsap-timeline/SKILL.md) | GSAP | Coordinate sequences with labels and overlaps. |
+| [gsap-scrolltrigger](companions/gsap-scrolltrigger/SKILL.md) | GSAP | Connect scrolling to progress, resizing and breakpoints. |
+| [gsap-plugins](companions/gsap-plugins/SKILL.md) | GSAP | Choose plugins supported by the project. |
+| [gsap-react](companions/gsap-react/SKILL.md) | GSAP | Scope and clean up animations in React. |
+| [gsap-frameworks](companions/gsap-frameworks/SKILL.md) | GSAP | Handle mounting, routing and disposal in other frameworks. |
+| [gsap-utils](companions/gsap-utils/SKILL.md) | GSAP | Map ranges, clamp values, snap and distribute motion. |
+| [gsap-performance](companions/gsap-performance/SKILL.md) | GSAP | Diagnose scroll jank, redundant computation, painting and resource leaks. |
 
-## Contributing
+[Upstream revisions, notices and licenses](THIRD_PARTY_NOTICES.md) are tracked for each directory. The main project is [MIT](LICENSE). The individual upstream licenses apply to their respective files. GSAP and LottieFiles guides provide implementation guidance. Animation runtimes, third-party services and commercial assets remain separate.
 
-Run `python3 -B -m unittest discover -s tests -v` before opening a pull request. For a UI change, include the user task, viewport, reference and observed result. Keep private product data out of examples.
+## Reference libraries and methods
 
-[Release notes](CHANGELOG.md) · [MIT license](LICENSE) · External resources and optional skills retain their own licenses.
+| Source | How the lead skill uses it |
+| --- | --- |
+| [Stringers](https://stringers.io/) and [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) | Match brand, content structure, component, gesture and target device to public examples. [Lookup instructions](skills/product-ui-design/references/stringers.md) are local. Online catalogs are accessed as needed. |
+| [Transitions.dev](https://transitions.dev/) and [Three.js](https://threejs.org/examples/) | Study transitions, camera, light, materials and depth. The effects catalog, renderer and example assets are not included. |
+| [Hallmark](https://github.com/Nutlope/hallmark), [Unslop](https://github.com/heydamir/unslop) and [Huashu Design](https://github.com/alchaincyf/huashu-design) | Apply [local checks](skills/product-ui-design/references/design-anti-patterns.md) for feature preservation, repetitive layouts and alternative directions. No redistribution of their asset collections or toolchains. |
+| [Google DESIGN.md](https://github.com/google-labs-code/design.md), [Design Extract](https://github.com/Manavarya09/design-extract) and [Dembrandt](https://github.com/dembrandt/dembrandt) | [Sample representative pages](skills/product-ui-design/references/design-extraction.md) and [merge reusable decisions](skills/product-ui-design/references/project-design.md) into the project's conventions. No automatic CLI installs. |
+| [Vercel design practice](https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md) | Repeat checks with fixed data, viewport, fonts, theme and state. |
+| Six host integrations | Detect existing `awesome-design-md`, `impeccable`, `imagegen`, `frontend-engineering`, `desktop-bridge` and `backend-contracts`. The workflow includes local fallback methods. |
+
+## Visual effects and acceptance
+
+- **Visual direction.** Define a subject, interaction, lighting and space for text. Consider SVG, Canvas, particles, WebGL, shaders and spatial scenes. Give low-power devices, failed renders and reduced-motion users a usable fallback.
+- **Motion.** Connect states with shared elements, paths, springs, timelines or gesture tracking. Exercise cancellation, reversal, reentry and cleanup. See [visual effects](skills/product-ui-design/references/visual-effects.md) and [motion recipes](skills/product-ui-design/references/motion-library.md).
+- **Acceptance.** Check task efficiency, feature parity, visual hierarchy, motion, accessibility, responsiveness and performance. A missing workflow or inaccessible action blocks acceptance. Flag untested areas explicitly.
+- **Screenshot evidence.** With optional Pillow installed, run the commands below separately. The sample reports 29,860 differing pixels before the fix and zero after. Exit 1 indicates differences, 0 a match within tolerance and 2 incomparable input. The numbers describe these screenshots only.
+
+```sh
+python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/before.png
+python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/after.png
+```
+
+## Updates, duplicate cleanup and recovery
+
+- **Inspect.** `python3 tools/manage.py doctor --agent all` checks skill directories, the six external integrations and Pillow. Preview changes with `--dry-run`.
+- **Update.** `python3 tools/manage.py update --agent codex` fetches the latest stable suite. Use `--local` to apply a downloaded copy offline. Specify the original target when using another host. Download a fresh ZIP to update launchers and management code.
+- **Replace.** Recognized same-name folders in user skill roots are backed up before replacement. Versioned and legacy paths are supported. Redundant copies move outside discovery roots. Find their original locations in `paths.json` under `~/.product-ui-design/backups/`. Linked targets, name mismatches or edited managed instructions stop the operation. The installer does not update system skills.
+- **Uninstall.** `python3 tools/manage.py uninstall --agent codex` restores the original copy if one existed before takeover. Redundant copies and intermediate backups stay archived. Edited skills stop uninstall. Existing personal rules and text outside the managed block are preserved.
+- **Repair an individual copy.** `python3 tools/manage.py add animate` and `python3 tools/manage.py remove animate` are available for maintenance. The next complete install or update restores missing companions. See [installer behavior](docs/optional-skills.md).
+
+[CI](.github/workflows/test.yml) · Run `python3 -B -m unittest discover -s tests -v` from the repository root. Include reproduction steps and sanitized screenshots when reporting issues.

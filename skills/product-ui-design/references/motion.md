@@ -4,9 +4,9 @@
 
 ## 选择表现与技术
 
-- 简单反馈优先用现有组件与原生动画。弹层从触发位置展开，连续查看同组提示可减少重复等待。高频命令不要等待入场结束。需要动效实现可用 `animate`，曲线和中断判断可参考 [Emil](https://aiforui.dev/agents-with-taste) 的方法。
-- Web 与 Electron 动效优先参考 [Transitions.dev](https://transitions.dev/) 的可用转场。按需要选共享元素、路径绘制、弹簧、错峰或时间线。滚动叙事保持正常滚动和键盘导航。用 [Emil 的动效评审](https://github.com/emilkowalski/skills/tree/main/skills/improve-animations) 思路核查反向、重复和退出，评审时只读。
-- 主视觉可用 SVG、Canvas、WebGL、Shader、粒子或真实三维材质表达结构与空间。按目标平台和表现收益选择，不为使用某个库而改变技术栈。避免让每个区域同时循环。画面离屏或窗口隐藏时暂停昂贵效果，卸载时释放资源。低性能或渲染能力不足时保留轻量替代画面。
+- 主视觉按[视觉特效](visual-effects.md)决定构图、材质、渲染方式和降级路径。关键转场和控件反馈按[动效配方](motion-library.md)设计触发、轨迹、时序、中断与恢复。高频命令无需等待入场。
+- Web 与 Electron 的转场可从 [Transitions.dev](https://transitions.dev/) 公开示例观察对象如何衔接。移动端的拖动、停靠和返回手势可查下方 Stringers 目录。仅提取适用行为，不自动引入依赖。
+- 按实际可用版本选用专项技能。多元素编排可参考 `motion-design`，新增交互可用 `animate`，复杂时间线与滚动按需参考 GSAP Skills。已有动效可借鉴 [Emil 的评审方法](https://github.com/emilkowalski/skills/tree/main/skills/improve-animations)，仅评审时保持只读。
 - [交互原型](design-preview.md)使用可重置的隔离模拟状态，明确模拟范围。正式实现的运行、生成、进度和错误反馈绑定真实状态。避免用动画结束或演示计时器决定业务成功。动效参数明确到来源或具体数值，并根据目标设备实测调整。
 
 ## 移动端和跨平台参考

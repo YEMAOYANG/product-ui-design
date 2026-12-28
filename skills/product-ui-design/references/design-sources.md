@@ -20,3 +20,9 @@
 - 需要专项评估和精修时，选 `impeccable` 的 critique、audit、polish、adapt 或 harden 中贴合问题的方法。选用可用的浏览器或宿主工具核对实际效果。评审和实施的授权范围分开。
 
 同一问题有多套建议时，用用户要求、项目约定和代表性任务的实测结果裁决。拒绝会冲掉项目身份、改变业务契约或引入无关工作流的建议。
+
+## 将外部方法用于明确的问题
+
+- 重做旧站时，借鉴 [Hallmark](https://github.com/Nutlope/hallmark) 的入口和状态对照、[Unslop](https://github.com/heydamir/unslop) 的模板感诊断及[花叔设计](https://github.com/alchaincyf/huashu-design)的多方向探索。先比较信息顺序、取景和操作路径，筛掉只换色彩的方案。用[反模板检查](design-anti-patterns.md)检验入选方向。
+- 需要提炼项目规范时，按[提取方法](design-extraction.md)在不同页面取样。把真正复用的规则带到[项目设计规范](project-design.md)，按需对照 Google DESIGN.md 的格式，保留手写约束与已有实现关系。Stitch 的设计提示和站点计划只在对应任务使用。
+- 需要动效时，先看[动效库与原型](motion.md)，再按[协同表](design-orchestration.md)分配角色。第三方示例只作公开参考，不能把其代码、素材或运行库视为已随技能许可。外部服务需要用户的实际访问权限。

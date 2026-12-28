@@ -1,30 +1,31 @@
-# 可选技能 / Optional skills
+# 完整安装和专项维护 / Managing the suite
 
-`product-ui-design` 可以独立使用。在仓库根目录运行 `doctor` 只检查本机。确有需要时，用 `add` 指定一个技能。以下命令可分别运行，最后一行用于卸载示例中的技能。
+从 2.0 开始，`install` 从发行包安装主技能和 30 个专项，`update` 从 GitHub 最新正式版更新整套内容。升级 1.x 时先解压 2.x 并重新运行安装。这里沿用旧文档路径，便于从旧版链接进入。完整用途见[中文清单](../README.zh-CN.md)，版本、许可和改动见[来源表](../THIRD_PARTY_NOTICES.md)及[机器可读目录](../tools/catalog.json)。
 
-`product-ui-design` works on its own. Run `doctor` from the repository root for a local check. Use `add` only for a skill you need. Run the examples separately. The last command removes the example skill.
+Starting with 2.0, `install` uses the core and all 30 specialists in the extracted package. `update` refreshes the suite from the latest GitHub release. To migrate from 1.x, extract 2.x and run the new installer. This page keeps the old URL. See the [English guide](../README.md), [licenses and revisions](../THIRD_PARTY_NOTICES.md) and [catalog](../tools/catalog.json).
+
+## 先检查再操作 / Inspect before applying
+
+在解压根目录执行需要的命令。Windows 可将 `python3` 换成 `py -3`。`--agent` 默认 `codex`，也可选 `claude`、`antigravity` 或 `all`。仅 Codex 的 `--with-rules` 可合并个人全局规则。以下命令相互独立。
+
+Run individual commands in the extracted root. On Windows, use `py -3` for `python3`. Choose `codex` (default), `claude`, `antigravity` or `all`. The `--with-rules` option merges global preferences for Codex only.
 
 ```sh
-python3 tools/manage.py doctor --agent codex
-python3 tools/manage.py add ui-ux-pro-max --agent codex
-python3 tools/manage.py remove ui-ux-pro-max --agent codex
+python3 tools/manage.py doctor --agent all
+python3 tools/manage.py install --with-rules --dry-run
+python3 tools/manage.py update --local --dry-run
+python3 tools/manage.py add animate
+python3 tools/manage.py remove animate
+python3 tools/manage.py uninstall --dry-run
 ```
 
-`--agent` 默认为 `codex`，也支持 `claude`、`antigravity` 和 `all`。检测到同名技能时，请核实其来源与实际功能。技能不同版本的脚本及依赖可能不同。
+- `doctor` 只读检查文件位置、托管版本和辅助能力。客户端是否允许加载仍需在新会话里核实。用 `--dry-run` 预查改动，确认目标正确后去掉该参数。`--local` 使用解压包离线更新。`add` 从本地包修复指定专项，`remove` 只移除该托管项。下次整套安装或更新会补齐。
+- 旧副本保留在 `~/.product-ui-design/backups/`。每批的 `paths.json` 记录原位置。同名覆盖会保留最初的原件，卸载时可恢复。额外重复项留在备份中。若要找回中间修改，请先核对路径，比较后单独取回需要的文件。删除备份会妨碍恢复。
+- 只有需要这些技能的阶段才读取相应说明。查看[任务分工](../skills/product-ui-design/references/design-orchestration.md)。安装器不运行第三方脚本，也不把它们的依赖写入业务项目。
 
-`--agent` defaults to `codex` and also accepts `claude`, `antigravity` and `all`. A matching name alone cannot establish the source, version or runtime dependencies of an existing skill.
+`doctor` reports file locations, managed versions and integrations. Verify actual activation in a fresh host session. Review `--dry-run` before applying. Use `--local` for offline updates. `add` repairs one specialist from the current package. `remove` removes its managed copy. The next complete install or update brings it back.
 
-## 按需安装 / Install on request
-
-[目录](../tools/catalog.json)固定了下列上游提交和子目录。`add` 需要访问 GitHub。第三方技能适用各自的上游许可，本仓库的 MIT 许可仅适用于本项目。先阅读上游说明，再决定是否运行脚本或修改项目。
-
-The [catalog](../tools/catalog.json) pins the upstream commits and folders below. `add` requires GitHub access. Each third-party skill retains its own license. This project's MIT license covers only this project. Review upstream instructions before running scripts or changing project files.
-
-| 技能 / Skill | 用途与限制 | Scope and limits |
-| --- | --- | --- |
-| [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max) | 用 Python 3 查询随附的配色、图表和体验资料。只读查询请省略 `--persist`。 | Search bundled palette, chart and UX data with Python 3. Omit `--persist` for read-only queries. |
-| [design-taste-frontend](https://github.com/Leonxlnx/taste-skill/tree/73adb37611dbaf84d996d01131ab90f711947383/skills/taste-skill) | 品牌网站和作品集的构图与叙事。选用不带脚本或自动钩子的归档版本。 | Art direction and composition for brand sites and portfolios. This archived version has no scripts or automatic hooks. |
-| [animate](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/animate) | Web 动效和交互示例。固定在[上游合并](https://github.com/emilkowalski/skills/commit/4d18fa4f080c007f8cee0c3f09ada306857c364a)前的独立版本。实现前核对项目的动画库版本。 | Web motion guidance and recipes from a standalone revision before the upstream merge. Check examples against the project's animation library version. |
+Each backup under `~/.product-ui-design/backups/` maps copies to their previous paths in `paths.json`. Keep the originals until uninstall, which restores the first replaced copy. Extra duplicates remain archived. Compare archived copies before recovering intermediate edits. The installer never executes third-party scripts or installs dependencies in product code. The [routing guide](../skills/product-ui-design/references/design-orchestration.md) explains when to consult each specialist.
 
 ## 仅检测 / Detection only
 

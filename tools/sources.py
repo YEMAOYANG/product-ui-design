@@ -80,7 +80,7 @@ def release(tmp):
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise ValueError("Cannot interpret release tag")
     content = fetch(f"https://codeload.github.com/{ORIGIN}/zip/refs/tags/{tag}")
-    unpack(content, tmp, ["skills/product-ui-design", "examples/AGENTS.ui.md", "VERSION"])
+    unpack(content, tmp, ["skills/product-ui-design", "examples/AGENTS.ui.md", "tools/catalog.json", "companions", "VERSION"])
     if tag != "v" + (tmp / "VERSION").read_text(encoding="utf-8").strip():
         raise ValueError("Release version does not match its tag")
     return tmp

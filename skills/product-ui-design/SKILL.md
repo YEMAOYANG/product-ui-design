@@ -1,6 +1,6 @@
 ---
 name: product-ui-design
-description: Design new products, apps, websites or full UI redesigns. Research references, show high-fidelity screens and a working prototype, pause for approval, then implement and check visual fidelity. 新建产品、应用、网站、后台、桌面工具、独立页面，或整体重建 UI。支持局部评审、动效设计、按需参考 Stringers 及增量维护 DESIGN.md。
+description: Design new products, apps, websites or full UI redesigns. Research references, show high-fidelity screens and a working prototype, pause for approval, then implement and check visual fidelity. 新建产品、应用、网站、后台、桌面工具、独立页面，或整体重建 UI。按任务协调视觉设计、特效、动效及验收技能，先审稿再开发。支持局部评审、动效设计、按需参考 Stringers 及增量维护 DESIGN.md。
 ---
 
 # 产品界面设计
@@ -26,12 +26,14 @@ Respond in the user's language and follow the project's copy conventions. For a 
 
 ## 完整设计流程
 
+按[专项技能协同](references/design-orchestration.md)从目标端、操作与当前阶段自动选择所需能力。针对实际缺口读取相应专项说明，并把决定带入下一步。用户无需点名技能。所有专项共用本技能的交付边界，不能跳过确认或擅自写入。
+
 1. **界定任务。** 确定用户、终端、主要操作、品牌和交付范围。检查已有设计稿、适用的 `DESIGN.md`、主题、组件和真实页面。改版时按[已有项目重建](references/redesign.md)区分可重做的设计与需保留的业务能力，必要时[从已有页面提炼](references/design-extraction.md)。
 2. **先调研再设计。** 定布局、选风格或写界面前，按[国内外设计调研](references/design-research.md)主动用中文和英文检索并查看相关真实产品。用[参考来源与技能分工](references/design-sources.md)补足具体缺口。按需读 [Stringers 设计参考](references/stringers.md)。禁联网就用本地材料。
-3. **选定方向。** 按[原创视觉方向](references/creative-direction.md)比较差异明显的构图和交互，自主选定一个。按[动效设计](references/motion.md)将有记忆点的视觉特效、关键转场和控件反馈落实到可操作的场景。
+3. **选定方向。** 按[原创视觉方向](references/creative-direction.md)比较差异明显的构图和交互，自主选定一个。按[动效设计](references/motion.md)设计[主视觉特效与降级](references/visual-effects.md)，按[动效配方](references/motion-library.md)落实转场与即时反馈。用[反模板检查](references/design-anti-patterns.md)核对产品辨识度。
 4. **交付预览并等待确认。** 按[设计稿与交互原型](references/design-preview.md)在正式项目之外制作、测试并展示同版高保真稿和可操作原型。给出两个可用入口、范围与试用步骤，请用户确认这一版后结束本轮。确认前不创建或修改正式项目、依赖或项目级 `DESIGN.md`，不提前开发。对要求修改的部分只改预览，重新展示并等确认。
 5. **按确认范围实施。** 按[定稿与实施交接](references/design-handoff.md)固定可复现的版本、范围和关键参数。完整新产品或跨页改版默认按[项目设计规范](references/project-design.md)生成或增量维护 `DESIGN.md`。单页试作和局部修改一般无需新建文档。先实现最能检验方向的页面和关键交互，校准后再扩展到获准范围。
-6. **对稿、精修、复测。** 主动按[还原度检查](references/visual-fidelity.md)对照定稿和原型，再按[验收与精修](references/design-review.md)核对功能和约定范围。修正差异并复验，回写已验证的共用决策。交付时简述对照证据、修正、仍有的差异和验证限制。
+6. **对稿、精修、复测。** 主动按[还原度检查](references/visual-fidelity.md)对照定稿和原型，再按[验收与精修](references/design-review.md)核对功能和约定范围。按[验收证据](references/design-scoring.md)检查阻断问题，修正差异并复验，回写已验证的共用决策。交付时简述对照证据、修正、仍有的差异和验证限制。
 
 ## 协作边界
 

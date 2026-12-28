@@ -1,8 +1,8 @@
 # 本地兼容性 / Local compatibility
 
-三种工具可共用同一份 [`SKILL.md`](../skills/product-ui-design/SKILL.md)。选一个安装范围，把整个 `skills/product-ui-design/` 目录放到对应位置，保留 `references/` 和 `scripts/`。下表依据官方文档列出默认路径，尚未逐个平台实测。
+三种工具共用同一套技能。按[安装说明](../README.zh-CN.md)选择客户端，一次安装主技能和 30 个专项。下表以主技能为例列出个人目录和手动放置时的项目目录。只复制主技能会缺少专项。安装器只管理个人目录。客户端发现与实际运行仍需在对应环境验证。
 
-All three tools use the same [`SKILL.md`](../skills/product-ui-design/SKILL.md). Choose one scope and copy the full `skills/product-ui-design/` folder, including `references/` and `scripts/`. The defaults below come from vendor documentation. End-to-end testing on each host is pending.
+Use the [installer](../README.md) to deploy the core and all 30 specialists to the selected user profile. The table shows the core as an example. Project paths are for manual placement. Copying only the core omits the specialists. Verify discovery and execution in the intended host.
 
 | 工具 / Host | 个人 / User | 项目 / Project | 手动使用 / Manual use |
 | --- | --- | --- | --- |
@@ -14,9 +14,9 @@ All three tools use the same [`SKILL.md`](../skills/product-ui-design/SKILL.md).
 
 `~` means your home directory. Codex and Antigravity share one project copy. The Antigravity user path works for both IDE and CLI. Check **Customizations** in the IDE and mention the skill by name in chat. In the CLI, refresh with `/skills reload`.
 
-已有 `~/.codex/skills/product-ui-design/` 时，请先检查旧副本，避免 Codex 同时列出两个版本。Antigravity 也可发现 `~/.agents/skills/` 中的技能，同名时优先使用 `~/.gemini/config/skills/` 中的版本。
+安装器会检查 Codex 旧位置 `~/.codex/skills/`，优先原位更新并归档多余副本。Antigravity 也可发现 `~/.agents/skills/` 中的技能，同名时优先使用 `~/.gemini/config/skills/` 中的版本。
 
-Check for a legacy copy at `~/.codex/skills/product-ui-design/` to avoid duplicate entries in Codex. Antigravity can also discover `~/.agents/skills/` and prefers its own `~/.gemini/config/skills/` for matching names.
+The installer checks the legacy Codex skills location, updates the existing copy in place and archives duplicates. Antigravity can also discover `~/.agents/skills/` and prefers its own `~/.gemini/config/skills/` for matching names.
 
 ## 规则文件 / Instruction files
 

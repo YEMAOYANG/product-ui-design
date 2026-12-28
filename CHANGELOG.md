@@ -1,5 +1,13 @@
 # Changelog · 更新记录
 
+## 2.0.0
+
+- 只发布一个完整版。主技能和 30 个带来源及许可证的专项随包离线安装，另检测 6 种外部能力。按任务选择需要的设计、动效、工程和验收方法。
+- 保留核心设计判断与先审稿再开发流程。新增特效选型、动效编排、还原度检查与修正后复验。补齐中英文使用指南与逐项清单。
+- 安装和更新前校验专项，备份后覆盖同名技能，归档重复项，支持预查、失败回退和卸载恢复。1.x 用户请重新下载并运行 2.x 安装器。
+
+The single edition ships the core and 30 pinned, licensed specialists for offline installation and detects six external capabilities. Task routing, visual effects, motion recipes and evidence-based review extend the original design principles and approval gate. Both guides cover each specialist. Install and update now validate bundled files, back up existing skills and archive duplicates. Dry runs, rollback and restoration on uninstall are supported. **Users of 1.x should download and run the new installer.**
+
 ## 1.0.0
 
 - Research, high-fidelity screens, interactive prototypes, explicit approval, project design rules and visual QA.

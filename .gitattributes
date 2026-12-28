@@ -9,3 +9,4 @@
 *.yml text eol=lf
 *.gif binary
 *.png binary
+companions/** -text
