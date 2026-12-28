@@ -6,12 +6,17 @@ Starting with 2.0, `install` uses the core and all 30 specialists in the extract
 
 ## 先检查再操作 / Inspect before applying
 
+让 AI 代装时使用[安装指南](../INSTALL.md)。`verify` 会只读核对当前解压包与选定客户端的托管副本。`doctor` 适合查看路径与外部能力。若已通过在线更新安装了更高版本，请用对应版本的解压包进行独立复查。
+
+See the [agent installation guide](../INSTALL.md). Use `verify` to compare the selected installation with the extracted release, and `doctor` to list paths and integrations. After updating online, use a matching ZIP for standalone verification.
+
 在解压根目录执行需要的命令。Windows 可将 `python3` 换成 `py -3`。`--agent` 默认 `codex`，也可选 `claude`、`antigravity` 或 `all`。仅 Codex 的 `--with-rules` 可合并个人全局规则。以下命令相互独立。
 
 Run individual commands in the extracted root. On Windows, use `py -3` for `python3`. Choose `codex` (default), `claude`, `antigravity` or `all`. The `--with-rules` option merges global preferences for Codex only.
 
 ```sh
 python3 tools/manage.py doctor --agent all
+python3 tools/manage.py verify --agent codex
 python3 tools/manage.py install --with-rules --dry-run
 python3 tools/manage.py update --local --dry-run
 python3 tools/manage.py add animate

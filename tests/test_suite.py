@@ -14,6 +14,19 @@ import route_skills as routes
 
 
 class SuiteTests(unittest.TestCase):
+    def test_install_entry_points_and_commands(self):
+        for filename in ("README.md", "README.zh-CN.md"):
+            intro = (ROOT / filename).read_text(encoding="utf-8").split("![", 1)[0]
+            self.assertIn("](INSTALL.md)", intro)
+            self.assertIn("https://github.com/YEMAOYANG/product-ui-design\n", intro)
+        guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        commands = re.findall(r"^python3 -B tools/manage.py install (.+)$", guide, re.M)
+        self.assertCountEqual(commands, [
+            "--agent codex --with-rules --verify",
+            "--agent claude --verify",
+            "--agent antigravity --verify",
+        ])
+
     def test_portable_headers_across_suite(self):
         allowed = {"name", "description", "license", "metadata", "allowed-tools"}
         for folder in (ROOT / "skills", ROOT / "companions"):

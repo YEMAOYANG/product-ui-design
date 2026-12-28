@@ -208,7 +208,7 @@ def read_receipt(folder, name, agent):
         return {}
     plain(record)
     data = json.loads(record.read_text(encoding="utf-8"))
-    if data.get("name") != name or data.get("agent") != agent:
+    if not isinstance(data, dict) or data.get("name") != name or data.get("agent") != agent:
         raise ValueError(f"Receipt does not match {folder}")
     return data
 
@@ -394,6 +394,52 @@ def suite(agents, command, root, with_rules=False, one=None, dry_run=False):
         apply_all(plans)
 
 
+def verify(agents, root, with_rules=False):
+    """Check the selected release on disk without changing files or client settings."""
+    catalog = bundle(root)
+    release = version(root)
+    names = [n for n, item in catalog.items() if "bundle" in item]
+    if not names:
+        raise ValueError("Missing companion catalog")
+    problems = []
+    for agent in agents:
+        disabled = disabled_codex_paths() if agent == "codex" else set()
+        passed = 0
+        for name in [NAME, *names]:
+            core = name == NAME
+            source = root / ("skills" if core else "companions") / name
+            expected = release if core else catalog[name]["commit"]
+            try:
+                targets = locations(agent, name)
+                dest = targets[0]
+                if len(targets) > 1:
+                    raise ValueError(f"duplicate copies: {targets}")
+                if not (dest / "SKILL.md").is_file():
+                    raise ValueError(f"missing SKILL.md in {dest}")
+                current = read_receipt(dest, name, agent)
+                if current.get("version") != expected:
+                    raise ValueError(f"missing receipt or different version in {dest}")
+                files = inventory(source)
+                if current.get("files") != files or inventory(dest, True) != files:
+                    raise ValueError(f"files or receipt differ from package in {dest}")
+                if core and current.get("companions") != names:
+                    raise ValueError("companion list differs from package")
+                if core and agent == "codex":
+                    details, edit = rule_plan(current, root, False, with_rules)
+                    if edit or details != current.get("rules"):
+                        raise ValueError(f"Codex rule block missing or out of date in {rule_file()}")
+                if dest / "SKILL.md" in disabled:
+                    raise ValueError(f"disabled in Codex at {dest}")
+                if core:
+                    print(f"[{agent}] {NAME} {release} at {dest}")
+                passed += 1
+            except (ValueError, OSError, KeyError) as exc:
+                problems.append(f"[{agent}] {name}: {exc}")
+        print(f"[{agent}] Verified {passed}/{len(names) + 1} skills on disk.")
+    if problems:
+        raise ValueError("Verification failed. No changes made by the check.\n" + "\n".join(problems))
+
+
 def doctor(agents, catalog):
     print(f"{NAME} {version(ROOT)} | Python {sys.version.split()[0]} | Pillow (optional):",
           "available" if importlib.util.find_spec("PIL") else "missing")
@@ -438,18 +484,21 @@ def doctor(agents, catalog):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["install", "update", "uninstall", "doctor", "add", "remove"])
+    parser.add_argument("command", choices=["install", "update", "uninstall", "doctor", "verify", "add", "remove"])
     parser.add_argument("skill", nargs="?", help="optional skill ID, for add/remove only")
     parser.add_argument("--agent", choices=[*TARGETS, "all"], default="codex")
-    parser.add_argument("--with-rules", action="store_true", help="install the optional Codex UI instructions")
+    parser.add_argument("--with-rules", action="store_true", help="include Codex UI instructions in install or verify")
+    parser.add_argument("--verify", action="store_true", help="check installed files after install or update")
     parser.add_argument("--local", action="store_true", help="update from this checkout instead of the latest release")
     parser.add_argument("--dry-run", action="store_true", help="preview changes without writing skills or rules")
     args = parser.parse_args()
     cmd = args.command
     agents = list(TARGETS) if args.agent == "all" else [args.agent]
     catalog = json.loads((ROOT / "tools/catalog.json").read_text(encoding="utf-8"))
-    if args.with_rules and (cmd != "install" or "codex" not in agents):
-        parser.error("--with-rules requires install for codex or all")
+    if args.with_rules and (cmd not in ("install", "verify") or "codex" not in agents):
+        parser.error("--with-rules requires install or verify for codex or all")
+    if args.verify and (cmd not in ("install", "update") or args.dry_run):
+        parser.error("--verify requires install or update without --dry-run")
     if args.local and cmd != "update":
         parser.error("--local is for update only")
     if cmd in ("add", "remove"):
@@ -460,12 +509,20 @@ def main():
     if cmd == "doctor":
         doctor(agents, bundle(ROOT))
         return
+    if cmd == "verify":
+        verify(agents, ROOT, args.with_rules)
+        return
+
+    def run(root):
+        suite(agents, cmd, root, args.with_rules, args.skill, args.dry_run)
+        if args.verify:
+            verify(agents, root, args.with_rules)
+
     if cmd == "update" and not args.local:
         with tempfile.TemporaryDirectory() as temp:
-            root = sources.release(Path(temp))
-            suite(agents, cmd, root, args.with_rules, args.skill, args.dry_run)
+            run(sources.release(Path(temp)))
     else:
-        suite(agents, cmd, ROOT, args.with_rules, args.skill, args.dry_run)
+        run(ROOT)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,11 @@
 # Changelog · 更新记录
 
+## 2.1.0
+
+在中英文首页添加一句话安装示例和 [AI 安装指南](INSTALL.md)。`install --verify` 和 `update --verify` 可在操作后核验主技能和 30 个专项。独立的 `verify` 只读取本机文件，遇到缺失、内容不匹配、重复副本或明确禁用的 Codex 路径时返回非零退出码。
+
+Both READMEs now link to the [agent installation guide](INSTALL.md). Use `install --verify` or `update --verify` to check the suite after writing. The standalone `verify` command checks files and receipts offline and reports missing, altered, duplicate or explicitly disabled Codex entries with a nonzero exit status.
+
 ## 2.0.2
 
 调整四个专项的说明头部字段以兼容 Codex 技能校验器，保留参数说明、版本信息和上游许可。为整套技能增加元数据回归检查。

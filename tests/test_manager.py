@@ -120,7 +120,8 @@ class ManagerTests(unittest.TestCase):
 
     def test_all_hosts_install_reinstall_update_and_uninstall(self):
         for command in (("install",), ("install",), ("update", "--local")):
-            self.cli(*command, "--agent", "all")
+            result = self.cli(*command, "--agent", "all", "--verify")
+            self.assertEqual(result.count("Verified 31/31 skills on disk."), 3)
             for host, target in self.targets.items():
                 with self.subTest(command=command, host=host):
                     self.assert_suite(target)
@@ -135,6 +136,43 @@ class ManagerTests(unittest.TestCase):
         before = files(self.home)
         self.cli("uninstall", "--agent", "all")
         self.assertEqual(files(self.home), before)
+
+    def test_agent_install_and_read_only_verification(self):
+        before = files(self.home)
+        self.assertIn("0/31", self.cli("verify", success=False))
+        self.cli("install", "--dry-run", "--verify", success=False)
+        self.assertEqual(files(self.home), before)
+        output = self.cli("install", "--agent", "codex", "--with-rules", "--verify")
+        self.assertIn("[codex] Verified 31/31", output)
+        installed = files(self.home)
+        self.cli("verify", "--agent", "codex", "--with-rules")
+        self.assertEqual(files(self.home), installed)
+        self.rules.write_bytes(b"Edited")
+        self.assertIn("rule block", self.cli("verify", "--with-rules", success=False))
+        self.assertEqual(self.rules.read_bytes(), b"Edited")
+
+    def test_verify_finds_partial_install_edits_duplicates_and_bad_receipts(self):
+        self.cli("install")
+        root = self.targets["codex"].parent
+        (root / "animate" / "SKILL.md").rename(self.home / "saved.md")
+        (root / "adapt" / "LICENSE").write_bytes(b"changed")
+        (root / "clarify" / RECEIPT).write_bytes(b"[]")
+        personal_copy(self.codex / "skills/harden", "harden")
+        before = files(self.home)
+        output = self.cli("verify", success=False)
+        for issue in ("animate: missing", "adapt: files", "clarify: Receipt", "harden: duplicate"):
+            self.assertIn(issue, output)
+        self.assertEqual(files(self.home), before)
+
+    def test_verify_respects_disabled_skills(self):
+        target = self.targets["codex"].parent / "animate/SKILL.md"
+        settings = self.codex / "config.toml"
+        original = f"[[skills.config]]\npath = '{target}'\nenabled = false\n".encode()
+        settings.write_bytes(original)
+        self.assertIn("disabled in Codex", self.cli("install", "--verify", success=False))
+        self.assertTrue(target.exists())
+        self.assertEqual(settings.read_bytes(), original)
+        self.assertIn("disabled in Codex", self.cli("verify", success=False))
 
     def test_default_agent_and_read_only_doctor(self):
         self.cli("install")

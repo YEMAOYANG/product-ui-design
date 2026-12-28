@@ -4,6 +4,18 @@
 
 **Try a working prototype before your agent changes the app.** A single installation for Codex, Claude Code and Google Antigravity, with a lead design skill and **30 specialist skills** for research, art direction, interaction, implementation and visual QA.
 
+## Install with AI · 让 AI 安装
+
+Paste this in Codex, Claude Code or Antigravity on the computer where you want the skills.
+
+```text
+Install https://github.com/YEMAOYANG/product-ui-design
+```
+
+**For agents handling an installation request** · Follow [INSTALL.md](INSTALL.md) to select the current client, get the latest release and verify all 31 skills. The full installer backs up matching copies before replacement. The Codex setup includes global UI rules.
+
+If you already asked the agent to install a skill, sending just the repository URL can be enough. In a new chat, include “Install” to make your intent clear. The agent needs file and terminal access on the target machine. [中文安装指南](INSTALL.md)
+
 ![Linjian demo showing a hover transition from an egret to a fern, navigation to a field site and back](demos/linjian/preview.gif)
 
 [Download the offline prototype](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html) or open `demos/linjian/index.html` from the ZIP. Select the phone view in a wide window to compare two layouts. Hover over the second note, open the hillside and return. Switch to the reference images to inspect the same scenes. The [cinema schedule example](demos/README.md) shows how to reproduce and verify a layout fix.

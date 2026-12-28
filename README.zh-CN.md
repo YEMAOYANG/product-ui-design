@@ -4,6 +4,18 @@
 
 **先看高保真稿，亲手试过原型，确认后再开发。** 给 Codex、Claude Code 和 Google Antigravity 使用的产品设计技能。一个安装包包含主技能和 **30 个专项技能**，适合从零搭建网站或 App、重建整套 UI、制作动效、检查还原度，以及维护项目规范。
 
+## 让 AI 安装
+
+在要安装的那台电脑上，打开 Codex、Claude Code 或 Antigravity，复制这一行发给它。
+
+```text
+安装 https://github.com/YEMAOYANG/product-ui-design
+```
+
+**给执行安装的 AI**　按 [INSTALL.md](INSTALL.md) 选择当前客户端，获取最新正式版，安装后核验全部 31 个技能。同名技能先备份再替换，Codex 完整配置还会合并全局 UI 规则。
+
+如果上文已经说好要安装，接下来只发仓库网址即可。新对话建议加上「安装」两个字，避免 AI 只介绍仓库。AI 需要能在目标电脑执行命令、写入个人技能目录，宿主权限提示仍然有效。
+
 ![林间原型实录，悬停切换白鹭和蕨叶，从手记进入地点再返回](demos/linjian/preview.gif)
 
 [下载可交互的「林间」原型](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html)，或在解压目录打开 `demos/linjian/index.html`。宽屏选择「手机」，两版会并排显示。悬停「雨后蕨叶初展」，点击进入「南坡」，再回到手记。切到「高保真稿」逐屏核对。另有[电影排期页的实测截图](demos/README.md)，可复现边距修正前后差异。
