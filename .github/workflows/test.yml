@@ -1,0 +1,33 @@
+name: Installer tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test isolated host configurations
+        run: python -B -m unittest discover -s tests -v
+      - name: Test the native launchers
+        run: python -B tests/smoke_launchers.py
+      - name: Check the visual example
+        run: |
+          python -m pip install Pillow
+          python -B skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/after.png

@@ -1,0 +1,23 @@
+"""Run the actual installer launchers against a temporary Codex configuration."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory() as tmp:
+    home = Path(tmp).resolve() / "Sample User"
+    config = home / ".codex"
+    home.mkdir()
+    env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG") if k in os.environ}
+    env.update(HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(config),
+               UI_DESIGN_NO_PAUSE="1", PYTHONNOUSERSITE="1", PYTHONUTF8="1")
+    for action in ["install", "uninstall"]:
+        if os.name == "nt":
+            command = ["cmd.exe", "/d", "/c", action + ".cmd"]
+        else:
+            command = ["/bin/sh", action + ".command"]
+        subprocess.run(command, cwd=ROOT, env=env, check=True, timeout=30)
+        for file in (home / ".agents/skills/product-ui-design/SKILL.md", config / "AGENTS.md"):
+            if file.is_file() != (action == "install"):
+                raise RuntimeError(f"Unexpected output after {action}: {file}")

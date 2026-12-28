@@ -1,0 +1,43 @@
+{
+  "scene": "岛上映画 / 放映日程 / 全部",
+  "viewport_css_px": [
+    390,
+    844
+  ],
+  "device_pixel_ratio": 1,
+  "page_scale": 1,
+  "reference": "approved.png",
+  "before": {
+    "image": "before.png",
+    "exit_code": 1,
+    "comparison": {
+      "size_px": [
+        390,
+        844
+      ],
+      "tolerance": 0,
+      "max_channel_delta": 231,
+      "different_pixels": 29860,
+      "bbox_left_top_right_bottom_exclusive": [
+        20,
+        46,
+        370,
+        685
+      ]
+    }
+  },
+  "after": {
+    "image": "after.png",
+    "exit_code": 0,
+    "comparison": {
+      "size_px": [
+        390,
+        844
+      ],
+      "tolerance": 0,
+      "max_channel_delta": 0,
+      "different_pixels": 0,
+      "bbox_left_top_right_bottom_exclusive": null
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "ui-ux-pro-max": {
+    "purpose": "Look up UX guidelines, palettes, chart types and typography.",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+    "path": ".claude/skills/ui-ux-pro-max",
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max"
+  },
+  "design-taste-frontend": {
+    "purpose": "Plan the art direction and composition of a brand site or portfolio.",
+    "repo": "Leonxlnx/taste-skill",
+    "commit": "73adb37611dbaf84d996d01131ab90f711947383",
+    "path": "skills/taste-skill",
+    "url": "https://github.com/Leonxlnx/taste-skill/tree/73adb37611dbaf84d996d01131ab90f711947383/skills/taste-skill"
+  },
+  "animate": {
+    "purpose": "Design and implement motion for web interactions.",
+    "repo": "emilkowalski/skills",
+    "commit": "f1090bec277140d02ed202440185ad9d02ac1490",
+    "path": "skills/animate",
+    "url": "https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/animate"
+  },
+  "awesome-design-md": {
+    "purpose": "Find brand design references and read individual DESIGN.md files.",
+    "url": "https://github.com/VoltAgent/awesome-design-md/tree/main/design-md"
+  },
+  "impeccable": {
+    "purpose": "Critique and refine accessibility, layout and responsive behavior.",
+    "url": "https://github.com/pbakaus/impeccable"
+  },
+  "imagegen": {
+    "purpose": "Create visual assets using the host's image generation tools.",
+    "url": "https://github.com/openai/skills/tree/main/skills/.system/imagegen"
+  },
+  "frontend-engineering": {
+    "purpose": "Implement and test frontend behavior using project conventions."
+  },
+  "desktop-bridge": {
+    "purpose": "Integrate native windows, embedded views and offline assets."
+  },
+  "backend-contracts": {
+    "purpose": "Check API contracts and data changes against existing clients."
+  }
+}

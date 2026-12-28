@@ -1,0 +1,49 @@
+"""Read-only comparison of two same-size UI screenshots in RGBA space."""
+
+import argparse
+import json
+import sys
+
+
+def compare(reference, current, tolerance):
+    from PIL import Image, ImageChops
+
+    with Image.open(reference) as a, Image.open(current) as b:
+        if a.size != b.size:
+            raise ValueError(f"Different pixel sizes: {a.size} and {b.size}. Recapture at matching settings.")
+        if getattr(a, "is_animated", False) or getattr(b, "is_animated", False):
+            raise ValueError("Use still images. Check motion separately.")
+        delta = ImageChops.difference(a.convert("RGBA"), b.convert("RGBA"))
+        peak = Image.new("L", a.size)
+        for channel in delta.split():
+            peak = ImageChops.lighter(peak, channel)
+        mask = peak.point(lambda value: 255 if value > tolerance else 0)
+        return {
+            "size_px": a.size,
+            "tolerance": tolerance,
+            "max_channel_delta": peak.getextrema()[1],
+            "different_pixels": mask.histogram()[255],
+            "bbox_left_top_right_bottom_exclusive": mask.getbbox(),
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference")
+    parser.add_argument("current")
+    parser.add_argument("--tolerance", type=int, default=0, help="per-channel threshold (0-255)")
+    args = parser.parse_args()
+    if not 0 <= args.tolerance <= 255:
+        parser.error("--tolerance must be in the range 0-255")
+    try:
+        result = compare(args.reference, args.current, args.tolerance)
+    except ImportError:
+        parser.error("Pillow is unavailable. Use an existing visual comparison tool.")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result))
+    return int(result["different_pixels"] > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

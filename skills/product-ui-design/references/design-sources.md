@@ -1,0 +1,22 @@
+# 参考来源与技能分工
+
+本技能负责最终的产品取舍。依据任务缺口从当前技能目录选用能补足能力的专项技能，实际读取其说明后再用。只加载与本次工作相关的部分。外部项目提供方法、案例或格式参考，不能假定本机已安装。工具缺失时直接用可用能力完成相同目标。
+
+## 看什么
+
+| 问题 | 优先来源与使用方式 |
+| --- | --- |
+| 同类产品如何工作 | 国内外同类产品的实际页面、发布演示、帮助中心和设计团队复盘。工作台查编辑、执行和恢复路径，官网查首屏、案例、信任与转化。 |
+| 中文排版和专业工具 | 从 [站酷](https://www.zcool.com.cn/)、[UI 中国](https://www.ui.cn/)、[优设](https://www.uisdc.com/) 找具体作品与复盘。对照 [Ant Design](https://ant.design/)、[Arco](https://arco.design/) 或 [TDesign](https://tdesign.tencent.com/) 的真实组件状态。 |
+| 海外产品与品牌创意 | [Mobbin](https://mobbin.com/) 和 [Refero](https://refero.design/) 公开流程适合界面比较。[Awwwards](https://www.awwwards.com/)、[Godly](https://godly.website/)、[Behance](https://www.behance.net/) 适合视觉方向，[Codrops](https://tympanus.net/codrops/) 适合创意交互。 |
+| 已知品牌、页面风格 | Web 从 [Awesome Design MD 目录](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md) 找实际目录名，只读选中条目的 `DESIGN.md`，留意未覆盖的状态。移动端或跨品类探索看 [Stringers](stringers.md)。两库的品牌标识和目标界面可能不同。 |
+| 特效与交互 | Web、桌面和原生分别按[动效设计](motion.md)选素材。复杂滚动可看 [GSAP 案例](https://gsap.com/showcase/)，空间场景可看 [Three.js 示例](https://threejs.org/examples/)。按实际设备和现有技术选实现。 |
+
+## 何时组合技能
+
+- 行业惯例、图表、配色或中文易读性拿不准时，选 `ui-ux-pro-max` 的相应资料。指定品牌可用 `awesome-design-md` 查找线索，直接只读查原文，避免运行会覆盖项目规范的导入命令。
+- 官网、作品集和品牌活动侧重 `design-taste-frontend` 的构图与视觉叙事。需要原创插画、场景或主视觉时选 `imagegen`，结合用户可用素材与项目约束。产品工作台优先展示真实工作内容。
+- 新建交互动效可用 `animate`。Web 实施结合 `frontend-engineering`，涉及原生窗口、内嵌页面或离线加载才选 `desktop-bridge`。接口和数据确实要变时再用 `backend-contracts`。
+- 需要专项评估和精修时，选 `impeccable` 的 critique、audit、polish、adapt 或 harden 中贴合问题的方法。选用可用的浏览器或宿主工具核对实际效果。评审和实施的授权范围分开。
+
+同一问题有多套建议时，用用户要求、项目约定和代表性任务的实测结果裁决。拒绝会冲掉项目身份、改变业务契约或引入无关工作流的建议。
