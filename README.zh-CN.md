@@ -52,7 +52,41 @@ python3 tools/manage.py install --agent all --with-rules
 
 只有 Codex 支持本安装器的全局指令合并，命令行加 `--with-rules` 即可启用。它会优先处理非空的 `AGENTS.override.md`。不会改写 Claude 或 Gemini 的个人指令。[各宿主的路径、规则与验证](docs/compatibility.md)。若客户端未发现新技能，重启客户端并检查技能开关。技能发现、联网、生成图片、桌面控制与真机验证均取决于宿主和权限。
 
-## v2.2.0 如何处理任意规模的设计
+## v2.3.0 如何还原指定动效
+
+可以说「把这个弹窗的打开、回弹和中途关闭还原到 Web 端」，附上演示、代码或录屏。智能体先确定保留什么，再接入现有项目。只给截图时先核对可见状态，不能凭一帧断定动作。
+
+| 意图 | 如何处理 |
+| --- | --- |
+| 原创 `original` | 以任务为中心寻找国内外参考，自主选择视觉方向 |
+| 机制迁移 `adapt` | 在调研基础上保留选定的物理、手势或编排规律，适配当前内容、布局和平台 |
+| 严格复现 `strict` | 核对用户指定的版本，直接按目标比较。无需另外寻找三个不相关的候选 |
+
+同一项目可以逐个效果选择模式。新建和整体重建仍先交付高保真稿和可交互原型，等明确确认后再开发。指定一个效果不会自动批准整个项目。
+
+1. **主动找齐材料。** 从项目文件、公开设计库、GitHub、交互演示和录屏提取可用的实现说明、源码、试玩和视频。Stringers 条目可按 SwiftUI 或 Expo 获取对应实现，生成包含平台与来源的等效 AI 提示词。无需手动复制站点提示词。
+2. **追踪实现和动态过程。** 核实所见版本与源码版本，分辨真实手势和演示计时器。分析起止状态、分段时序、弹簧、速度继承、空间变换、遮挡、材质与光影。只有视频或 GIF 时注明测量和估算。
+3. **跨栈适配。** 把原始单位、动作和目标实现逐项对应。核对计算步长与渲染帧率、输入方式和不同框架的曲线定义。优先沿用已有依赖，保留项目命名、权限和真实业务结果。详见[还原流程](skills/product-ui-design/references/motion-fidelity.md)。
+4. **按意图区分验收标准。** 原创看设计目标，迁移看保留项与主动调整，严格复现对照指定版本。对所选效果在制作前核对[实现依据](skills/product-ui-design/references/design-evidence.md)，缺项补证，冲突先核实。
+5. **实测、修正、重播。** 在原型和成品分别比较轨迹、过冲、同步、触发顺序、回落、连续反向和减少动态模式。举例来说，起终点完全一致的两个浮层，仍可能在 180ms 时差 4px。可用[测试夹具](tests/fixtures/reveal.html)和[采样说明](skills/product-ui-design/references/motion-comparison.md)复查。明确不符的结果不能靠手填通过覆盖。
+6. **维护项目规范。** 获准实施后按需将可复用的动效参数、来源版本、跨端映射、允许偏差、降级和验证方式合并到 [DESIGN.md](skills/product-ui-design/references/project-design.md)。不把私有源码和逐帧日志写入规范。
+
+### 调试与验证
+
+以下是主技能目录中的独立示例，Windows 可将 `python3` 换成 `py -3`。本地路径替换为你的材料。`brief.json` 和 `motion.json` 的格式见上面的实现依据和采样说明。
+
+```sh
+python3 -B scripts/motion_reference.py --stringers blur-scale-modal-dialog --platform swiftui --target "Web / Vue" --online
+python3 -B scripts/motion_reference.py --source "https://github.com/animate-css/animate.css/blob/3f8ab233dbbd9d2fe577528d2296382954be3d1a/source/bouncing_entrances/bounceIn.css" --demo https://animate.style/ --platform CSS --target Web --online
+python3 -B scripts/motion_reference.py --source ./panel.css --video ./panel.mp4 --platform CSS --target "Web Animations"
+python3 -B scripts/check_design_evidence.py --mode strict --stage design ./brief.json
+python3 -B scripts/compare_motion.py ./motion.json
+python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief.json
+```
+
+资料工具不会执行参考代码或自动安装依赖。`--online` 支持读取 Stringers 和固定到完整提交的公开 GitHub 源文件，单文件最多 1 MiB，UTF-8。其他 HTTPS 链接由宿主只读浏览并核对，可用 `--source-file` 配对本地副本。`prompt` 是按材料生成的等效指引。脚本不自动解码视频或判断画面质量。`compare_motion.py` 读取实际采样的时间戳和属性，检查完整度、轨迹偏差和事件时序。遮挡、手感、可用性和真实设备表现仍需运行与回放核实。
+
+## 任何规模的创意设计都先调研
 
 “让这里好看一点”“切换有点生硬”“能做什么特效”都能启动下面的流程。你无需先找到一个案例，也无需知道动画名称。
 

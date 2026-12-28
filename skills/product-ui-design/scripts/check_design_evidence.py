@@ -1,11 +1,15 @@
 """Check a design evidence record offline. This is not visual verification or user approval."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
 import sys
 from urllib.parse import urlsplit
 
+from compare_motion import compare_file, unique
+
+MODES = ("original", "adapt", "strict")
 
 # Only design and motion instructions can fill these two roles.
 ROLES = {
@@ -44,7 +48,7 @@ def source(value, base, *, moving=False):
     suffix = Path(parsed.path).suffix.casefold()
     if suffix in {".txt", ".md", ".json", ".tsv", ".csv", ".swift", ".js", ".tsx", ".ts", ".css"}:
         return None
-    if moving and suffix in {".jpg", ".jpeg", ".bmp"}:
+    if moving and suffix in {".jpg", ".jpeg", ".bmp", ".png", ".svg", ".pdf"}:
         return None
     if parsed.scheme in ("https", "http") and parsed.hostname:
         return (parsed.hostname, parsed.port, parsed.path.rstrip("/"), parsed.query)
@@ -68,7 +72,40 @@ def skill_name(value, base):
     return names[0] if len(names) == 1 else ""
 
 
-def check(record, stage="design", base=None):
+def verify_source(spec, base, gaps, limits):
+    """Check the selected variant locally. A remote hash is a record, not a network request."""
+    if spec.get("aligned") is False:
+        gaps.append("fidelity: resolve the conflicting source and playback versions")
+    elif spec.get("aligned") is not True:
+        gaps.append("fidelity.aligned must confirm which version was observed")
+    if spec.get("basis") == "estimated":
+        reason = text(spec.get("unavailable"))
+        if not reason:
+            gaps.append("fidelity.unavailable must explain the missing implementation")
+        limits.append("Motion inferred from playback. Source parameters not verified.")
+        return
+    if spec.get("basis") != "source":
+        gaps.append("fidelity.basis must be source or estimated")
+        return
+    location, digest = text(spec.get("source")), text(spec.get("sha256")).lower()
+    url = urlsplit(location)
+    remote = url.scheme == "https" and url.hostname and url.username is None
+    local = None if remote else local_file(location, base)
+    if not (local or remote) or Path(url.path).suffix.lower() in {
+            ".mp4", ".gif", ".png", ".webp", ".webm", ".jpg", ".mov"}:
+        gaps.append("fidelity.source requires implementation code, not a recording")
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        gaps.append("fidelity.sha256 must identify the inspected source bytes")
+    elif local:
+        h = hashlib.sha256()
+        with local.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(65536), b""):
+                h.update(chunk)
+        if not local.stat().st_size or digest != h.hexdigest():
+            gaps.append("fidelity.source changed or empty. Inspect this version again")
+
+
+def check(record, stage="design", base=None, mode=None):
     if not isinstance(record, dict) or stage not in ("design", "review"):
         raise ValueError("Expected a JSON object and a design or review stage")
     base = Path.cwd() if base is None else Path(base)
@@ -76,6 +113,12 @@ def check(record, stage="design", base=None):
     limits = record.get("limitations", [])
     if not isinstance(limits, list) or not all(text(item) for item in limits):
         raise ValueError("limitations must be a list of specific reasons")
+    limits = list(limits)
+    mode = mode or record.get("mode", "original")
+    if mode not in MODES or mode != record.get("mode", mode):
+        raise ValueError("Expected original, adapt or strict. CLI and record modes must agree")
+    if mode == "original" and "fidelity" in record:
+        raise ValueError("Use adapt or strict for a selected motion reference")
 
     def rows(key):
         values = record.get(key, [])
@@ -108,7 +151,7 @@ def check(record, stage="design", base=None):
             gaps.append(f"{key} needs a cn/global visual source, not copy or search results")
         else:
             cases[region].add((text(case.get("product")).casefold(), ref))
-    if not any(p != q and a != b for p, a in cases["cn"] for q, b in cases["global"]):
+    if mode != "strict" and not any(p != q and a != b for p, a in cases["cn"] for q, b in cases["global"]):
         gaps.append("visual requires distinct cn and global products and sources")
 
     candidates, observed = set(), []
@@ -121,8 +164,9 @@ def check(record, stage="design", base=None):
             candidates.add(ref)
         if "seen" in item:
             sequence(item["seen"], key + ".seen")
-            observed.append(ref)
-    if len(candidates) < 3:
+            if ref:
+                observed.append(ref)
+    if mode != "strict" and len(candidates) < 3:
         gaps.append("motion needs at least three distinct relevant candidates")
     if not observed:
         gaps.append("motion needs a selected candidate with seen observations")
@@ -140,30 +184,74 @@ def check(record, stage="design", base=None):
         gaps.append(f"skills missing applied {role} specialist")
 
     mismatch = False
+    selected = None
+    if mode != "original":
+        spec = record.get("fidelity", {})
+        if not isinstance(spec, dict):
+            raise ValueError("fidelity must be an object")
+        selected = source(spec.get("reference"), base, moving=True)
+        if not selected or selected not in observed:
+            gaps.append("fidelity.reference must identify the observed motion")
+        require(spec, "fidelity", "platform target version alignment mechanism deviations acceptance")
+        verify_source(spec, base, gaps, limits)
+        mismatch = spec.get("aligned") is False
+        params = spec.get("parameters", [])
+        if not isinstance(params, list) or not all(isinstance(p, dict) for p in params):
+            raise ValueError("fidelity.parameters must be an array of objects")
+        if not params:
+            gaps.append("fidelity requires parameter mappings for the selected effect")
+        for i, param in enumerate(params):
+            require(param, f"fidelity.parameters[{i}]", "name reference target")
     if stage == "review":
         result = record.get("review", {})
         sequence(result, "review")
         require(result, "review", "target comparison replay reduced")
         if len(observed) > 1 and source(result.get("reference"), base) not in observed:
             gaps.append("review.reference must identify one observed motion source")
-        mismatch = result.get("matches") is False
+        mismatch |= result.get("matches") is False
+        if mode != "original":
+            if source(result.get("reference"), base, moving=True) != selected:
+                gaps.append("review.reference differs from the selected motion")
+            require(result, "review", "parameter_check performance")
+            if "measurements" in result:
+                raw = local_file(text(result["measurements"]), base)
+                if not raw or raw.suffix.lower() != ".json":
+                    gaps.append("review.measurements needs a local JSON with both sampled tracks")
+                else:
+                    delta = compare_file(raw)
+                    if not delta["matches"]:
+                        mismatch = True
+                        gaps.append("Measured motion mismatch. Inspect compare_motion.py output")
+            if "checkpoints" in result or "measurements" not in result:
+                frames = result.get("checkpoints", [])
+                if not isinstance(frames, list) or not all(isinstance(p, dict) for p in frames):
+                    raise ValueError("review.checkpoints must be an array of objects")
+                if len({text(p.get("at")) for p in frames}) < 3:
+                    gaps.append("review needs measurements or three distinct observed checkpoints")
+                for i, frame in enumerate(frames):
+                    require(frame, f"review.checkpoints[{i}]", "at expected actual")
+                    if frame.get("matches") is not True:
+                        gaps.append(f"review.checkpoints[{i}] lacks a verified match")
+                    mismatch |= frame.get("matches") is False
         if result.get("matches") is not True:
             gaps.append("review needs a verified match after comparing motion with its reference")
 
     status = "mismatch" if mismatch else "limited" if limits else "incomplete" if gaps else "complete"
-    return {"stage": stage, "status": status, "gaps": gaps, "limitations": limits,
-            "scope": "Record completeness only. Does not prove observation, fidelity or approval."}
+    return {"stage": stage, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
+            "scope": "Checks records and supplied measurements. Does not prove observation, fidelity or approval."}
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("record", nargs="?", default="-", help="UTF-8 JSON path or - for stdin")
     cli.add_argument("--stage", choices=("design", "review"), default="design")
+    cli.add_argument("--mode", choices=MODES, help="required intent, otherwise use the record's mode")
     args = cli.parse_args()
     try:
         path = None if args.record == "-" else Path(args.record)
         raw = sys.stdin.buffer.read() if path is None else path.read_bytes()
-        result = check(json.loads(raw.decode("utf-8-sig")), args.stage, path.parent if path else None)
+        record = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
+        result = check(record, args.stage, path.parent if path else None, args.mode)
     except (ValueError, OSError, RuntimeError) as exc:
         cli.error(str(exc))
     print(json.dumps(result))

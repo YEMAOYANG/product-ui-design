@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Motion fixture · reveal</title>
+<style>
+  #panel { width: 180px; padding: 12px; background: #123b35; color: white; border-radius: 8px }
+  #panel[hidden] { display: none }
+  @keyframes reveal {
+    from { transform: translateY(20px); opacity: 0 }
+    60% { transform: translateY(-4px); opacity: 1 }
+    to { transform: translateY(0px); opacity: 1 }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #panel { animation: reveal 300ms linear both }
+  }
+</style>
+<button type="button" aria-controls="panel" aria-expanded="false">Toggle details</button>
+<div id="panel" hidden>Details</div>
+<script>
+  const trigger = document.querySelector("button");
+  const panel = document.getElementById("panel");
+  trigger.onclick = () => {
+    panel.hidden = !panel.hidden;
+    trigger.setAttribute("aria-expanded", String(!panel.hidden));
+  };
+</script>

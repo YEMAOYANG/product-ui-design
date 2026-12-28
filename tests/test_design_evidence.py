@@ -21,6 +21,11 @@ def example():
     return json.loads(re.search(r"```json\n(.*?)\n```", guide, re.S)[1])
 
 
+def strict_example():
+    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8")
+    return json.loads(re.findall(r"```json\n(.*?)\n```", guide, re.S)[1])
+
+
 class EvidenceTests(unittest.TestCase):
     def setUp(self):
         self.data = example()
@@ -148,3 +153,77 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(self.classify("review"), "incomplete")
         self.data["review"]["reference"] = self.data["motion"][1]["source"]
         self.assertEqual(self.classify("review"), "complete")
+
+    def test_strict_observation_is_bound_to_a_version_and_source(self):
+        self.data = strict_example()
+        self.assertEqual(self.classify("review"), "complete")
+        self.cli(0, "--mode", "strict", "--stage", "review", data=json.dumps(self.data).encode())
+        self.cli(2, "--mode", "original", data=json.dumps(self.data).encode())
+        for field in ("source", "sha256", "version", "alignment", "parameters", "mechanism",
+                      "platform", "target", "deviations", "acceptance", "reference"):
+            with self.subTest(missing=field):
+                self.data = strict_example()
+                self.data["fidelity"].pop(field)
+                self.assertEqual(self.classify(), "incomplete")
+        self.data = strict_example()
+        self.data["fidelity"]["sha256"] = "1" * 64
+        self.assertEqual(self.classify(), "incomplete")
+        self.data["fidelity"]["aligned"] = False
+        self.assertEqual(self.classify("review"), "mismatch")
+
+    def test_adapting_an_effect_still_requires_research(self):
+        self.data = strict_example()
+        self.data["mode"] = "adapt"
+        self.assertEqual(self.classify(), "incomplete")
+        original = example()
+        self.data["visual"] = original["visual"]
+        self.data["motion"].extend(original["motion"][1:])
+        self.assertEqual(self.classify("review"), "complete")
+        self.data["fidelity"]["reference"] = self.data["motion"][1]["source"]
+        self.assertEqual(self.classify("design"), "incomplete")
+
+    def test_estimated_motion_is_limited_and_conflicts_still_fail(self):
+        self.data = strict_example()
+        spec = self.data["fidelity"]
+        spec.update(basis="estimated", unavailable="Only user-supplied frames exist")
+        spec.pop("sha256")
+        spec.pop("source")
+        self.assertEqual(self.classify("review"), "limited")
+        self.assertNotIn("limitations", self.data)
+        self.data["review"]["checkpoints"][1]["matches"] = False
+        self.assertEqual(self.classify("review"), "mismatch")
+
+    def test_manual_replay_cannot_skip_midpoint_or_parameter_comparison(self):
+        for key in ("checkpoints", "parameter_check", "performance", "reference"):
+            self.data = strict_example()
+            self.data["review"].pop(key)
+            self.assertEqual(self.classify("review"), "incomplete")
+        self.data = strict_example()
+        self.data["review"]["checkpoints"][1]["at"] = "0ms"
+        self.assertEqual(self.classify("review"), "incomplete")
+
+    def test_recomputes_raw_samples_instead_of_trusting_a_pass_label(self):
+        self.data = strict_example()
+        guide = (CORE / "references/motion-comparison.md").read_text(encoding="utf-8")
+        measurements = json.loads(re.search(r"```json\n(.*?)\n```", guide, re.S)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pairs.json"
+            review = self.data["review"]
+            review["measurements"] = str(path)
+            review.pop("checkpoints")
+            self.assertEqual(self.classify("review"), "incomplete")
+            path.write_text(json.dumps(measurements), encoding="utf-8")
+            self.assertEqual(self.classify("review"), "complete")
+            measurements["actual"]["samples"][2]["y"] += 10
+            path.write_text(json.dumps(measurements), encoding="utf-8")
+            self.assertTrue(review["matches"])
+            self.assertEqual(self.classify("review"), "mismatch")
+
+    def test_strict_rejects_a_still_or_unseen_reference(self):
+        for media in ("attachment:still.png", "attachment:still.jpg", "https://example.org/icon.svg"):
+            self.data = strict_example()
+            self.data["motion"][0]["source"] = self.data["fidelity"]["reference"] = media
+            self.assertEqual(self.classify(), "incomplete")
+        self.data = strict_example()
+        self.data["motion"][0].pop("seen")
+        self.assertEqual(self.classify(), "incomplete")

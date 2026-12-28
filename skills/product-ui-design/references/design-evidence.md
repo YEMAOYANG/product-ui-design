@@ -3,7 +3,7 @@
 创意设计、局部美化、单组件特效都要在**定方向及制作预览之前**核对调研。普通修补不走此流程。用户指定照稿实现时直接对稿，尊重禁联网、只读和仅提供方案的限制。
 
 1. 写清用户要完成的任务和业务判断。记录实际看过的国内和海外产品，写出影响构图的细节和取舍。文案和搜索摘要只能支持业务判断。两个语言版本的同一产品只算一个。
-2. 根据操作找至少三个不同的动效候选，说明各自适用或放弃的理由。至少实际操作一个演示，或观看视频或连续帧。先观察轨迹，再看代码或静态图补充参数。记录关键动作、前后遮挡、节奏与回弹、如何中断或返回。视频未展示的行为要明确标注，并在原型验证。
+2. 自主选型时根据操作找至少三个不同的动效候选，说明各自适用或放弃的理由。至少实际操作一个演示，或观看视频或连续帧。按指定效果还原时，直接研究该版本并核对源码及实录，见下方复用要求。记录关键动作、前后遮挡、节奏与回弹、如何中断或返回。视频未展示的行为要明确标注，并在原型验证。
 3. 按[协同分工](design-orchestration.md)实际读并应用相关设计与动效专项，写清每个技能改变了哪项决定。路径列表只帮助定位。脚本会读取本机 `SKILL.md` 的名称并核对角色。`skills` 只填本套件能核对的设计与动效专项。其他外部参考另行记录，不自动安装。
 4. 先比较可行方向，暂拟一个与业务匹配的选项。用 `design` 检查证据后再确定方向。向用户简述最有用的视觉和动态来源、取舍和已用技能。无需为这一步增加审批。原有[先审稿再开发](design-preview.md)的要求仍然有效。
 
@@ -22,6 +22,7 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 
 ```json
 {
+  "mode": "original",
   "task": "收起导航以便阅读正文，随时返回当前章节",
   "business": "收折只改变可用空间，当前章节和正文阅读位置应保留",
   "visual": [
@@ -49,10 +50,65 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 }
 ```
 
+## 复用具体动效时要追加的证据
+
+顶层 `mode` 与 `--mode` 应一致，原有无模式清单按 `original` 读取。只受启发的创作沿用上例。决定采用某项具体动作后要转用 `adapt` 或 `strict`。按每个效果单独检查，多个效果可共用相同业务和调研记录。
+
+- `adapt` 机制迁移在上例基础上增加下方 `fidelity` 和复验字段。保留国内外界面与三个候选，`fidelity.reference` 必须是其中实看过的动作。写明哪些特征原样保留、哪些经过换算或调整。
+- `strict` 严格复现只需指定动态来源及对应实现，无需另找竞品。用户只给灵感或希望自主设计时不能选此模式跳过调研。两种模式都需实际使用专项，按[还原流程](motion-fidelity.md)完成资料核对。严格复现不意味着用户已经授权开发。
+- 用 `motion_reference.py` 获取材料。将官方提示词中符合项目要求的约束或等效指引落实在 `mechanism`、`parameters` 和 `deviations` 中，逐一标出参考值、单位、目标端映射与理由。`version` 标明版本，`alignment` 说明如何核实看到的画面与源码一致。有冲突先核实，不能把不同版本拼在一起。
+- 有源码填 `basis: "source"`、`source` 和读取时的 `sha256`。对本地文件会按原始字节重算。HTTPS 地址只记录，不自动联网验证。仅有视频或源码不可用时，填 `basis: "estimated"` 和 `unavailable` 的具体原因，参数注明画面实测或估算，返回受限。仅有图片不填动态观察。没有运行证据不能判定还原通过。
+
+下面是可复测的离线格式样例。使用完整仓库根目录作为工作目录，通过标准输入传入或把示例路径改为实际位置。源码指向仓库的测试夹具，实施端记录仅为演示，不能作为项目证据。设计前可省略 `review`。
+
+```json
+{
+  "mode": "strict",
+  "task": "按已有示例还原详情浮层入场",
+  "business": "显示详情，重复触发时能及时关闭",
+  "direction": "沿用当前组件和文案，保留入场的一次过冲",
+  "motion": [{
+    "source": "tests/fixtures/reveal.html", "fit": "指定行为",
+    "seen": {"kind":"interactive","start":"下移且透明","middle":"略过目标后回落","end":"归零且不透明","layers":"不盖住开关","timing":"180ms 到峰，300ms 归位","interrupt":"关闭立即隐藏"}
+  }],
+  "skills": [
+    {"role":"design","path":"companions/interface-design/SKILL.md","use":"保留原入口和内容位置"},
+    {"role":"motion","path":"companions/motion-design/SKILL.md","use":"按峰值拆开两个阶段"}
+  ],
+  "fidelity": {
+    "reference":"tests/fixtures/reveal.html","platform":"CSS Animation","target":"Web Animations",
+    "version":"reveal v1","aligned":true,"alignment":"演示由同一 HTML 内的关键帧驱动",
+    "basis":"source","source":"tests/fixtures/reveal.html","sha256":"0834ecb6b8df4fc84f605f2def875e565eca6088c32dc7de661eb2f5ff29a707",
+    "mechanism":"点击触发，先上行再回落。再次点击立即隐藏",
+    "parameters":[
+      {"name":"时间与曲线","reference":"300ms linear，峰值在 60%","target":"300ms 线性，关键帧偏移 0.6"},
+      {"name":"Y / 透明度","reference":"20px → -4px → 0px，0 → 1 → 1","target":"逐帧保留原位移和透明度"}
+    ],
+    "deviations":"只替换执行方式，保持触发和时序",
+    "acceptance":"三个关键点偏差不超过 0.5px 和 0.01 透明度，减少动态时直接显示"
+  },
+  "review": {
+    "target":"预览 v1，桌面浏览器","reference":"tests/fixtures/reveal.html","kind":"interactive",
+    "start":"下移 20px","middle":"上行至 -4px","end":"归零","layers":"开关无遮挡",
+    "timing":"180ms 过冲，300ms 归位","interrupt":"关闭立即隐藏","replay":"连续开关无残影",
+    "reduced":"减少动态时直接显示","comparison":"在相同触发点读取计算样式并对照",
+    "parameter_check":"位移、透明度和峰值时刻一致","performance":"只采样位置和透明度，未测真机帧耗时",
+    "checkpoints":[
+      {"at":"0ms","expected":"20px / 0","actual":"20px / 0","matches":true},
+      {"at":"180ms","expected":"-4px / 1","actual":"-4px / 1","matches":true},
+      {"at":"300ms","expected":"0px / 1","actual":"0px / 1","matches":true}
+    ],
+    "matches":true
+  }
+}
+```
+
+在目标预先约定允许偏差。`review.reference` 指向核定的基准，分别记录预览与实装结果。有数值轨迹优先把 `checkpoints` 换成 `"measurements":"motion.json"`，按[采样指南](motion-comparison.md)提供两组实测值。检查器会重新运行对比，任何超差均优先判定不符。遮挡、材质等难以量化的行为可用至少三组按时间或触发阶段定位的 `checkpoints` 逐项对照，切勿用笼统结论代替。帧率及真机等未验证的关键项另列 `limitations`。
+
 ## 对照复验
 
 `design` 阶段省略 `review`。有预览或正式实现后再按真实条件填 `review`。观察了多个候选时，`review.reference` 填作为主要对照的 `source`。按[还原度检查](visual-fidelity.md)对齐触发动作、时间点和视口，实际重播、快速连续操作、中断返回并检查减少动态模式。对比原参考、确认稿中的取舍和结果。即使首尾画面一致，过渡时也可能遮挡内容。发现偏差时写 `matches: false`，记录差异，修正后重测，禁止单改结论。
 
-- 退出码 `0` 表示记录齐备。工具无法证明已经观看、实际调用、达到还原度或获得批准，这些仍须以可核实的画面、交互、技能应用及用户确认判断。
+- 退出码 `0` 表示记录齐备，所附数值测量也在给定容差内。工具无法证明已经观看、实际调用、达到还原度或获得批准，这些仍须以可核实的画面、交互、技能应用及用户确认判断。
 - `1` 表示缺项或明确不匹配，`2` 表示输入或参数错误。先处理问题，再继续相应阶段。
 - 无法联网、无法看到真实运行或缺少适用技能时，在顶层加 `"limitations":["具体限制及影响"]`。检查仍列出缺项，返回 `3` 并标为受限，明确不匹配优先返回 `1`。能补证则先补证，确实无法补齐时只在允许范围内继续，明确标注未验证部分。

@@ -50,7 +50,41 @@ python3 tools/manage.py install --agent all --with-rules
 
 The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a nonempty `AGENTS.override.md`. The installer leaves Claude and Gemini instruction files alone. Restart the host if discovery needs refreshing. [Paths, permissions and verification](docs/compatibility.md). Network access, image generation, browser control and device testing depend on the host.
 
-## How v2.2.0 handles design at any scale
+## Reproducing motion in v2.3.0
+
+Try “Match the way this dialog opens, settles and reverses on the web.” Supply a demo, a source file or a recording. A single screenshot establishes the visible state only.
+
+| Intent | Workflow |
+| --- | --- |
+| Original `original` | Research comparable interfaces and motion, then choose an original direction |
+| Adapt `adapt` | Research the problem and preserve the selected physics, gestures or choreography while fitting the project |
+| Strict `strict` | Match the specified version directly. Skip unrelated candidates and competing directions |
+
+Choose per effect. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before implementation. Choosing one effect does not approve an entire project.
+
+1. **Collect the materials.** Locate implementation notes, source, demos and recordings from project files, public galleries, GitHub and media. For Stringers, retrieve the SwiftUI or Expo variant and generate an equivalent AI prompt containing the target and references. No manual prompt copying is required.
+2. **Trace the source and replay.** Match revisions and distinguish real input from demo timers. Inspect states, timing, springs, velocity, transforms, occlusion, materials and light. Label measurements and estimates when only footage or a GIF exists.
+3. **Map across stacks.** Document original values, units and target equivalents. Check simulation steps separately from rendering speed. Preserve input semantics, existing dependencies, naming, permissions and real business outcomes. See the [fidelity workflow](skills/product-ui-design/references/motion-fidelity.md).
+4. **Apply the right criteria.** Judge original work against its goals, adaptations against preserved behavior and agreed changes, and strict reproductions against the specified version. Check [implementation evidence](skills/product-ui-design/references/design-evidence.md) before building and resolve conflicting sources.
+5. **Measure, refine and replay.** Compare paths, overshoot, order, synchronization, settling, interruptions and reduced motion in both preview and implementation. Two panels with identical start and end positions can still differ by 4px at 180ms. Try the [fixture](tests/fixtures/reveal.html) and [sampling guide](skills/product-ui-design/references/motion-comparison.md). A manual pass cannot override failed measurements.
+6. **Maintain project guidance.** Once approved, merge reusable parameters, revisions, mappings, tolerances, fallbacks and checks into [DESIGN.md](skills/product-ui-design/references/project-design.md) as needed. Keep private source and frame logs out of the specification.
+
+### Debugging and verification
+
+Run the relevant examples from the lead skill folder. Use `py -3` on Windows if needed. Substitute your own files. The evidence and sampling guides above define `brief.json` and `motion.json`.
+
+```sh
+python3 -B scripts/motion_reference.py --stringers blur-scale-modal-dialog --platform swiftui --target "Web / Vue" --online
+python3 -B scripts/motion_reference.py --source "https://github.com/animate-css/animate.css/blob/3f8ab233dbbd9d2fe577528d2296382954be3d1a/source/bouncing_entrances/bounceIn.css" --demo https://animate.style/ --platform CSS --target Web --online
+python3 -B scripts/motion_reference.py --source ./panel.css --video ./panel.mp4 --platform CSS --target "Web Animations"
+python3 -B scripts/check_design_evidence.py --mode strict --stage design ./brief.json
+python3 -B scripts/compare_motion.py ./motion.json
+python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief.json
+```
+
+The intake tool never runs reference code or installs dependencies. With `--online` it can read Stringers or public GitHub source files pinned to a full commit, up to 1 MiB per UTF-8 file. Inspect other HTTPS links with read-only host tools and pair them with a local copy using `--source-file`. The generated `prompt` is an equivalent brief. The helpers do not decode video or judge visual quality. `compare_motion.py` checks actual timestamped samples and event timing. Replay and device testing are still needed for occlusion, interaction quality and runtime behavior.
+
+## Creative design at any scale
 
 “Polish this area,” “The transition feels abrupt,” and “What effects would work here?” all start the workflow. You can describe the problem in your own words and leave reference discovery to the agent.
 

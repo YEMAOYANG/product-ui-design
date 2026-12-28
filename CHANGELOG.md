@@ -1,5 +1,12 @@
 # Changelog · 更新记录
 
+## 2.3.0
+
+- 区分原创、机制迁移和严格复现。按参考版本整理提示词、源码、录屏与演示，支持 Stringers、固定提交的公开 GitHub 文件、本地材料及通用链接。核对源码指纹、参数映射与无源码时的估算边界。
+- 新增实测轨迹与事件对照，复查过冲、回弹和中途反向。按需增量维护项目级 `DESIGN.md`。保留审稿流程、30 个专项与手动更新。
+- Added per-effect intent, reference intake, platform-aware source and replay checks, and equivalent prompts. Compare measured trajectories and events, flag missing or conflicting evidence, and carry approved parameters into project design guidance.
+- Existing approval, 30 bundled specialists and manual updates remain in place.
+
 ## 2.2.0
 
 - 将主动调研扩展到局部美化与单组件创意。按用户目标、对象、触发和状态变化跨行业找参考。分别检查国内外界面、业务和动态资料。

@@ -10,6 +10,8 @@ import urllib.request
 
 ORIGIN = "https://stringers.io"
 INDEX = ORIGIN + "/motion/catalog.json"
+CLIENT = "product-ui-design/2.3 (https://github.com/YEMAOYANG/product-ui-design)"
+STACKS = {"swiftui": ".swift", "expo": ".tsx"}
 MAX_BYTES = 4 * 1024 * 1024
 # Match visible objects, forms and state changes. No industry-specific defaults.
 # Words outside this short bilingual vocabulary are also matched directly.
@@ -43,7 +45,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def read_catalog(path):
     if path is None:
         req = urllib.request.Request(INDEX, headers={
-            "User-Agent": "product-ui-design/2.2 (https://github.com/YEMAOYANG/product-ui-design)",
+            "User-Agent": CLIENT,
             "Accept": "application/json",
         })
         stream = urllib.request.build_opener(NoRedirect).open(req, timeout=20)
@@ -56,9 +58,22 @@ def read_catalog(path):
     return parse(raw.decode("utf-8-sig"))
 
 
+def asset(value, stack, slug, kind):
+    """Accept only the exact public media/code path for this entry and platform."""
+    if not isinstance(value, str) or stack not in STACKS or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        return None
+    ext = {"videos": ".mp4", "code": STACKS[stack]}[kind]
+    path = value.removeprefix(ORIGIN)
+    expected = f"/motion/{kind}/{stack}/{slug}{ext}"
+    if re.fullmatch(re.escape(expected) + r"(?:\?v=[0-9]+)?", path):
+        return ORIGIN + path
+
+
 def parse(text):
+    catalog = {}
     if text.lstrip().startswith("{"):
-        data = json.loads(text).get("items")
+        catalog = json.loads(text)
+        data = catalog.get("items")
     else:
         data = list(csv.DictReader(io.StringIO(text), delimiter="\t"))
     if not isinstance(data, list) or not data:
@@ -80,15 +95,25 @@ def parse(text):
         if item.get("play") in (play, ORIGIN + play):
             row["play"] = ORIGIN + play
         row["interactive"] = "play" in row or item.get("interactive") == "1"
-        row["videos"] = {}
-        for stack in ("swiftui", "expo"):
+        for key, value in (("updated", item.get("updated")), ("catalog_version", catalog.get("version")),
+                           ("generated_at", catalog.get("generated_at"))):
+            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9.:\-+]{1,64}", value):
+                row[key] = value
+        row.update(videos={}, codes={}, tags={}, lines={})
+        for stack in STACKS:
             entry = item.get(stack)
-            video = entry.get("video") if isinstance(entry, dict) else None
-            prefix = "/motion/videos/" + stack + "/" + slug
-            if isinstance(video, str):
-                path = video.removeprefix(ORIGIN)
-                if re.fullmatch(re.escape(prefix) + r"\.mp4(?:\?v=\d+)?", path):
-                    row["videos"][stack] = ORIGIN + path
+            if not isinstance(entry, dict):
+                entry = {}
+            for kind, field in (("videos", "video"), ("code", "code")):
+                value = entry.get(field, item.get(stack + "_" + field))
+                link = asset(value, stack, slug, kind)
+                if link:
+                    row[field + "s"][stack] = link
+            tags = entry.get("tags")
+            if isinstance(tags, list):
+                row["tags"][stack] = [tag for tag in tags if isinstance(tag, str) and tag.strip()]
+            if type(entry.get("lines")) is int and entry["lines"] > 0:
+                row["lines"][stack] = entry["lines"]
         rows[slug] = row
     if not rows:
         raise ValueError("No usable motion entries")
