@@ -6,7 +6,7 @@
     "license": "Apache-2.0",
     "purpose": "Adapt layouts and interactions to screen sizes and device capabilities.",
     "url": "https://github.com/pbakaus/impeccable/tree/3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8/.claude/skills/adapt",
-    "bundle": "a795ee7b19792a3e438fa433c8b78e6b393fc4791a6922779ca087d2af5c77d7"
+    "bundle": "ef45e88300c29f346a0db9d27c6bf51aaac0512972e86f8bad5820128cd0b293"
   },
   "animate": {
     "purpose": "Design and implement motion for web interactions.",
@@ -69,7 +69,7 @@
     "license": "Apache-2.0",
     "purpose": "Revise interface copy, labels, error messages and instructions.",
     "url": "https://github.com/pbakaus/impeccable/tree/3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8/.claude/skills/clarify",
-    "bundle": "6355a981ab7fda66d7a7376064eb4c9340abb53803bba97506eaa89d511e6753"
+    "bundle": "58978ae6ad4a2eed477802746adf200ba3cffb5937139c72f845a48b9c23d51d"
   },
   "design-taste-frontend": {
     "purpose": "Plan the art direction and composition of a brand site or portfolio.",
@@ -106,7 +106,7 @@
     "license": "MIT",
     "purpose": "Audit page titles, canonical links, social previews and structured metadata.",
     "url": "https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/fixing-metadata",
-    "bundle": "178c733a921eac5026c2783b30f4de2b5504e3d5405618d3b126aee67eddbbb9"
+    "bundle": "b8fa3812140436bcbd5fcec3e101045ec994e03570b13442d5bd65af02f83e42"
   },
   "fixing-motion-performance": {
     "repo": "ibelick/skills",
@@ -196,7 +196,7 @@
     "license": "Apache-2.0",
     "purpose": "Handle interface edge cases, localization, overflow and failure states.",
     "url": "https://github.com/pbakaus/impeccable/tree/3c3ee6b4f244bf522ecadf2ae9dd0e688d195ed8/.claude/skills/harden",
-    "bundle": "547acaeb946ceb69e6f974d3490067eb205d4074a46a7ea76464563658debb7b"
+    "bundle": "5616f795fb607d14aaaead3870144b16d760a965c536689fd7721ff72d7366c5"
   },
   "improve-animations": {
     "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",

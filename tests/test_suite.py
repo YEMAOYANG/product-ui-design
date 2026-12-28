@@ -1,6 +1,7 @@
 """Exercise the route selector, offline catalog and installation directory selection."""
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,16 @@ import route_skills as routes
 
 
 class SuiteTests(unittest.TestCase):
+    def test_portable_headers_across_suite(self):
+        allowed = {"name", "description", "license", "metadata", "allowed-tools"}
+        for folder in (ROOT / "skills", ROOT / "companions"):
+            for file in folder.glob("*/SKILL.md"):
+                with self.subTest(skill=file.parent.name):
+                    header = file.read_text(encoding="utf-8-sig").split("---", 2)[1]
+                    keys = set(re.findall(r"^([\w-]+):", header, re.M))
+                    self.assertTrue({"name", "description"} <= keys)
+                    self.assertFalse(keys - allowed)
+
     def test_every_bundled_guide_has_a_role_and_is_discoverable(self):
         catalog = manage.bundle(ROOT)
         shipped = {n for n, info in catalog.items() if "bundle" in info}

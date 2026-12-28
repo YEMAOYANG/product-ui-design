@@ -1,12 +1,11 @@
 ---
 name: clarify
 description: Improve unclear UX copy, error messages, microcopy, labels, and instructions. Makes interfaces easier to understand and use.
-user-invokable: true
-args:
-  - name: target
-    description: The feature or component with unclear copy (optional)
-    required: false
 ---
+
+<!-- Modified by product-ui-design. Moved optional arguments into the guide and omitted the host-specific user-invokable field. -->
+
+Optionally specify the feature or component with unclear copy.
 
 Identify and improve unclear, confusing, or poorly written interface text to make the product easier to understand and use.
 

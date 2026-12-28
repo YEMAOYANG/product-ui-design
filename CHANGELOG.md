@@ -1,5 +1,11 @@
 # Changelog · 更新记录
 
+## 2.0.2
+
+调整四个专项的说明头部字段以兼容 Codex 技能校验器，保留参数说明、版本信息和上游许可。为整套技能增加元数据回归检查。
+
+Normalized four companion headers for the Codex validator. Parameter guidance, version information and licenses are retained. Added a metadata regression test across the suite.
+
 ## 2.0.1
 
 在线更新通过本仓库的最新发行页定位正式版本，避免受 GitHub 匿名 REST API 限额影响。仍会核对仓库、标签、包内版本和专项摘要。2.0.0 用户请重新下载压缩包，以获得新版更新器。

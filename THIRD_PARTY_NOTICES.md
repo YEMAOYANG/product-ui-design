@@ -1,5 +1,9 @@
 # Third-party notices · 第三方许可和来源
 
+In `adapt`, `clarify` and `harden` we moved optional parameter descriptions into the instructions and omitted a host-specific invocation flag. In `fixing-metadata` the upstream version now lives under `metadata`. Each modified file identifies the change.
+
+`adapt`、`clarify` 和 `harden` 将可选参数的用途移至正文，并省略特定宿主的调用标志。`fixing-metadata` 将原始版本号移至 `metadata`。每份修改过的文件均有标注。
+
 The main project is MIT-licensed. Each bundled directory retains the terms of its upstream source. The source links below pin the selected revisions. The catalog records the file inventory digest used by the installer. No runtime animation engine, hosted service, fonts or commercial asset catalog is licensed by this distribution.
 
 主项目采用 MIT 协议。下表每项遵循自己的上游许可，保留各自的版权说明。安装器核对目录文件摘要。安装这些指导文件不会授予动画引擎、在线服务、字体或商业素材库的使用许可。

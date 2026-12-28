@@ -1,12 +1,11 @@
 ---
 name: harden
 description: Improve interface resilience through better error handling, i18n support, text overflow handling, and edge case management. Makes interfaces robust and production-ready.
-user-invokable: true
-args:
-  - name: target
-    description: The feature or area to harden (optional)
-    required: false
 ---
+
+<!-- Modified by product-ui-design. Moved optional arguments into the guide and omitted the host-specific user-invokable field. -->
+
+Optionally specify the feature or area to harden.
 
 Strengthen interfaces against edge cases, errors, internationalization issues, and real-world usage scenarios that break idealized designs.
 
