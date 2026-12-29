@@ -1,5 +1,9 @@
 # Product UI Design
 
+**[▶ Try Motion Lab · Compare the original recordings with interactive Web recreations](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en)**
+
+No installation required. Scrub the shared timeline or interact with the Web version directly.
+
 [简体中文](README.zh-CN.md) · [Download the complete ZIP](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [Examples](demos/README.md) · [Changelog](CHANGELOG.md) · [Credits and licenses](THIRD_PARTY_NOTICES.md)
 
 **Review the screens and try a working prototype before your agent changes the app.**
@@ -56,16 +60,18 @@ For an example of verification after implementation, see the [screening schedule
 
 ### Motion Lab · Four cross-platform tests
 
-In one v2.3.0 trial, the agent selected four effects from [Stringers Motion](https://stringers.io/motion/). A local comparison page played a SwiftUI recording on the left and rendered an independent Canvas or WebGL implementation on the right. A shared timeline allowed slow playback and frame stepping. Direct interaction on the right tested interruption and recovery.
+[Open the live demo](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en) · [View the source](pages/motion-lab/) · [Inspect the measurements](pages/motion-lab/measurements.json)
+
+We used v2.3.0 to recreate four effects from [Stringers Motion](https://stringers.io/motion/). Each example pairs a SwiftUI recording with a live Canvas or WebGL rendering. Try 0.25× playback or drag the divider in **Slider** mode. For the menu, liquid counter and press grid, **Try both** lets you interact with the official web demo and our recreation independently.
 
 | Reference and interaction | What we measured in this Web implementation |
 | --- | --- |
-| [Particle orb](https://stringers.io/motion/?m=voice-particle-ring-orb) · A sphere folds into a tilted ring and expands | Across 165 frames at 420 × 914, the vertical span of the central 95% of bright points differed by 2.9 px on average in absolute terms, with a 12 px maximum. |
-| [Aurora radial menu](https://stringers.io/motion/?m=aurora-radial-pie-menu) · Hold, slide and release | Across 165 frames, the full-frame mean green channel peaked at 2.80 s in both versions. This measures the timing of the glow. |
-| [Liquid counter](https://stringers.io/motion/?m=liquid-wave-fill-counter) · Pour, stir and drain | Between 1.25 and 1.45 s, we sampled the bottom edge of a falling drop every 50 ms at 420 × 914. The largest vertical difference was 2 px. |
-| [Honeycomb grid](https://stringers.io/motion/?m=3d-isometric-press-grid) · Drag over keys and release a ripple | We tracked 25 points around a single key across 166 samples. The orange tint peaked at 4.33 s in both versions. |
+| [Particle orb](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en#orb) · [Original](https://stringers.io/en/motion/?m=voice-particle-ring-orb) · A sphere folds into a tilted ring and expands | Across 165 frames at 420 × 914, the vertical span of the central 95% of bright points differed by 2.9 px on average in absolute terms, with a 12 px maximum. |
+| [Aurora radial menu](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en#menu) · [Original](https://stringers.io/en/motion/?m=aurora-radial-pie-menu) · Hold, slide and release | Across 165 frames, the full-frame mean green channel peaked at 2.80 s in both versions. This measures the timing of the glow. |
+| [Liquid counter](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en#wave) · [Original](https://stringers.io/en/motion/?m=liquid-wave-fill-counter) · Pour, stir and drain | Between 1.25 and 1.45 s, we sampled the bottom edge of a falling drop every 50 ms at 420 × 914. The largest vertical difference was 2 px. |
+| [Honeycomb grid](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en#grid) · [Original](https://stringers.io/en/motion/?m=3d-isometric-press-grid) · Drag over keys and release a ripple | We tracked 25 points around a single key across 166 samples. The orange tint peaked at 4.33 s in both versions. |
 
-These measurements apply only to the sampled properties and intervals. They cannot establish an overall fidelity percentage. Particle distribution, type, refraction and shadows still differed. The links open the original references. The package omits the test page and third-party media.
+These measurements apply only to the sampled properties and intervals. They cannot establish an overall fidelity percentage. Particle distribution, type, refraction and shadows still differed. Recordings and live originals stream from Stringers and require network access. The interactive Web version remains usable if a recording fails to load.
 
 ## From the first request to a verified build
 

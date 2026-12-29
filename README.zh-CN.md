@@ -1,5 +1,9 @@
 # Product UI Design · 产品界面设计
 
+**[▶ 在线体验 Motion Lab · 原版实录与 Web 还原并排对比](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh)**
+
+无需安装。拖动时间轴逐帧对照，或直接操作 Web 画面试手感。
+
 [English](README.md) · [下载完整安装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [演示案例](demos/README.md) · [更新记录](CHANGELOG.md) · [许可与来源](THIRD_PARTY_NOTICES.md)
 
 **先看高保真设计稿，亲手试用原型，再让 AI 按确认的版本开发。**
@@ -54,16 +58,18 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 ### Motion Lab · 四个跨端动效实测
 
-我们用 v2.3.0 从 [Stringers Motion](https://stringers.io/motion/) 选了四个案例。左侧播放 SwiftUI 实录，右侧用 Canvas 和 WebGL 实时绘制。用同一时间轴慢放和逐帧对照，再接管右侧交互，检查手势被打断后如何恢复。
+[打开在线演示](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh) · [查看网页源码](pages/motion-lab/) · [查看测量结果](pages/motion-lab/measurements.json)
+
+我们用 v2.3.0 从 [Stringers Motion](https://stringers.io/motion/) 选了四个案例。左侧播放官方 SwiftUI 实录，右侧用 Canvas 或 WebGL 实时绘制。试试 0.25 倍慢放，或拖动「滑动对比」的分界线。菜单、水位计和蜂巢还可以切换到「双侧试玩」，分别操作官方网页演示与 Web 还原版。
 
 | 参考与交互 | 本次 Web 还原测到了什么 |
 | --- | --- |
-| [粒子声环](https://stringers.io/motion/?m=voice-particle-ring-orb) · 球面收成斜环再展开 | 在 420 × 914 画幅上取 165 帧，比较中间 95% 亮点的垂直跨度。平均绝对偏差 2.9 px，最大 12 px。 |
-| [极光放射菜单](https://stringers.io/motion/?m=aurora-radial-pie-menu) · 按住滑选、松手确认 | 对照 165 帧，两侧全画面的绿色通道均值都在 2.80 秒达到峰值。这个指标反映光效节奏。 |
-| [液态水位计](https://stringers.io/motion/?m=liquid-wave-fill-counter) · 注水、造浪和排水 | 在 420 × 914 画幅上，从 1.25 到 1.45 秒每隔 50 ms 采样一次。水滴下缘的纵坐标最大相差 2 px。 |
-| [蜂巢按压阵列](https://stringers.io/motion/?m=3d-isometric-press-grid) · 连续按压和回弹波 | 对同一键帽附近的 25 个点采样 166 次，两侧都在 4.33 秒出现最深的橙色。 |
+| [粒子声环](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh#orb) · [原版](https://stringers.io/motion/?m=voice-particle-ring-orb) · 球面收成斜环再展开 | 在 420 × 914 画幅上取 165 帧，比较中间 95% 亮点的垂直跨度。平均绝对偏差 2.9 px，最大 12 px。 |
+| [极光放射菜单](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh#menu) · [原版](https://stringers.io/motion/?m=aurora-radial-pie-menu) · 按住滑选、松手确认 | 对照 165 帧，两侧全画面的绿色通道均值都在 2.80 秒达到峰值。这个指标反映光效节奏。 |
+| [液态水位计](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh#wave) · [原版](https://stringers.io/motion/?m=liquid-wave-fill-counter) · 注水、造浪和排水 | 在 420 × 914 画幅上，从 1.25 到 1.45 秒每隔 50 ms 采样一次。水滴下缘的纵坐标最大相差 2 px。 |
+| [蜂巢按压阵列](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh#grid) · [原版](https://stringers.io/motion/?m=3d-isometric-press-grid) · 连续按压和回弹波 | 对同一键帽附近的 25 个点采样 166 次，两侧都在 4.33 秒出现最深的橙色。 |
 
-这些数值只描述对应片段和测量项，不能换算成整体还原率。粒子分布、字体、折射和阴影仍有可见差异。表内链接指向原始参考，试验用对比页和第三方素材未随安装包分发。
+这些数值只描述对应片段和测量项，不能换算成整体还原率。粒子分布、字体、折射和阴影仍有可见差异。官方实录与试玩直接从 Stringers 加载，需要联网。实录无法加载时，仍可单独操作 Web 版。
 
 ## 从一句话到成品
 
