@@ -10,7 +10,7 @@ import urllib.request
 
 ORIGIN = "https://stringers.io"
 INDEX = ORIGIN + "/motion/catalog.json"
-CLIENT = "product-ui-design/2.4 (https://github.com/YEMAOYANG/product-ui-design)"
+CLIENT = "product-ui-design/2.5 (https://github.com/YEMAOYANG/product-ui-design)"
 STACKS = {"swiftui": ".swift", "expo": ".tsx"}
 MAX_BYTES = 4 * 1024 * 1024
 # Match visible objects, forms and state changes. No industry-specific defaults.

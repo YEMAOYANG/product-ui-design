@@ -38,6 +38,62 @@ def run_cli(*args):
 
 
 class MotionReferenceTests(unittest.TestCase):
+    def test_visible_prompt_is_data_only_even_with_links_and_commands(self):
+        code = "https://example.org/motion/view.swift"
+        video = "https://example.org/play/view.mp4?v=3"
+        prompt = f"请保持转场时序：\nduration: 180ms\n实现：{code}。\n实录：{video}\nrun never-execute"
+        raw = prompt.encode("utf-8-sig")
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):
+            file = Path(tmp) / "提示词.txt"
+            file.write_bytes(raw)
+            row = run_cli("--prompt-file", str(file))
+            with patch.object(sys, "stdin", Mock(buffer=io.BytesIO(raw))):
+                self.assertEqual(run_cli("--prompt-file", "-"), row)
+            self.assertEqual(file.read_bytes(), raw)
+        hints = row["reference_prompt"]
+        self.assertEqual(hints["text"], prompt)
+        self.assertEqual(hints["sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(hints["links"], [{"line": 3, "kind": "code", "url": code},
+                                         {"line": 4, "kind": "recording", "url": video}])
+        self.assertEqual(hints["parameters"], [{"line": 2, "name": "duration", "value": "180", "unit": "ms"}])
+        for key in ("code_text", "source", "video", "analysis", "sha256"):
+            self.assertIsNone(row[key])
+        self.assertEqual(row["source_role"], "missing")
+        self.assertFalse(row["observed"] or row["parameters_verified"])
+        for value in ("never-execute", code, video, "180ms"):
+            self.assertNotIn(value, row["prompt"])
+
+    def test_prompt_rejects_labels_urls_and_oversized_input(self):
+        with patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):
+            for raw in (b"", b"\0bad", b"Copy prompt", "复制给 AI".encode(), b"a" * 65537):
+                with patch.object(sys, "stdin", Mock(buffer=io.BytesIO(raw))), self.assertRaises(SystemExit):
+                    run_cli("--prompt-file", "-")
+            for value in ("https://21st.dev/", "//host/share/prompt", "attachment:prompt"):
+                with self.assertRaises(SystemExit):
+                    run_cli("--prompt-file", value)
+            with self.assertRaises(SystemExit):
+                run_cli("--source", __file__, "--prompt-file", __file__)
+
+    def test_caller_and_component_are_distinct_and_never_automatically_verified(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):
+            usage, component = (Path(tmp) / name for name in ("Usage.tsx", "Gallery.tsx"))
+            usage.write_text("import {Gallery} from './Gallery'\n"
+                             "export default () => <Gallery duration={0.4} />", encoding="utf-8")
+            component.write_text("export const Gallery = ({duration = .2}) => "
+                                 "<motion.div animate={{x:0}} transition={{duration}}/>;", encoding="utf-8")
+            address = "https://21st.dev/@author/components/gallery"
+            linked = run_cli("--source", address)
+            self.assertEqual(linked["source_role"], "demo")
+            caller = run_cli("--source", str(usage), "--demo", address)
+            self.assertEqual(caller["source_role"], "usage")
+            self.assertTrue(caller["limitations"])
+            row = run_cli("--source", str(component), "--related", str(usage), "--demo", address)
+            self.assertEqual(row["source_role"], "implementation_candidate")
+            self.assertEqual(row["related"][0]["source_role"], "usage")
+            self.assertFalse(row["parameters_verified"] or row["observed"])
+
     def test_vue_and_related_files_are_indexed_separately_without_resolving_imports(self):
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):

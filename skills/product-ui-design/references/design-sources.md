@@ -11,6 +11,7 @@
 | 同类产品如何工作 | 国内外同类产品的实际页面、发布演示、帮助中心和设计团队复盘。工作台查编辑、执行和恢复路径，官网查首屏、案例、信任与转化。 |
 | 中文排版和专业工具 | 从 [站酷](https://www.zcool.com.cn/)、[UI 中国](https://www.ui.cn/)、[优设](https://www.uisdc.com/) 找具体作品与复盘。对照 [Ant Design](https://ant.design/)、[Arco](https://arco.design/) 或 [TDesign](https://tdesign.tencent.com/) 的真实组件状态。 |
 | 海外产品与品牌创意 | [Mobbin](https://mobbin.com/) 和 [Refero](https://refero.design/) 公开流程适合界面比较。[Awwwards](https://www.awwwards.com/)、[Godly](https://godly.website/)、[Behance](https://www.behance.net/) 适合视觉方向，[Codrops](https://tympanus.net/codrops/) 适合创意交互。 |
+| 真实页面与可操作组件 | [21st.dev](https://21st.dev/) 按任务查页面、组件与动效，核实作者、演示、提示词、调用示例和组件本体。按[接入条件](motion-discovery.md)使用已授权的官方工具或人工直达，受限即换其他获准来源。 |
 | 已知品牌、页面风格 | Web 从 [Awesome Design MD 目录](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md) 找实际目录名，只读选中条目的 `DESIGN.md`，留意未覆盖的状态。移动端或跨品类探索看 [Stringers](stringers.md)。两库的品牌标识和目标界面可能不同。 |
 | 手机端和桌面端 | UI Notes、美叶、Mobbin、Page Flows、Gummble 查实际任务流。Flutter 先看官方 Cookbook 和 Samples 对应 Dart 实现。Electron 分开对照 Chromium 页面转场和原生窗口 API。 |
 | 组件、反馈和材质 | Vue Bits、React Bits、Magic UI、Aceternity、Motion Primitives 查同类对象。Motion、Transitions.dev 查跨状态连续性。Rive、LottieFiles 看状态和时间线。用 Shadertoy、CodePen 拆材质和输入响应，核实授权。 |

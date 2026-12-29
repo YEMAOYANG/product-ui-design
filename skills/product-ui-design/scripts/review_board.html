@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="$lang">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>$title</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1800px;padding:0 clamp(12px,3vw,40px) 16px;background:#eeefea;color:#183c35;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{--controls:166px;--span:min(calc(1px * $width),calc(max(340px,100svh - var(--controls)) * $width / $height));
+ margin:auto;max-width:max(840px,calc(2 * var(--span) + 16px))}
+header,nav,.slot,.choices{display:flex;align-items:center;gap:12px}
+header{padding:16px 0;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #c5cec7}
+h1{margin:0;font-size:20px;overflow-wrap:anywhere}
+small{color:#49645d;font-size:14px;font-weight:400;white-space:nowrap}
+nav{gap:4px;max-width:100%}
+button,select,a{color:inherit;cursor:pointer;font:inherit;border:0;background:transparent;padding:8px 12px;min-height:42px;border-radius:6px}
+button:hover,select:hover,a:hover{background:#dbe2da}
+button[aria-pressed=true]{background:#183c35;color:#fff}
+:focus-visible{outline:3px solid #146fd2;outline-offset:2px}
+.choices{justify-content:space-between;padding:10px 0;gap:6px 18px;flex-wrap:wrap}
+.slot{min-width:0;gap:4px;flex:1 1 295px;max-width:100%}
+.slot:last-child{justify-content:end}
+.slot b{border-left:3px solid #75a394;padding-left:8px}
+select{min-width:0;text-overflow:ellipsis;font-weight:600;padding-inline:6px}
+a{white-space:nowrap;padding-inline:6px;font-size:14px;text-underline-offset:3px}
+#stage{--pos:50%;position:relative;display:grid;gap:16px;margin:auto;max-width:var(--span)}
+#stage[data-mode=pair]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:calc(2 * var(--span) + 16px)}
+img{display:block;width:100%;height:auto}
+#stage[data-mode=a] img:last-of-type,#stage[data-mode=b] img:first-of-type,#stage:not([data-mode=wipe]) .wipe{display:none}
+[data-mode=wipe] img{grid-area:1/1}
+[data-mode=wipe] img:first-of-type{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+[data-mode=wipe] img:last-of-type{clip-path:inset(0 0 0 var(--pos))}
+.wipe{position:absolute;inset:0}
+.wipe::before,.wipe::after{content:"";position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 3px #0009;transform:translateX(-50%)}
+.wipe::after{content:"‹  ›";white-space:pre;text-align:center;top:50%;bottom:auto;width:40px;line-height:40px;font-size:21px;border-radius:50%;transform:translate(-50%,-50%)}
+input{position:absolute;inset:0 auto 0 -12px;margin:0;width:calc(100% + 24px);height:100%;appearance:none;background:transparent;cursor:ew-resize;touch-action:pan-y;z-index:1}
+input::-webkit-slider-thumb{appearance:none;width:24px;height:44px;background:transparent}
+input::-moz-range-thumb{width:24px;height:44px;background:transparent;border:none}
+input::-moz-range-track{background:transparent}
+input:focus{outline:none}
+.wipe:focus-within{outline:3px solid #146fd2;outline-offset:3px}
+@media(max-width:670px){main{--controls:212px}nav{width:100%}button{flex:1;padding-inline:4px}header{padding:10px 0;gap:6px}.slot:last-child{justify-content:start}
+.slot{flex-basis:100%}select{flex:1}.choices{padding:4px 0;gap:0}#stage{gap:6px}}
+</style>
+<p id="notice" role="status">加载中 · Loading… <noscript>请启用 JavaScript / JavaScript required</noscript></p>
+<main hidden>
+  <header>
+    <h1>$title <small>$width × $height px</small></h1>
+    <nav>
+      <button data-mode="pair"></button><button data-mode="a">A</button><button data-mode="b">B</button><button data-mode="wipe"></button>
+    </nav>
+  </header>
+  <div class="choices"></div>
+  <div id="stage">
+    <div class="wipe"><input type="range" min="0" max="100" value="50"></div>
+  </div>
+</main>
+<script>
+const views = $views;
+const t = (zh,en) => document.documentElement.lang === 'zh' ? zh : en;
+const stage = document.querySelector('#stage'), range = document.querySelector('input');
+const buttons = document.querySelectorAll('button'), notice = document.querySelector('#notice');
+buttons[0].textContent = t('并排','Pair');
+buttons[3].textContent = t('滑动','Wipe');
+range.setAttribute('aria-label',t('调整左右分界','Move the divider'));
+function show(mode) {
+  stage.dataset.mode = mode;
+  for (const b of buttons) b.setAttribute('aria-pressed',b.dataset.mode === mode);
+}
+for (const b of buttons) b.onclick = () => show(b.dataset.mode);
+range.oninput = () => stage.style.setProperty('--pos',range.value + '%');
+const slots = ['A','B'].map((side,i) => {
+  const item = document.createElement('div');
+  item.className = 'slot';
+  item.innerHTML = '<b></b><select></select><a target="_blank" rel="noopener noreferrer"></a><a target="_blank" rel="noopener noreferrer"></a>';
+  item.firstChild.textContent = side;
+  const menu = item.querySelector('select'), [still,proto] = item.querySelectorAll('a');
+  menu.setAttribute('aria-label',t('选择画面 ','Select view ') + side);
+  views.forEach((view,j) => menu.add(new Option(view.label,j)));
+  const image = document.createElement('img');
+  stage.insertBefore(image,stage.lastElementChild);
+  document.querySelector('.choices').append(item);
+  let previous;
+  function select(index) {
+    const view = views[index];
+    previous = menu.selectedIndex = index;
+    image.alt = side + ' · ' + view.label;
+    still.href = image.src = view.image;
+    proto.hidden = !view.proto;
+    if (view.proto) proto.href = view.proto;
+    else proto.removeAttribute('href');
+    still.textContent = t('原图','Image');
+    proto.textContent = t('试用原型','Prototype') + ' ↗';
+    for (const link of [still,proto]) link.setAttribute('aria-label',image.alt + ' · ' + link.textContent);
+  }
+  menu.onchange = () => {
+    const other = slots[1-i];
+    if (other.menu.selectedIndex === menu.selectedIndex) other.select(previous);
+    select(menu.selectedIndex);
+    if (['a','b'].includes(stage.dataset.mode)) show(side.toLowerCase());
+  };
+  select(i);
+  return {menu,select};
+});
+show('pair');
+async function start() {
+  for (const view of views) {
+    const img = new Image();
+    img.src = view.image;
+    try {
+      await img.decode();
+      if (img.naturalWidth !== $width || img.naturalHeight !== $height) throw Error();
+    } catch {
+      notice.textContent = t('无法读取或尺寸不匹配，请检查原图 · ','Unreadable or mismatched image · ') + view.label;
+      return;
+    }
+  }
+  notice.hidden = true;
+  document.querySelector('main').hidden = false;
+}
+start();
+</script>
+</html>

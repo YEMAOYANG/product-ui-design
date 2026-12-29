@@ -64,7 +64,8 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 - `adapt` 机制迁移在上例基础上增加下方 `fidelity` 和复验字段。保留国内外界面与三个独立动效来源，`fidelity.reference` 必须指向实看并标为 `use` 的动作。用 `fidelity.deviations` 写明保留和调整的部分，可省略 `innovation`。
 - `strict` 严格复现只需指定动态来源及对应实现，无需另找竞品。用户只给灵感或希望自主设计时不能选此模式跳过调研。两种模式都需实际使用专项，按[还原流程](motion-fidelity.md)完成资料核对。严格复现不意味着用户已经授权开发。
 - 用 `motion_reference.py` 获取材料。将官方提示词中符合项目要求的约束或等效指引落实在 `mechanism`、`parameters` 和 `deviations` 中，逐一标出参考值、单位、目标端映射与理由。`version` 标明版本，`alignment` 说明如何核实看到的画面与源码一致。有冲突先核实，不能把不同版本拼在一起。
-- 有源码填 `basis: "source"`、`source` 和读取时的 `sha256`。对本地文件会按原始字节重算。HTTPS 地址只记录，不自动联网验证。仅有视频或源码不可用时，填 `basis: "estimated"` 和 `unavailable` 的具体原因，参数注明画面实测或估算，返回受限。仅有图片不填动态观察。没有运行证据不能判定还原通过。
+- 实际追到实现后填 `basis: "source"`、`source`、原始字节的 `sha256` 和 `trace`。`trace.implementation` 标出决定动作的文件和位置，`trace.effective` 解释调用方、触发条件和最终生效的覆盖值。没有覆盖也说明如何确认。优先填实际实现文件而非展示页，工具重算本地摘要，HTTPS 只做离线记录。旧清单中实现和演示共用同一本地文件且能识别动作代码时兼容缺失的 `trace`。
+- 只有提示词、示例调用或录屏，或无法确定关键实参时，填 `basis: "estimated"` 和 `unavailable` 的具体原因，标出画面实测与估算，结果为受限。只有图片不能填动态观察。`motion_reference.py` 的原始结果不是验收清单，静态线索、文件摘要或链接不能代替核查。没有运行证据不能判定还原通过。
 
 **只有聊天附件时**，`motion_reference.py` 的 `--video`、`--demo` 和 `--still` 接受 `attachment:附件标识`。例如 `python3 -B scripts/motion_reference.py --video "attachment:侧栏 v1.mp4" --target "Electron / Vue"`。工具只记录标识，不读取、播放或上传附件，`observed` 仍为 `false`。在宿主中实际回放后，才填 `seen`。不要把附件标识传给 `--source`、`--source-file` 或 `--related`，也不要把源码当成界面或动态证据。
 
@@ -90,6 +91,7 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
     "reference":"tests/fixtures/reveal.html","platform":"CSS Animation","target":"Web Animations",
     "version":"reveal v1","aligned":true,"alignment":"演示由同一 HTML 内的关键帧驱动",
     "basis":"source","source":"tests/fixtures/reveal.html","sha256":"0834ecb6b8df4fc84f605f2def875e565eca6088c32dc7de661eb2f5ff29a707",
+    "trace":{"implementation":"reveal.html 7–14 行的 reveal 关键帧与面板动画","effective":"21–23 行点击切换 hidden，普通动态模式使用第 13 行 300ms linear，没有调用方覆盖"},
     "mechanism":"点击触发，先上行再回落。再次点击立即隐藏",
     "parameters":[
       {"name":"时间与曲线","reference":"300ms linear，峰值在 60%","target":"300ms 线性，关键帧偏移 0.6"},
@@ -122,4 +124,4 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 
 - 退出码 `0` 表示记录齐备，所附数值测量也在给定容差内。工具无法证明已经观看、实际调用、达到还原度或获得批准，这些仍须以可核实的画面、交互、技能应用及用户确认判断。
 - `1` 表示缺项或明确不匹配，`2` 表示输入或参数错误。先处理问题，再继续相应阶段。
-- 无法联网、无法看到真实运行或缺少适用技能时，在顶层加 `"limitations":["具体限制及影响"]`。检查仍列出缺项，返回 `3` 并标为受限，明确不匹配优先返回 `1`。能补证则先补证，确实无法补齐时只在允许范围内继续，明确标注未验证部分。
+- 无法联网、无法看到真实运行或缺少适用技能时，在顶层加 `"limitations":["具体限制及影响"]`。检查仍列出缺项，返回 `3` 并标为受限。明确不匹配或缺少 `task`、`business`、`direction` 任一项优先返回 `1`。能补证则先补证，确实无法补齐时只在允许范围内继续，明确标注未验证部分。

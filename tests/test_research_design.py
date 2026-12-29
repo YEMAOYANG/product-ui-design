@@ -97,6 +97,17 @@ class ResearchTests(unittest.TestCase):
         self.assertFalse(result["catalogs"])
         self.assertFalse(result["candidates"])
 
+    def test_quick_prioritizes_without_crawling_or_overriding_explicit_sites(self):
+        with patch.object(research, "indexes", return_value=([], {})) as fetch:
+            report = run_cli("React 搜索结果与详情", "--quick", "--online")
+        tasks = {row["site"] for row in report["browser_tasks"]}
+        self.assertLess(len(tasks), len(run_cli("React 搜索结果与详情")["browser_tasks"]))
+        self.assertIn("21st", tasks)
+        self.assertEqual(set(fetch.call_args[0][0]), tasks.intersection(research.DIRECT))
+        self.assertEqual({research.SITES[k]["region"] for k in report["first_pass"]["screens"]}, {"cn", "global"})
+        custom = run_cli("菜单", "--quick", "--site", "mastergo", "--site", "mobbin")
+        self.assertEqual([row["site"] for row in custom["browser_tasks"]], ["mastergo", "mobbin"])
+
     def test_strict_mode_skips_discovery_even_when_online_is_requested(self):
         with patch.object(research, "indexes", side_effect=AssertionError("unrelated search")):
             report = run_cli("exact menu", "--mode", "strict", "--online")
@@ -104,6 +115,80 @@ class ResearchTests(unittest.TestCase):
         self.assertFalse(report.get("candidates"))
         self.assertFalse(report.get("browser_tasks"))
         self.assertFalse(report["observed"])
+
+    def test_21st_is_only_an_authorized_handoff_even_when_online(self):
+        listing = run_cli("--list")["21st"]
+        self.assertEqual(listing["access"], "authorized-or-manual")
+        self.assertNotIn("21st", research.DIRECT)
+        with patch.object(research.search_catalogs, "fetch", return_value=[]) as fetch, \
+                patch.object(site_indexes, "fetch", side_effect=AssertionError("unexpected index")):
+            report = run_cli("按钮", "--target", "react", "--online", "--site", "21st", "--site", "react-bits")
+            fetch.assert_called_once_with("react-bits")
+        self.assertEqual(list(report["catalogs"]), ["react-bits"])
+        task, other = report["browser_tasks"]
+        self.assertEqual(task["url"], "https://21st.dev/community/components")
+        self.assertEqual(task["access"], listing["access"])
+        self.assertFalse(task["observed"])
+        self.assertIn("button", task["query"])
+        self.assertEqual(task["fallback"], [other["site"]])
+        self.assertFalse(report["candidate_sources"])
+        only = run_cli("brand", "--site", "21st", "--online")
+        task, = only["browser_tasks"]
+        self.assertEqual(task["url"], "https://21st.dev/")
+        self.assertEqual(only["first_pass"]["screens"], ["21st"])
+        self.assertEqual(task["fallback"], [])
+        self.assertEqual(only["catalogs"], {})
+
+    def test_platform_handoff_and_first_pass_respect_target_and_user_task(self):
+        for prompt, target, platform, fallback, context in [
+            ("Flutter 预订 详情", "flutter", "flutter-samples", "uinotes", "mobile app"),
+            ("RN 底部导航", "mobile", "android", "page-flows", "React Native"),
+            ("Expo 搜索", "expo", "stringers", "apple-hig", "Expo"),
+            ("Vue 按钮", "vue", "vue-bits", "vue-bits", "web"),
+            ("Electron React 侧栏", "electron", "react-bits", "view-transitions", "desktop renderer")
+        ]:
+            with self.subTest(prompt=prompt):
+                report = run_cli(prompt)
+                self.assertEqual(report["target"], target)
+                tasks = {task["site"]: task for task in report["browser_tasks"]}
+                task = tasks["21st"]
+                self.assertIn(context, task["query"])
+                self.assertIn(fallback, task["fallback"])
+                plan = report["first_pass"]
+                self.assertIn(platform, plan["platform"])
+                self.assertTrue(all(set(sites).issubset(tasks) for sites in plan.values()))
+                self.assertEqual({tasks[k]["region"] for k in plan["screens"]}, {"cn", "global"})
+                self.assertEqual(len(set(plan["motion"])), 3)
+                if target in {"flutter", "mobile"}:
+                    self.assertEqual(task["url"], "https://21st.dev/community/apps")
+
+    def test_prioritize_specialists_without_irrelevant_community_tasks(self):
+        for query, preferred in [("Vue 粒子", "three"), ("视差 滚动", "gsap"),
+                                 ("Electron 原生窗口 最小化", "electron")]:
+            with self.subTest(query=query):
+                plan = run_cli(query)
+                self.assertNotIn("21st", {task["site"] for task in plan["browser_tasks"]})
+                self.assertIn(preferred, plan["first_pass"]["motion"] + plan["first_pass"]["platform"])
+        task, = run_cli("粒子", "--site", "21st")["browser_tasks"]
+        self.assertEqual(task["site"], "21st")
+
+    def test_electron_renderer_dependency_overrides_hint_without_faking_detection(self):
+        self.assertEqual(run_cli("Electron Vue 侧栏")["detected"], [])
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "package.json").write_text(json.dumps({
+                "dependencies": {"vue": "3", "electron": "*"}
+            }), encoding="utf-8")
+            report = run_cli("compare with React sidebar", "--project", tmp)
+            self.assertIn("vue-bits", report["first_pass"]["platform"])
+            self.assertNotIn("react-bits", report["first_pass"]["platform"])
+
+    def test_offline_21st_links_cannot_claim_automatic_or_observed_status(self):
+        links = [candidate("custom", "test", "https://cdn.21st.dev/example", observed=True, access="index"),
+                 candidate("21st", "test", "https://21st.dev/example", observed=True)]
+        hits = research.rank(links, "test", "react", [], 2)
+        self.assertEqual(len(hits), 2)
+        self.assertEqual(len({r["upstream"] for r in hits}), 1)
+        self.assertTrue(all(not r["observed"] and r["access"] == "authorized-or-manual" for r in hits))
 
     def test_online_failure_does_not_discard_valid_sources_or_send_the_query(self):
         def fetch(key):

@@ -12,7 +12,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
 
-**[v2.4.0 新功能](#v240-多源调研与跨端设计)** · Vue Bits、Flutter、Electron 与手机 App 页面设计 · 46 个参考入口 · 源码追踪与速度验收
+**[v2.5.0 新功能](#v250-让设计有产品自己的特点)** · 减少模板感 · 按需参考 21st.dev · 本地审美偏好 · 原型对比与视觉复核
 
 ## 能做什么
 
@@ -97,7 +97,41 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 </details>
 
-## v2.4.0 多源调研与跨端设计
+## v2.5.0 让设计有产品自己的特点
+
+可以直接说 **“这个界面有 AI 味，保留功能，给我一个你最推荐的方向。”** 无需指定风格、技能或参考站。
+
+例如，给审校员做合同对比，首屏的大标题和三张统计卡挤掉了最重要的改动。可以把版本和统计收进一行，让两份合同中对应的条款并排对齐。按「下一处」直接看到付款期限从 30 天变成 45 天。前面插入一段文字后，对照位置还稳不稳，就是可以实测的设计目标。
+
+| 你关心的事 | 技能怎么做 |
+| --- | --- |
+| 每次都像同一个模板 | 从产品特有的内容、比例和关键动作找主视觉。比较构图和操作不同的解法，遮住品牌、暂停特效、换入长内容再检查。既能做大胆的品牌表达，也能让高频操作保持安静。[反模板检查](skills/product-ui-design/references/design-anti-patterns.md) |
+| 调研要快 | 先用 `--quick` 选同类产品画面、目标平台与动效入口。证据不足再补查。小修沿用现有规范，严格复现聚焦给定版本。 |
+| 想用 21st.dev | 适用时给出[页面](https://21st.dev/community/apps)或[组件](https://21st.dev/community/components)入口、用途和候选替代来源。已有授权时由智能体按需使用[官方 CLI 或 MCP](https://21st.dev/docs/connect)。没有接入可人工直达或换源。脚本不自动登录、抓站或解锁资源，遵守[平台条款](https://21st.dev/terms)。 |
+| 参考有 AI 提示词 | 主动找所选平台可见的提示，提取实现、实录链接和参数线索。原始提示与工具生成的指引分开保存于本次输出，不执行提示里的命令。 |
+| 动效看起来相似，手感却不同 | 分开核对演示、Usage 调用示例、组件实现和真正生效的参数。缺源码时标出估算和验证限制。[动效还原](skills/product-ui-design/references/motion-fidelity.md) |
+| 希望记住我的审美 | 明确说“记住，手机从详情返回时保留原位置，方便接着对比”。记录适用范围、偏好和原因，也能修改或忘记。当前要求和项目约束优先。选中某一稿不触发保存。[偏好规则](skills/product-ui-design/references/taste.md) |
+| 不想反复选稿 | 有实质取舍时把关键页放在同一张[本地画布](skills/product-ui-design/references/design-preview.md)，并排、切换或拉动分界线，分别试用原型。智能体给出推荐。方向明确时只深化一版。新建和整体重建仍需先审稿。 |
+| 怎么知道还原到位 | 按相同内容和视口生成[差异图](skills/product-ui-design/references/visual-fidelity.md)，定位后修正复测。动态过程另行回放。像素差只说明画面差异，无法代表审美分数。 |
+
+个人偏好保存在本机 `~/.product-ui-design/TASTE.md`，无需 21st 账户。默认不创建文件，不上传，不写入项目或安装包。卸载保留个人偏好。各台电脑独立，更新仍由用户手动发起。
+
+<details>
+<summary>进阶用法与离线画布示例</summary>
+
+从仓库根目录运行。画布命令在示例图片旁新建 HTML，可直接离线打开。三个示例都是静态画面，实际审稿时还应附上对应原型。命令不会覆盖已有文件。
+
+```sh
+python3 -B skills/product-ui-design/scripts/review_board.py demos/fidelity/review.html --title "岛上映画 · 390×844" --item "定稿" approved.png --item "精修前" before.png --item "精修后" after.png
+python3 -B skills/product-ui-design/scripts/taste.py show --scope mobile --scope flutter
+python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元素 shared element" --target flutter --quick --online
+```
+
+在主技能目录使用 `scripts/motion_reference.py --prompt-file prompt.txt --target Vue` 时，传入获准查阅的 UTF-8 提示词，或用 `--prompt-file -` 读标准输入。工具将原文和线索放在 `reference_prompt`。仅发现提示、链接或实现候选时，`observed` 和 `parameters_verified` 仍为假。
+
+</details>
+
+## 多源调研与跨端设计
 
 同样是“从列表进详情”，手机要考虑手指返回到一半松开，桌面要处理窗口变窄和键盘焦点。智能体先看真实入口与运行环境，再按任务选取参考。下面是可以直接交给它的需求。
 
@@ -115,9 +149,9 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 **如何发现“看起来差不多，操作起来不对”。** 从触发处追到组件、调用方、样式和动画控制器。静态分析标记依赖、关键行、时长、弹簧、渲染和清理逻辑，再核对实际参数和回放。实测轨迹增加按时长加权的平均绝对误差、最大区间速度误差和发生时段，可按属性设置 `velocity_tolerance`。没有样本时不报告还原率。
 
 <details>
-<summary>查看 46 个参考入口和检索示例</summary>
+<summary>查看 47 个参考入口和检索示例</summary>
 
-按需检索 18 个公开索引，其余 28 个由智能体通过搜索或浏览工具查阅。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
+按需检索 18 个公开索引、28 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
 
 | 任务 | 可读取公开索引 | 通过浏览工具查阅 |
 | --- | --- | --- |
@@ -180,7 +214,7 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 
 </details>
 
-## v2.4.0 如何还原指定动效
+## 如何还原指定动效
 
 可以说「把这个弹窗的打开、回弹和中途关闭还原到 Web 端」，附上演示、代码或录屏。智能体先确定保留什么，再接入现有项目。只给截图时先核对可见状态，不能凭一帧断定动作。
 

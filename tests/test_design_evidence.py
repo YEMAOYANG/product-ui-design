@@ -1,4 +1,5 @@
 """Offline evidence checks across navigation, search and static design tasks."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -102,6 +103,13 @@ class EvidenceTests(unittest.TestCase):
                 self.data["skills"][1].update(change)
                 self.assertEqual(self.classify(), "incomplete")
 
+    def test_offline_still_needs_a_task_and_a_proposed_direction(self):
+        for field in ("task", "business", "direction"):
+            with self.subTest(field=field):
+                brief = dict(self.data, limitations=["Offline. Cannot inspect public demos."])
+                brief.pop(field)
+                self.assertEqual(check(brief, base=ROOT)["status"], "incomplete")
+
     def test_limitations_cannot_hide_gaps_or_failed_motion(self):
         self.data["review"].update(end="当前标记丢失", comparison="收折后无法定位", matches=False)
         self.data["limitations"] = ["离线，无法再次读取海外页面"]
@@ -188,6 +196,45 @@ class EvidenceTests(unittest.TestCase):
         self.data["motion"][0]["decision"] = "use"
         self.data["fidelity"]["reference"] = self.data["motion"][1]["source"]
         self.assertEqual(self.classify("design"), "incomplete")
+
+    def test_source_hash_and_copy_prompt_do_not_prove_implementation(self):
+        self.data = strict_example()
+        spec = self.data["fidelity"]
+        with tempfile.TemporaryDirectory() as tmp, patch("socket.getaddrinfo", side_effect=AssertionError):
+            for name in ("Usage.tsx", "entry.tsx", "demo.vue", "hints.md", "prompt.txt", "index.html", "image.png"):
+                with self.subTest(name=name):
+                    path = Path(tmp) / name
+                    raw = b"import Panel from './Panel'\nexport default () => <Panel duration={.2}/>"
+                    if name == "index.html":
+                        raw = b'<iframe src="https://example.org/preview"></iframe>'
+                    elif name == "image.png":
+                        raw = b'\x89PNG\r\n'
+                    path.write_bytes(raw)
+                    spec.update(source=str(path), sha256=hashlib.sha256(raw).hexdigest())
+                    self.assertEqual(self.classify(), "incomplete")
+            for address in ("https://21st.dev/@author/components/gallery",
+                            "https://example.org/Usage.tsx", "https://example.org/prompt.md"):
+                spec["source"] = address
+                self.assertEqual(self.classify(), "incomplete")
+            spec.update(basis="estimated", unavailable="Only the demo and a caller are accessible")
+            self.assertEqual(self.classify("review"), "limited")
+
+    def test_implementation_trace_checks_effective_overrides_and_preserves_inline_sample(self):
+        self.data = strict_example()
+        spec = self.data["fidelity"]
+        trace = spec.pop("trace")
+        self.assertEqual(self.classify(), "complete")  # Legacy single-file HTML demo.
+        spec["source"] = "https://example.org/Panel.tsx"
+        self.assertEqual(self.classify(), "incomplete")
+        spec["trace"] = trace
+        self.assertEqual(self.classify(), "complete")
+        for field in ("effective", "implementation"):
+            spec["trace"] = dict(trace, **{field: "TODO"})
+            self.assertEqual(self.classify(), "incomplete")
+        spec.update(trace=trace, parameters_verified=False)
+        self.assertEqual(self.classify(), "incomplete")
+        spec.update(parameters_verified=True, source_role="usage")
+        self.assertEqual(self.classify(), "incomplete")
 
     def test_estimated_motion_is_limited_and_conflicts_still_fail(self):
         self.data = strict_example()

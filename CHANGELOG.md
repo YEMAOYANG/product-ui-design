@@ -1,5 +1,14 @@
 # Changelog · 更新记录
 
+## 2.5.0
+
+- 从具体内容、用户决策和关键动作构思与复验，减少模板感。加入本机分场景偏好，明确授权才保存、修改或忘记。
+- 按平台与目标优先检索，按需扩展至 47 个入口。21st.dev 仅通过已授权的官方工具或人工直达。离线提取可见 AI 提示中的线索，区分演示、调用、实现和生效参数。
+- 增加离线多方案画布与可选像素差异图。保留先审稿再开发、增量维护 DESIGN.md、30 个专项和手动更新。
+- Design from real product content and check for generic layouts. Recall local preferences by context. Only explicit requests change them.
+- Prioritize relevant research, with 47 destinations including an optional 21st.dev handoff. Inspect visible prompts offline and distinguish demos, callers and effective motion parameters.
+- Compare designs and open prototypes on offline boards. Locate visual changes with an optional pixel mask. Approval, incremental DESIGN.md updates, 30 specialists and manual updates remain in place.
+
 ## 2.4.0
 
 - 加入 46 个国内外参考入口，按项目和操作选择 18 个公开索引与 28 个浏览入口。支持 Vue Bits、Flutter、Electron 和完整手机 App 页面流程，区分候选、实际观察与真机验收。

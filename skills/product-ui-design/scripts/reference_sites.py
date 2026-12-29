@@ -19,6 +19,7 @@ SITES = {
     "uinotes": site("UI Notes", "uinotes.com/", "国内 App 真实页面与任务步骤", "product mobile navigation", cn=True),
     "meiye": site("美叶", "meiye.art/app/library", "移动应用与页面细节", "product mobile visual", cn=True),
     "gummble": site("Gummble", "gummble.com/", "按应用和任务追踪页面流", "mobile product navigation"),
+    "21st": site("21st.dev", "21st.dev/", "真实页面、组件和交互演示", "visual product navigation component motion react mobile brand"),
     "vue-bits": site("Vue Bits", "vue-bits.dev/", "Vue 组件、文字与背景特效", "vue component motion shader", repo="DavidHDev/vue-bits"),
     "react-bits": site("React Bits", "reactbits.dev/", "React 组件、文字与背景特效", "react component motion shader", repo="DavidHDev/react-bits"),
     "magic-ui": site("Magic UI", "magicui.design/", "微交互与展示组件", "react component motion", repo="magicuidesign/magicui"),

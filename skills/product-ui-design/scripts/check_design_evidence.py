@@ -8,6 +8,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 from compare_motion import compare_file, unique
+from motion_clues import source_role
 from source_identity import count_sources
 
 MODES = ("original", "adapt", "strict")
@@ -98,20 +99,43 @@ def verify_source(spec, base, gaps, limits):
         return
     location, digest = text(spec.get("source")), text(spec.get("sha256")).lower()
     url = urlsplit(location)
-    remote = url.scheme == "https" and url.hostname and url.username is None
+    remote = url.scheme == "https" and web_location(url)
     local = None if remote else local_file(location, base)
-    if not (local or remote) or Path(url.path).suffix.lower() in {
-            ".mp4", ".gif", ".png", ".webp", ".webm", ".jpg", ".mov"}:
-        gaps.append("fidelity.source requires implementation code, not a recording")
+    if not (local or remote):
+        gaps.append("fidelity.source requires an implementation file or HTTPS URL")
+    body = None
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
         gaps.append("fidelity.sha256 must identify the inspected source bytes")
     elif local:
         h = hashlib.sha256()
         with local.open("rb") as stream:
+            # Bound the optional classification scan. Hash the whole file, even for large sources.
+            head = stream.read(1024 * 1024 + 1)
+            h.update(head)
             for chunk in iter(lambda: stream.read(65536), b""):
                 h.update(chunk)
-        if not local.stat().st_size or digest != h.hexdigest():
-            gaps.append("fidelity.source changed or empty. Inspect this version again")
+        if not head.strip() or b"\0" in head or digest != h.hexdigest():
+            gaps.append("fidelity.source changed, empty or binary. Inspect this version again")
+        elif len(head) <= 1024 * 1024:
+            try:
+                body = head.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                gaps.append("fidelity.source needs UTF-8 implementation code")
+    role = source_role(location, body)
+    if role in ("usage", "demo", "notes", "media"):
+        gaps.append(f"fidelity.source looks like {role}. Trace the implementation or use basis estimated")
+    if spec.get("source_role") in ("missing", "link", "usage", "demo", "notes", "media"):
+        gaps.append("fidelity.source_role does not indicate an inspected implementation")
+    trace = spec.get("trace")
+    # Older self-contained samples may already bind playback and the motion implementation
+    # to the very same bytes. A caller, linked file or static literal alone cannot do that.
+    inline = (body is not None and role in ("implementation_candidate", "inline_demo_candidate")
+              and location == spec.get("reference"))
+    if "trace" in spec or not inline:
+        if not isinstance(trace, dict) or not all(text(trace.get(key)) for key in ("implementation", "effective")):
+            gaps.append("fidelity.trace needs the implementation location and effective caller/overrides")
+    if "parameters_verified" in spec and spec["parameters_verified"] is not True:
+        gaps.append("fidelity.parameters_verified must confirm effective values or use basis estimated")
 
 
 def check(record, stage="design", base=None, mode=None):
@@ -150,6 +174,8 @@ def check(record, stage="design", base=None, mode=None):
             gaps.append(f"{label} needs separate observations of the motion phases")
 
     require(record, "brief", "task business direction")
+    # Network or device limitations cannot explain a missing task or proposed direction.
+    missing_brief = bool(gaps)
     cases = {"cn": set(), "global": set()}
     for i, case in enumerate(rows("visual")):
         key = f"visual[{i}]"
@@ -266,7 +292,12 @@ def check(record, stage="design", base=None, mode=None):
         if result.get("matches") is not True:
             gaps.append("review needs a verified match after comparing motion with its reference")
 
-    status = "mismatch" if mismatch else "limited" if limits else "incomplete" if gaps else "complete"
+    if mismatch:
+        status = "mismatch"
+    elif missing_brief:
+        status = "incomplete"
+    else:
+        status = "limited" if limits else "incomplete" if gaps else "complete"
     return {"stage": stage, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
             "motion_sources": source_count,
             "scope": "Checks records and supplied measurements. Does not prove observation, fidelity or approval."}

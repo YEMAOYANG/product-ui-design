@@ -12,7 +12,7 @@ Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Star
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**[New in v2.4.0](#multi-source-research-and-platform-design-in-v240)** · Vue Bits, Flutter, Electron and mobile app flows · 46 research entry points · Source tracing and velocity checks
+**[New in v2.5.0](#v250-design-for-the-product)** · Distinctive layouts · Optional 21st.dev references · Local preferences · Offline review boards and visual checks
 
 ## What you can ask for
 
@@ -99,7 +99,41 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 
 </details>
 
-## Multi-source research and platform design in v2.4.0
+## v2.5.0 Design for the product
+
+Try **“This feels generic. Keep the features and show me the direction you recommend.”** You can leave the choice of references, style and specialists to the agent.
+
+Take a contract review tool. A large headline and three counters push the actual changes below the fold. Move the version and counts into one line and align corresponding clauses across the two drafts. “Next change” now takes you straight to the shift from 30 to 45 days. Insert an extra paragraph earlier in the document and check that the two clauses still line up.
+
+| What you want | How it works |
+| --- | --- |
+| A recognizable product | Start with its real content, proportions and central action. Compare different structures, hide the logo, pause effects and try longer content. [Review the design](skills/product-ui-design/references/design-anti-patterns.md) for hierarchy and purpose as well as polish. |
+| Faster research | `--quick` starts with targeted screens, platform and motion sources. Expand when evidence is thin. Small fixes follow existing conventions. Strict reproduction focuses on the requested version. |
+| Optional 21st.dev references | Relevant tasks get an [app](https://21st.dev/community/apps) or [component](https://21st.dev/community/components) link, a reason to look and alternatives. An agent can use an already authorized [official CLI or MCP](https://21st.dev/docs/connect). Otherwise visit manually or use another source. The script never signs in, scrapes the site or unlocks content. Follow the [platform terms](https://21st.dev/terms). |
+| The original AI prompt | Look for the visible prompt for the chosen platform. Extract code links, recordings and timing clues. Keep the original separate from generated guidance and never execute embedded commands. |
+| Motion that feels right | Distinguish the demo, usage example, component implementation and effective overrides. Mark estimates and unknowns when source is unavailable. [Motion fidelity](skills/product-ui-design/references/motion-fidelity.md) |
+| Personal defaults | Say “Remember to keep my place when I return to a mobile list so I can keep comparing items.” Save a preference with scope and reason, change it or forget it. Picking a version saves nothing. Current requirements and project constraints take priority. [Local preferences](skills/product-ui-design/references/taste.md) |
+| Fewer decisions | Compare meaningful alternatives for a key screen on an [offline board](skills/product-ui-design/references/design-preview.md). View a pair, switch, drag the divider or open either prototype. The agent recommends a direction. Where the direction is clear it develops one version. New products and full rebuilds still stop for approval. |
+| Visual regression checks | Recreate the same state and viewport, locate changes with a [difference mask](skills/product-ui-design/references/visual-fidelity.md), fix and retest. Replay interactions separately. A pixel count cannot rate design quality. |
+
+Preferences live in `~/.product-ui-design/TASTE.md` on this device. No account is required. No file is created by default. Preferences stay out of uploads, projects and release archives. Uninstall leaves your notes in place. Updates remain manual.
+
+<details>
+<summary>Advanced commands and an offline example</summary>
+
+Run from the repository root. The first command creates an HTML file beside the sample captures. Open it locally. The three views here are stills. Include matching prototypes for a design review. The command refuses to overwrite an existing board.
+
+```sh
+python3 -B skills/product-ui-design/scripts/review_board.py demos/fidelity/review.html --lang en --title "Screenings · 390×844" --item Approved approved.png --item Before before.png --item After after.png
+python3 -B skills/product-ui-design/scripts/taste.py show --scope mobile --scope flutter
+python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元素 shared element" --target flutter --quick --online
+```
+
+From the lead skill folder, use `python3 -B scripts/motion_reference.py --prompt-file prompt.txt --target Vue` with authorized UTF-8 text or `--prompt-file -` for stdin. The report puts the text and clues in `reference_prompt`. A prompt, link or possible implementation alone leaves both `observed` and `parameters_verified` false.
+
+</details>
+
+## Multi-source research and platform design
 
 A list-to-detail transition raises different questions on a phone and a desktop. Can someone cancel a swipe halfway through? Does keyboard focus survive a window resize? The agent checks the actual entry point and runtime before selecting references.
 
@@ -117,9 +151,9 @@ The [platform guide](skills/product-ui-design/references/platform-design.md) als
 **Find differences you can feel.** Trace input through the caller, component, styles and animation controller. A static index locates dependencies and lines related to timing, springs, rendering and cleanup. Confirm effective values against playback. Measured tracks report time-weighted mean absolute error, peak interval velocity error and its time range. Use `velocity_tolerance` for a per-track threshold. There is no invented similarity percentage.
 
 <details>
-<summary>Explore the 46 reference entry points and example commands</summary>
+<summary>Explore the 47 reference entry points and example commands</summary>
 
-The agent selects relevant sources from 18 publicly readable indexes and 28 browser research destinations. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
+The agent chooses from 18 public indexes, 28 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
 
 | Task | Public index available | Browser research |
 | --- | --- | --- |
@@ -182,7 +216,7 @@ Pass JSON on standard input or keep the record outside the project. Exit codes a
 
 </details>
 
-## Reproducing motion in v2.4.0
+## Reproducing motion
 
 Try “Match the way this dialog opens, settles and reverses on the web.” Supply a demo, a source file or a recording. A single screenshot establishes the visible state only.
 

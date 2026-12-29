@@ -30,6 +30,8 @@ TARGETS = {
     "expo": "page-flows mobbin android apple-hig motion transitions",
 }
 MOBILE = {"mobile", "flutter", "android", "ios", "expo"}
+REACT_NATIVE = re.compile(r"\b(?:react[ -]?native|rn|expo)\b", re.I)
+WINDOW = re.compile(r"原生窗口|主进程|系统菜单|跨屏|最小化|最大化|\b(?:browserwindow|native window|ipc|minimize|maximize)\b", re.I)
 # Use the product task to find screens and the input / state to find interactions.
 FOCUS = {
     "component": "ant-design tdesign magic-ui motion-primitives framer codepen",
@@ -54,6 +56,7 @@ GROUPS = (*OBJECTS, *PATTERNS,
     "底部导航 底栏 bottom tabbar", "折叠 收起 collapse collapsible",
     "首页 home", "结果 results", "预订 预定 booking",
     "设置 settings", "登录 login signin", "购物车 cart", "结算 checkout", "订单 order",
+    "品牌 brand", "首屏 landing", "官网 website", "营销 marketing", "仪表盘 dashboard",
     "表单 form forms", "消息 messages", "工作台 dashboard", "编辑器 editor",
     "手势 跟手 拖动 gesture drag draggable dragging", "切页 侧滑 滑动 swipe swiping",
     "交错 错峰 stagger staggered sequence", "弹簧 弹性 spring springs physics",
@@ -105,13 +108,20 @@ def environment(folder, target, query):
     if target == "auto":
         target = next(iter(stacks), None) or next((t for t in ("electron", "flutter", "expo",
                        "ios", "android") if t in words(query)), None)
-        if not target and re.search(r"\b(react[ -]?native|rn)\b", query, re.I):
+        if not target and REACT_NATIVE.search(query):
             target = "mobile"
         target = target or next((t for t in ("vue", "react") if t in words(query)), None)
         target = target or ("mobile" if re.search(r"手机|移动端|\b(app|mobile)\b", query, re.I) else "web")
     if "flutter" in stacks and "electron" in stacks:
         notes.append("Multiple targets detected. Check the active app and choose --target.")
     return target, stacks, notes
+
+
+def renderer_stacks(target, stacks, query):
+    """Use explicit renderer hints only if Electron has no known renderer."""
+    if target != "electron" or {"vue", "react"}.intersection(stacks):
+        return stacks
+    return stacks + [name for name in ("vue", "react") if name in words(query)]
 
 
 def plan(target, stacks, focuses):
@@ -126,6 +136,74 @@ def plan(target, stacks, focuses):
     regional = [k for k in origins if SITES[k]["region"] == "cn"]
     global_sites = [k for k in origins if SITES[k]["region"] != "cn"]
     return unique(regional + ["zcool", "mastergo", "ui-cn"]), unique(global_sites + ["refero", "awwwards"])
+
+
+def first_pass(target, stacks, focuses, sites):
+    """Point to task-specific starting places, keeping the full plan available."""
+    if target in MOBILE:
+        screens = ["uinotes", "page-flows"]
+    elif "brand" in focuses:
+        screens = ["zcool", "awwwards"]
+    else:
+        screens = ["ui-cn", "refero"]
+    platform = TARGETS[target].split()[:2]
+    if target in {"mobile", "expo"}:
+        platform = ["android", "apple-hig", "stringers"]
+    elif target == "ios":
+        platform = ["apple-hig", "stringers"]
+    elif target == "web":
+        platform = ["motion", "vue-bits", "react-bits"]
+    if target == "electron":
+        platform += [n + "-bits" for n in ("vue", "react") if n in stacks]
+    if "shader" in focuses:
+        effects = ["three", "codrops", "shadertoy"]
+    elif "scroll" in focuses:
+        effects = ["gsap", "codrops", "framer"]
+    elif "state" in focuses:
+        effects = ["rive", "lottiefiles", "ant-design"]
+    elif target in MOBILE:
+        effects = ["stringers", "transitions", "material" if target == "flutter" else "motion"]
+    else:
+        effects = ["motion", "transitions", "stringers"]
+    effects = unique(effects + ["ant-design", "stringers", "motion"])
+    return {role: [k for k in keys if k in sites][:3] for role, keys in (
+        ("screens", screens), ("platform", platform), ("motion", effects))}
+
+
+def access(key):
+    if key == "21st":
+        return "authorized-or-manual"
+    return "index" if key in DIRECT else "browser"
+
+
+def community_task(target, stacks, focuses, query, prompt):
+    """Generate a handoff only. Never connect, inspect credentials or run external tools."""
+    if target in MOBILE:
+        context = "mobile app"
+        if target == "expo" or (target == "mobile" and ("mobile" in stacks or REACT_NATIVE.search(query))):
+            context = "React Native / Expo"
+    else:
+        context = "desktop renderer" if target == "electron" else "web"
+    if "brand" in focuses and target not in MOBILE:
+        path, scope = "", "brand layout"
+    elif {"product", "navigation"}.intersection(focuses):
+        path, scope = "community/apps", "screens and task flow"
+    else:
+        path, scope = "community/components", "interactive components"
+    if target == "electron":
+        reason = "Renderer only. Check BrowserWindow separately."
+    elif target == "flutter":
+        reason = "Study transitions and gestures. Verify the Dart implementation in Flutter Samples."
+    elif target == "vue":
+        reason = "Compare interaction states. Look for Vue implementations in Vue Bits."
+    elif target in MOBILE:
+        reason = "Check the complete return path. Verify the runtime before considering native code."
+    else:
+        reason = "Compare the rendered design, prompt, usage and actual component separately."
+    return dict(url=SITES["21st"]["url"] + path, query=f"{prompt} {context} {scope}",
+                reason=reason, access=access("21st"), observed=False,
+                instructions="Only use a previously authorized official MCP/CLI or a manual visit. "
+                             "No scraping. If unavailable, continue with other allowed sources.")
 
 
 def queries(query):
@@ -211,6 +289,8 @@ def rank(rows, query, target, stacks, limit):
         if isinstance(description, str):
             hit["description"] = description
         hit.update(upstream=origin, observed=False)
+        if origin == "21st.dev" or key == "21st":
+            hit["access"] = access("21st")
         ranked.append((-score, hit))
     ordered, more, seen, links = [], [], set(), set()
     for _, row in sorted(ranked, key=lambda pair: pair[0]):
@@ -232,12 +312,14 @@ def main():
     parser.add_argument("--limit", type=int, default=9)
     parser.add_argument("--site", choices=sorted(SITES), action="append")
     parser.add_argument("--list", action="store_true", help="list public entry points and access methods")
+    parser.add_argument("--quick", action="store_true",
+                        help="start with priority sources only. Explicit --site choices take precedence")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--online", action="store_true")
     group.add_argument("--file", type=Path, action="append", help="local JSON indexes or reports")
     args = parser.parse_args()
     if args.list:
-        return {k: dict(v, access="index" if k in DIRECT else "browser") for k, v in SITES.items()}
+        return {k: dict(v, access=access(k)) for k, v in SITES.items()}
     query = " ".join(args.query).strip()
     if not query or not 1 <= args.limit <= 40:
         parser.error("Provide a query and --limit 1..40")
@@ -247,21 +329,38 @@ def main():
         notes.append("Use motion_reference.py for the specified variant. Skip candidate discovery.")
         return result
     focus = args.focus or [k for k, pattern in CONCEPTS.items() if re.search(pattern, query, re.I)] or ["component"]
+    stacks = renderer_stacks(target, stacks, query)
     cn, global_sites = plan(target, stacks, focus)
+    if set(focus) - {"shader", "scroll"} and not (target == "electron" and WINDOW.search(query)):
+        global_sites.append("21st")
     sites = unique(args.site or cn + global_sites)
+    starter = first_pass(target, stacks, focus, sites)
+    if args.quick and not args.site:
+        shortlist = unique(starter["screens"] + starter["platform"] + starter["motion"])
+        sites = shortlist + (["21st"] if "21st" in sites else [])
+        notes.append("First pass only. Use --site for targeted follow-up or omit --quick to broaden discovery.")
     tasks = []
     terms = queries(query)
     for key in sites:
         info = SITES[key]
         region = info["region"]
         prompt = terms[region] or query
+        if key == "21st":
+            role = "screens" if {"brand", "product", "navigation"}.intersection(focus) else "platform"
+            backup = starter[role] or [s for s in sites if s != key][:3]
+            if not starter[role]:
+                starter[role] = [key]
+            tasks.append(dict(site=key, region=region, focus=info["focus"],
+                              fallback=backup,
+                              **community_task(target, stacks, focus, query, prompt)))
+            continue
         if target in MOBILE and "product" in info["topics"]:
             prompt += " App 页面流程" if region == "cn" else " mobile app flow"
         elif target == "electron" and "product" in info["topics"]:
             prompt += " 桌面客户端" if region == "cn" else " desktop app"
         tasks.append(dict(site=key, region=region, url=info["url"], focus=info["focus"],
                           query="site:" + urlsplit(info["url"]).hostname + " " + prompt,
-                          access="index" if key in DIRECT else "browser"))
+                          access=access(key)))
     rows, stats = [], {}
     if args.online:
         rows, stats = indexes([k for k in sites if k in DIRECT])
@@ -271,10 +370,10 @@ def main():
     hits = rank(rows, query, target, stacks, args.limit)
     n = len({hit["upstream"] for hit in hits})
     if n < 3:
-        notes.append("Search other terms or inspect relevant demos via browser. Do not fill gaps with unrelated effects.")
+        notes.append("Try other terms within the allowed sources and access methods. Do not add unrelated effects.")
     notes.append("Inspect actual product screens and replay selected effects. A hit is not evidence.")
     result.update(focus=focus, catalogs=stats, candidates=hits, candidate_sources=n,
-                  browser_tasks=tasks)
+                  first_pass=starter, browser_tasks=tasks)
     return result
 
 

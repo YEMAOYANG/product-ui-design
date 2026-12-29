@@ -119,8 +119,12 @@ class ManagerTests(unittest.TestCase):
         self.assertFalse(target.exists())
 
     def test_all_hosts_install_reinstall_update_and_uninstall(self):
+        taste = self.home / ".product-ui-design/TASTE.md"
+        taste.parent.mkdir()
+        taste.write_bytes(b"Personal notes\r\n")
         for command in (("install",), ("install",), ("update", "--local")):
             result = self.cli(*command, "--agent", "all", "--verify")
+            self.assertEqual(taste.read_bytes(), b"Personal notes\r\n")
             self.assertEqual(result.count("Verified 31/31 skills on disk."), 3)
             for host, target in self.targets.items():
                 with self.subTest(command=command, host=host):
@@ -130,6 +134,7 @@ class ManagerTests(unittest.TestCase):
             self.assertFalse((self.home / ".gemini" / "GEMINI.md").exists())
 
         self.cli("uninstall", "--agent", "all")
+        self.assertEqual(taste.read_bytes(), b"Personal notes\r\n")
         for target in self.targets.values():
             for name in [SKILL, *BUNDLED]:
                 self.assertFalse((target.parent / name).exists(), name)

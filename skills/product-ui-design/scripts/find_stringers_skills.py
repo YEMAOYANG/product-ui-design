@@ -44,7 +44,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def online():
     request = urllib.request.Request(INDEX, headers={
-        "User-Agent": "product-ui-design/2.4 (https://github.com/YEMAOYANG/product-ui-design)"
+        "User-Agent": "product-ui-design/2.5 (https://github.com/YEMAOYANG/product-ui-design)"
     })
     with urllib.request.build_opener(NoRedirect).open(request, timeout=20) as response:
         return response.read(MAX_BYTES + 1)

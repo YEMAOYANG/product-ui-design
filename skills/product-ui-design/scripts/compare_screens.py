@@ -1,11 +1,12 @@
-"""Read-only comparison of two same-size UI screenshots in RGBA space."""
+"""Compare same-size UI screenshots in RGBA space, optionally saving a mask."""
 
 import argparse
 import json
+from pathlib import Path
 import sys
 
 
-def compare(reference, current, tolerance):
+def compare(reference, current, tolerance, diff=None):
     from PIL import Image, ImageChops
 
     with Image.open(reference) as a, Image.open(current) as b:
@@ -18,6 +19,11 @@ def compare(reference, current, tolerance):
         for channel in delta.split():
             peak = ImageChops.lighter(peak, channel)
         mask = peak.point(lambda value: 255 if value > tolerance else 0)
+        if diff is not None:
+            if Path(diff).suffix.lower() != ".png":
+                raise ValueError("Use a new .png path for the difference mask.")
+            with open(diff, "xb") as output:
+                mask.save(output, format="PNG")
         return {
             "size_px": a.size,
             "tolerance": tolerance,
@@ -32,11 +38,12 @@ def main():
     parser.add_argument("reference")
     parser.add_argument("current")
     parser.add_argument("--tolerance", type=int, default=0, help="per-channel threshold (0-255)")
+    parser.add_argument("--diff", help="write a new PNG mask, white where the threshold was exceeded")
     args = parser.parse_args()
     if not 0 <= args.tolerance <= 255:
         parser.error("--tolerance must be in the range 0-255")
     try:
-        result = compare(args.reference, args.current, args.tolerance)
+        result = compare(args.reference, args.current, args.tolerance, args.diff)
     except ImportError:
         parser.error("Pillow is unavailable. Use an existing visual comparison tool.")
     except (OSError, ValueError) as exc:

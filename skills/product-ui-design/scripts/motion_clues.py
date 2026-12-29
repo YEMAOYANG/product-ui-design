@@ -1,5 +1,7 @@
 """Bounded, read-only line indexes. No module resolution, evaluation or unit inference."""
+from pathlib import PurePosixPath
 import re
+from urllib.parse import unquote, urlsplit
 
 
 # Match the literal module, not the local binding. A Vue SFC can use all three forms.
@@ -77,6 +79,49 @@ def code_lines(text):
             pos = match.end()
         if pieces:
             yield line_number, " ".join(pieces)
+
+
+# A literal value or imported component alone says nothing about which engine drives it.
+DRIVER = re.compile(
+    r"@keyframes\b|<(?:motion|animated)\.|<Transition(?:Group)?\b"
+    r"|\b(?:gsap\.\w+|animate|requestAnimationFrame|useSpring|withSpring|withTiming|"
+    r"withAnimation|AnimationController|AnimatedBuilder|Hero|CustomPaint|useFrame|"
+    r"spring|tween)\s*\(|\b(?:gl_FragColor|gl_Position)\s*=")
+
+
+def source_role(location, body=None):
+    """Conservative triage only. Even a driver match requires tracing the selected effect."""
+    if not location:
+        return "missing"
+    url = urlsplit(location)
+    name = PurePosixPath(unquote(url.path).replace("\\", "/"))
+    if name.suffix.lower() in {".mp4", ".gif", ".png", ".webp", ".webm", ".jpg", ".mov", ".jpeg", ".pdf"}:
+        return "media"
+    if name.suffix.lower() in {".txt", ".md", ".mdx", ".rst"}:
+        return "notes"
+    marketplace = (url.hostname or "").rstrip(".") in {"21st.dev", "www.21st.dev", "stringers.io"}
+    if body is None and marketplace and not name.suffix:
+        return "demo"
+    sample = re.search(r"(?:^|[._-])(usage|example|demo|preview|stories)(?:$|[._-])", name.stem, re.I)
+    if body is not None:
+        # Look for motion logic before treating a self-contained demo as a wrapper.
+        styles = name.suffix.lower() in {".css", ".scss", ".less", ".vue", ".html", ".svelte"}
+        caller = imports = False
+        for _, line in code_lines(body):
+            if DRIVER.search(line) or (styles and re.search(r"\b(?:animation|transition)(?:-[\w-]+)?\s*:", line)):
+                inline = sample or name.suffix.lower() == ".html"
+                return "inline_demo_candidate" if inline else "implementation_candidate"
+            caller |= bool(re.search(r"<[A-Z][\w.]*[\s/>]", line))
+            imports |= bool(MODULE.search(line))
+        if caller and imports:
+            return "usage"
+        if name.suffix.lower() == ".html" and re.search(r"<iframe\b|<script\b[^>]*\bsrc\s*=", body, re.I):
+            return "demo"
+    if sample:
+        return "usage" if sample[1].lower() == "usage" else "demo"
+    if body is None:
+        return "link"
+    return "unclassified"
 
 
 def analyze(text):
