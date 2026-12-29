@@ -2,87 +2,94 @@
 
 [简体中文](README.zh-CN.md) · [Download the complete ZIP](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [Examples](demos/README.md) · [Changelog](CHANGELOG.md) · [Credits and licenses](THIRD_PARTY_NOTICES.md)
 
-**Try a working prototype before your agent changes the app.** A single installation for Codex, Claude Code and Google Antigravity, with a lead design skill and **30 specialist skills** for research, art direction, interaction, implementation and visual QA.
+**Review the screens and try a working prototype before your agent changes the app.**
 
-## Install with AI · 让 AI 安装
+Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Start with a product idea, an existing codebase, a design or a recording. The lead skill researches comparable products, chooses a design direction and checks the result. It draws on **30 bundled specialists** as needed.
 
-Paste this in Codex, Claude Code or Antigravity on the computer where you want the skills.
+[Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
+
+## What you can ask for
+
+| Try asking | What you get |
+| --- | --- |
+| **New product** · “Build a nature journal for quick field notes.” | Matching high-fidelity screens and a working prototype covering capture and review. Try the flow before deciding what to build. |
+| **Full redesign** · “Rebuild our workflow dashboard so the on-call team can find out why a run failed.” | New navigation, layouts and interactions that preserve existing features, permissions, data and API contracts. The agent reruns the same task after implementation. |
+| **Local polish** · “Redesign just the hero. Make the product stand out and keep scrolling smooth on phones.” | Typography, lighting and scroll effects built around the product, with alternatives for small screens, slower devices and reduced motion. |
+| **Original motion** · “Make these tabs follow my finger as I swipe.” | The agent compares interaction patterns, coordinates the indicator with the content and checks rapid switching, reversals and cancellation. |
+| **Motion recreation** · “Bring this iOS menu to the web. Hold, slide to choose and release to confirm.” | A breakdown of gesture handling, spring behavior and timing, a reimplementation in the target stack and a replay comparison with estimates and visible differences called out. |
+| **Review only** · “Find out why this chart jumps when I change filters. Leave the code alone.” | Reproduction steps, impact and suggested fixes. The agent distinguishes observations from hypotheses and keeps the project read-only. |
+| **Design guidelines** · “Document the button states and transitions our pages share in DESIGN.md.” | An incremental update based on actual screens that preserves local exceptions and gives future work a common reference. |
+
+**New products and full redesigns start with a review by default.** The agent builds the preview outside the project. Code, dependencies and project-level `DESIGN.md` stay untouched until you approve a version and scope. You can explicitly skip the preview or provide a final design for implementation. Smaller changes stay within the request. Approving a preview alone does not authorize development.
+
+## Why use it
+
+- **Start without a mood board.** Even a creative change to one control starts with real interfaces from China and other markets. The agent looks for motion by interaction pattern, links to useful examples and explains which ideas fit the task.
+- **Design around decisions.** Align key fields when people compare records. Put status, evidence and actions together when they investigate a failure. A landing page can lead with a signature visual, while a busy dashboard makes changes easy to spot.
+- **Carry motion across platforms.** The agent checks the relevant version against available Stringers entries, public source, demos or recordings. It distinguishes gestures from scripted playback and tracks how the motion follows input, settles, overlaps and reverses. There’s no need to copy prompts from a gallery.
+- **Check what happens between frames.** The agent compares the build with the approved screens using the same viewport and data, then repeats the prototype flow. It tests transitions, rapid reversals and recovery, fixes discrepancies, retests and reports remaining differences and gaps.
+- **Install once and use the right specialists.** A dashboard might use `interface-design` for hierarchy, `choreograph` for sequencing and `improve-animations` to catch jumps on interruption. Shared decisions can carry forward in the [project design guide](skills/product-ui-design/references/project-design.md).
+
+<a id="install-with-ai--让-ai-安装"></a>
+
+## Install with AI
+
+Send this line to your agent on the computer where you want to install the skills.
 
 ```text
 Install https://github.com/YEMAOYANG/product-ui-design
 ```
 
-**For agents handling an installation request** · Follow [INSTALL.md](INSTALL.md) to select the current client, get the latest release and verify all 31 skills. The full installer backs up matching copies before replacement. The Codex setup includes global UI rules.
+**For agents handling installation requests** · Follow [INSTALL.md](INSTALL.md) to select the current client, get the latest stable release and verify all 31 skills on disk. Back up matching skills before replacement. Only the full Codex setup merges global UI instructions.
 
-If you already asked the agent to install a skill, sending just the repository URL can be enough. In a new chat, include “Install” to make your intent clear. The agent needs file and terminal access on the target machine. [中文安装指南](INSTALL.md)
+If you already asked for installation, the repository URL alone can be enough. The agent needs terminal and file access on the target computer. Start a fresh session and try a request above, or invoke `$product-ui-design` in Codex. You decide when to update. [Windows and macOS setup](#install) · [Updates and recovery](#updates-duplicate-cleanup-and-recovery)
+
+## See the results
+
+### Linjian · Try two versions before you decide
 
 ![Linjian demo showing a hover transition from an egret to a fern, navigation to a field site and back](demos/linjian/preview.gif)
 
-[Download the offline prototype](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html) or open `demos/linjian/index.html` from the ZIP. Select the phone view in a wide window to compare two layouts. Hover over the second note, open the hillside and return. Switch to the reference images to inspect the same scenes. The [cinema schedule example](demos/README.md) shows how to reproduce and verify a layout fix.
+[Download the offline prototype](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html) or open `demos/linjian/index.html` in the extracted ZIP. In a wide window select **手机** (phone) to compare two versions. The shorter illustration in v2 brings the first note higher on the screen. Hover over the second note, open the hillside, return and switch to **高保真稿** to inspect the matching screens.
 
-## Install
+For an example of verification after implementation, see the [screening schedule](demos/README.md). Compare the approved, before and after screenshots to check the correction from 42 px to 20 px side margins.
 
-Download and extract the [latest release](https://github.com/YEMAOYANG/product-ui-design/releases/latest). **Coming from 1.x? Use the new launchers once.** The old updater only knows about the lead skill. Keep the extracted folder for further updates. Launchers require **Python 3.9+** with the standard library. Installation works offline and needs no administrator privileges. It neither executes third-party scripts nor installs packages in your application.
+### Motion Lab · Four cross-platform tests
 
-| In the extracted folder | Windows | macOS |
-| --- | --- | --- |
-| Install the full set and merge the [Codex UI instructions](examples/AGENTS.ui.md) | `install.cmd` | `install.command` |
-| Refresh the managed set from the latest GitHub release | `update.cmd` | `update.command` |
-| Uninstall and restore previous copies | `uninstall.cmd` | `uninstall.command` |
+In one v2.3.0 trial, the agent selected four effects from [Stringers Motion](https://stringers.io/motion/). A local comparison page played a SwiftUI recording on the left and rendered an independent Canvas or WebGL implementation on the right. A shared timeline allowed slow playback and frame stepping. Direct interaction on the right tested interruption and recovery.
 
-Double-click the relevant launcher. If macOS does not open the file, review the script and run `sh install.command` from Terminal. **Matching personal skills are backed up and replaced**, including custom versions. Preview with `python3 tools/manage.py install --with-rules --dry-run`. On Windows use `py -3` or `python` in place of `python3`.
-
-### Claude Code and Antigravity
-
-Choose one command. Every target gets the same 30 specialists and the lead skill. A standalone `SKILL.md` or a third-party installer that copies only the lead directory will not include the full collection.
-
-```sh
-python3 tools/manage.py install --agent claude
-python3 tools/manage.py install --agent antigravity
-python3 tools/manage.py install --agent all --with-rules
-```
-
-| Client | Personal skills directory | Try in a fresh session |
-| --- | --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$product-ui-design` in the CLI or IDE |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/product-ui-design` |
-| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | `/product-ui-design` in the CLI or mention the skill in the IDE |
-
-The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a nonempty `AGENTS.override.md`. The installer leaves Claude and Gemini instruction files alone. Restart the host if discovery needs refreshing. [Paths, permissions and verification](docs/compatibility.md). Network access, image generation, browser control and device testing depend on the host.
-
-## Reproducing motion in v2.3.0
-
-Try “Match the way this dialog opens, settles and reverses on the web.” Supply a demo, a source file or a recording. A single screenshot establishes the visible state only.
-
-| Intent | Workflow |
+| Reference and interaction | What we measured in this Web implementation |
 | --- | --- |
-| Original `original` | Research comparable interfaces and motion, then choose an original direction |
-| Adapt `adapt` | Research the problem and preserve the selected physics, gestures or choreography while fitting the project |
-| Strict `strict` | Match the specified version directly. Skip unrelated candidates and competing directions |
+| [Particle orb](https://stringers.io/motion/?m=voice-particle-ring-orb) · A sphere folds into a tilted ring and expands | Across 165 frames at 420 × 914, the vertical span of the central 95% of bright points differed by 2.9 px on average in absolute terms, with a 12 px maximum. |
+| [Aurora radial menu](https://stringers.io/motion/?m=aurora-radial-pie-menu) · Hold, slide and release | Across 165 frames, the full-frame mean green channel peaked at 2.80 s in both versions. This measures the timing of the glow. |
+| [Liquid counter](https://stringers.io/motion/?m=liquid-wave-fill-counter) · Pour, stir and drain | Between 1.25 and 1.45 s, we sampled the bottom edge of a falling drop every 50 ms at 420 × 914. The largest vertical difference was 2 px. |
+| [Honeycomb grid](https://stringers.io/motion/?m=3d-isometric-press-grid) · Drag over keys and release a ripple | We tracked 25 points around a single key across 166 samples. The orange tint peaked at 4.33 s in both versions. |
 
-Choose per effect. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before implementation. Choosing one effect does not approve an entire project.
+These measurements apply only to the sampled properties and intervals. They cannot establish an overall fidelity percentage. Particle distribution, type, refraction and shadows still differed. The links open the original references. The package omits the test page and third-party media.
 
-1. **Collect the materials.** Locate implementation notes, source, demos and recordings from project files, public galleries, GitHub and media. For Stringers, retrieve the SwiftUI or Expo variant and generate an equivalent AI prompt containing the target and references. No manual prompt copying is required.
-2. **Trace the source and replay.** Match revisions and distinguish real input from demo timers. Inspect states, timing, springs, velocity, transforms, occlusion, materials and light. Label measurements and estimates when only footage or a GIF exists.
-3. **Map across stacks.** Document original values, units and target equivalents. Check simulation steps separately from rendering speed. Preserve input semantics, existing dependencies, naming, permissions and real business outcomes. See the [fidelity workflow](skills/product-ui-design/references/motion-fidelity.md).
-4. **Apply the right criteria.** Judge original work against its goals, adaptations against preserved behavior and agreed changes, and strict reproductions against the specified version. Check [implementation evidence](skills/product-ui-design/references/design-evidence.md) before building and resolve conflicting sources.
-5. **Measure, refine and replay.** Compare paths, overshoot, order, synchronization, settling, interruptions and reduced motion in both preview and implementation. Two panels with identical start and end positions can still differ by 4px at 180ms. Try the [fixture](tests/fixtures/reveal.html) and [sampling guide](skills/product-ui-design/references/motion-comparison.md). A manual pass cannot override failed measurements.
-6. **Maintain project guidance.** Once approved, merge reusable parameters, revisions, mappings, tolerances, fallbacks and checks into [DESIGN.md](skills/product-ui-design/references/project-design.md) as needed. Keep private source and frame logs out of the specification.
+## From the first request to a verified build
 
-### Debugging and verification
+> Redesign the workflow dashboard so the on-call team can locate the cause of a failed run. Preserve permissions and API contracts. Let me try it first, then implement the scope I approve.
 
-Run the relevant examples from the lead skill folder. Use `py -3` on Windows if needed. Substitute your own files. The evidence and sampling guides above define `brief.json` and `motion.json`.
+Imagine operators copying a run ID and searching the canvas node by node. In the proposed design, selecting a failed run traces its execution path and shows the error and input summary beside the first failed node. Reduced motion keeps static connectors and labels. Switch quickly from run A to B, then go back. A late response from A must leave B intact. Returning should restore filters, scroll position and keyboard focus.
 
-```sh
-python3 -B scripts/motion_reference.py --stringers blur-scale-modal-dialog --platform swiftui --target "Web / Vue" --online
-python3 -B scripts/motion_reference.py --source "https://github.com/animate-css/animate.css/blob/3f8ab233dbbd9d2fe577528d2296382954be3d1a/source/bouncing_entrances/bounceIn.css" --demo https://animate.style/ --platform CSS --target Web --online
-python3 -B scripts/motion_reference.py --source ./panel.css --video ./panel.mp4 --platform CSS --target "Web Animations"
-python3 -B scripts/check_design_evidence.py --mode strict --stage design ./brief.json
-python3 -B scripts/compare_motion.py ./motion.json
-python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief.json
-```
+| Your feedback | What happens next |
+| --- | --- |
+| “Pick a direction and deliver a working app.” | Expect both a prototype and matching screens, then a pause for your approval. |
+| “Looks good. Move the cause of failure higher up.” | Reorder the information in the preview, retest and ask for approval of the new version. The app stays untouched. |
+| “Approve v2 for the list only.” | If implementation was requested, work on the list. Keep details in preview. |
+| “Only review motion.” | Report observable issues and reproduction steps without editing files. |
 
-The intake tool never runs reference code or installs dependencies. With `--online` it can read Stringers or public GitHub source files pinned to a full commit, up to 1 MiB per UTF-8 file. Inspect other HTTPS links with read-only host tools and pair them with a local copy using `--source-file`. The generated `prompt` is an equivalent brief. The helpers do not decode video or judge visual quality. `compare_motion.py` checks actual timestamped samples and event timing. Replay and device testing are still needed for occlusion, interaction quality and runtime behavior.
+<details>
+<summary>See the five steps from project research to verification</summary>
+
+1. **Find the hardest step.** The agent checks who makes the decision, on which device, and how the current screens, components, theme and `DESIGN.md` support them. For a redesign it traces entry points, deep links, permissions, shortcuts and outcomes. Can the user see the action, perform it and verify the result?
+2. **Research the task.** Before choosing a layout, the agent searches in Chinese and English and examines comparable products in China and elsewhere through live interfaces, official screenshots or demos. It compares what draws attention, how close actions are to results and how users recover from errors. It links the most useful examples and explains which ideas influenced the design. Searches omit private details. Offline work uses local evidence and identifies gaps.
+3. **Design around the content.** The agent compares layouts and chooses an original direction. Align fields for comparison across records. Keep status, evidence and actions together for a single item. Plan a [signature visual effect](skills/product-ui-design/references/visual-effects.md), [transitions and immediate feedback](skills/product-ui-design/references/motion-library.md), including triggers, interruptions, recovery and fallbacks. This step installs no project dependencies.
+4. **Review the screens and try the prototype.** The agent builds and tests both outside your project. You get separate links to matching high-fidelity screens and a working prototype, a short walkthrough, and notes on what’s simulated, tested and proposed for implementation. The agent updates and retests both on revision. **Your project, dependencies and project-level `DESIGN.md` stay untouched until you explicitly approve the version and scope.** Preview-only requests end at design review.
+5. **[Verify each outcome](skills/product-ui-design/references/design-scoring.md).** During implementation the agent updates `DESIGN.md` as needed. It compares screens with matching data, viewport and theme, replays prototype interactions and checks behavior against the previous product. Checks cover narrow screens, keyboard focus, reduced motion and performance. After fixes it retests the failure and adjacent paths, reporting what passed, needs polish, failed or remains unverified.
+
+</details>
 
 ## Creative design at any scale
 
@@ -105,6 +112,9 @@ The intake tool never runs reference code or installs dependencies. With `--onli
 
 The [design skills directory](https://stringers.io/skills/) helps shortlist UI, motion, graphic and video skills. Review reports, limitations, licensing clues and related bundled skills. [Motion](https://stringers.io/motion/) helps locate live demos and recordings. [Brand and interface references](skills/product-ui-design/references/stringers.md) provide additional context. Try other terms and sources when matches are weak. Public indexes may cover fewer items than the site. The suite still ships 30 specialists. It does not copy gallery assets or auto-install third-party results.
 
+<details>
+<summary>Search Stringers, select specialists and check the evidence</summary>
+
 Run these independent examples from the lead skill folder. On Windows use `py -3` in place of `python3`. Both search helpers fetch a public index only with `--online`, match terms locally and accept `--file` for saved indexes. [Skill search](skills/product-ui-design/references/stringers-skills.md) defaults to the bundled catalog. [Motion search](skills/product-ui-design/references/motion-discovery.md) requires a source. For general web research use public, non-identifying terms.
 
 ```sh
@@ -117,26 +127,56 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 
 Pass JSON on standard input or keep the record outside the project. Exit codes are `0` for complete records, `1` for missing evidence or a mismatch, `2` for invalid input and `3` for limited coverage. The checker cannot establish that the agent watched a demo, matched the design or received approval. Execution depends on host skill, browsing and runtime access.
 
-## From the first request to a verified build
+</details>
 
-Try “Redesign the workflow dashboard so the on-call team can find out why a run failed.” New products and full redesigns default to a preview and approval step. Reviews are read-only. Routine fixes use existing components. Visual polish still starts with research. You can explicitly skip the preview or supply a final design for implementation.
+## Reproducing motion in v2.3.0
 
-1. **Find the hardest step.** The agent checks who makes the decision, on which device, and how the current screens, components, theme and `DESIGN.md` support them. For a redesign it traces entry points, deep links, permissions, shortcuts and outcomes. Can the user see the action, perform it and verify the result?
-2. **Research the task.** Before choosing a layout, the agent searches in Chinese and English and examines comparable products in China and elsewhere through live interfaces, official screenshots or demos. It compares what draws attention, how close actions are to results and how users recover from errors. It links the most useful examples and explains which ideas influenced the design. Searches omit private details. Offline work uses local evidence and identifies gaps.
-3. **Design around the content.** The agent compares layouts and chooses an original direction. Align fields for comparison across records. Keep status, evidence and actions together for a single item. Plan a [signature visual effect](skills/product-ui-design/references/visual-effects.md), [transitions and immediate feedback](skills/product-ui-design/references/motion-library.md), including triggers, interruptions, recovery and fallbacks. This step installs no project dependencies.
-4. **Review the screens and try the prototype.** The agent builds and tests both outside your project. You get separate links to matching high-fidelity screens and a working prototype, a short walkthrough, and notes on what’s simulated, tested and proposed for implementation. The agent updates and retests both on revision. **Your project, dependencies and project-level `DESIGN.md` stay untouched until you explicitly approve the version and scope.** Preview-only requests end at design review.
-5. **[Verify each outcome](skills/product-ui-design/references/design-scoring.md).** During implementation the agent updates `DESIGN.md` as needed. It compares screens with matching data, viewport and theme, replays prototype interactions and checks behavior against the previous product. Checks cover narrow screens, keyboard focus, reduced motion and performance. After fixes it retests the failure and adjacent paths, reporting what passed, needs polish, failed or remains unverified.
+Try “Match the way this dialog opens, settles and reverses on the web.” Supply a demo, a source file or a recording. A single screenshot establishes the visible state only.
 
-**Example · From alert to failed step**
-
-Imagine operators copying a run ID and searching the canvas node by node. In the proposed design, selecting a failed run traces its execution path and shows the error and input summary beside the first failed node. Reduced motion keeps static connectors and labels. Switch quickly from run A to B, then go back. A late response from A must leave B intact. Returning should restore filters, scroll position and keyboard focus.
-
-| Your feedback | What happens next |
+| Intent | Workflow |
 | --- | --- |
-| “Pick a direction and deliver a working app.” | Expect both a prototype and matching screens, then a pause for your approval. |
-| “Looks good. Shorten the phone illustration.” | Keep the previous version, revise the preview, retest and ask again. |
-| “Approve v2 for the list only.” | If implementation was requested, work on the list. Keep details in preview. |
-| “Only review motion.” | Report observable issues and reproduction steps without editing files. |
+| Original `original` | Research comparable interfaces and motion, then choose an original direction |
+| Adapt `adapt` | Research the problem and preserve the selected physics, gestures or choreography while fitting the project |
+| Strict `strict` | Match the specified version directly. Skip unrelated candidates and competing directions |
+
+Choose per effect. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before implementation. Choosing one effect does not approve an entire project.
+
+1. **Collect the materials.** Locate implementation notes, source, demos and recordings from project files, public galleries, GitHub and media. For Stringers, retrieve the SwiftUI or Expo variant and generate an equivalent AI prompt containing the target and references. No manual prompt copying is required.
+2. **Trace the source and replay.** Match revisions and distinguish real input from demo timers. Inspect states, timing, springs, velocity, transforms, occlusion, materials and light. Label measurements and estimates when only footage or a GIF exists.
+3. **Map across stacks.** Document original values, units and target equivalents. Check simulation steps separately from rendering speed. Preserve input semantics, existing dependencies, naming, permissions and real business outcomes. See the [fidelity workflow](skills/product-ui-design/references/motion-fidelity.md).
+4. **Apply the right criteria.** Judge original work against its goals, adaptations against preserved behavior and agreed changes, and strict reproductions against the specified version. Check [implementation evidence](skills/product-ui-design/references/design-evidence.md) before building and resolve conflicting sources.
+5. **Measure, refine and replay.** Compare paths, overshoot, order, synchronization, settling, interruptions and reduced motion in both preview and implementation. Two panels with identical start and end positions can still differ by 4px at 180ms. Try the [fixture](tests/fixtures/reveal.html) and [sampling guide](skills/product-ui-design/references/motion-comparison.md). A manual pass cannot override failed measurements.
+6. **Maintain project guidance.** Once approved, merge reusable parameters, revisions, mappings, tolerances, fallbacks and checks into [DESIGN.md](skills/product-ui-design/references/project-design.md) as needed. Keep private source and frame logs out of the specification.
+
+<details>
+<summary>Commands for debugging and verifying motion</summary>
+
+Run the relevant examples from the lead skill folder. Use `py -3` on Windows if needed. Substitute your own files. The evidence and sampling guides above define `brief.json` and `motion.json`.
+
+```sh
+python3 -B scripts/motion_reference.py --stringers blur-scale-modal-dialog --platform swiftui --target "Web / Vue" --online
+python3 -B scripts/motion_reference.py --source "https://github.com/animate-css/animate.css/blob/3f8ab233dbbd9d2fe577528d2296382954be3d1a/source/bouncing_entrances/bounceIn.css" --demo https://animate.style/ --platform CSS --target Web --online
+python3 -B scripts/motion_reference.py --source ./panel.css --video ./panel.mp4 --platform CSS --target "Web Animations"
+python3 -B scripts/check_design_evidence.py --mode strict --stage design ./brief.json
+python3 -B scripts/compare_motion.py ./motion.json
+python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief.json
+```
+
+The intake tool never runs reference code or installs dependencies. With `--online` it can read Stringers or public GitHub source files pinned to a full commit, up to 1 MiB per UTF-8 file. Inspect other HTTPS links with read-only host tools and pair them with a local copy using `--source-file`. The generated `prompt` is an equivalent brief. The helpers do not decode video or judge visual quality. `compare_motion.py` checks actual timestamped samples and event timing. Replay and device testing are still needed for occlusion, interaction quality and runtime behavior.
+
+</details>
+
+## Visual effects and acceptance
+
+- **Visual direction.** Define a subject, interaction, lighting and space for text. Consider SVG, Canvas, particles, WebGL, shaders and spatial scenes. Give low-power devices, failed renders and reduced-motion users a usable fallback.
+- **Motion.** Connect states with shared elements, paths, springs, timelines or gesture tracking. Exercise cancellation, reversal, reentry and cleanup. See [visual effects](skills/product-ui-design/references/visual-effects.md) and [motion recipes](skills/product-ui-design/references/motion-library.md).
+- **Acceptance.** Check task efficiency, feature parity, visual hierarchy, motion, accessibility, responsiveness and performance. A missing workflow or inaccessible action blocks acceptance. Flag untested areas explicitly.
+- **Screenshot evidence.** With optional Pillow installed, run the commands below separately. The sample reports 29,860 differing pixels before the fix and zero after. Exit 1 indicates differences, 0 a match within tolerance and 2 incomparable input. The numbers describe these screenshots only.
+
+```sh
+python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/before.png
+python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/after.png
+```
 
 ## How the agent chooses collaborators
 
@@ -147,13 +187,23 @@ The lead skill chooses a small set of specialists based on the task, surface and
 - **Mobile and desktop** need different evidence. Exercise cancellations, navigation and touch targets on phones. Test window resizing, keyboard focus and host integrations on desktop.
 - **Reviews** use the approved version and actual product behavior. A screenshot alone cannot establish timing or interaction fidelity.
 
+<details>
+<summary>Preview a specialist selection in read-only mode</summary>
+
 This read-only example finds candidate files for a product preview with data, motion and a sequence. Omit `--root companions` to search default local roots. The host determines which skills are enabled.
 
 ```sh
 python3 skills/product-ui-design/scripts/route_skills.py product preview data motion sequence --root companions
 ```
 
+</details>
+
 ## All 30 bundled specialists
+
+[Upstream revisions, notices and licenses](THIRD_PARTY_NOTICES.md) are tracked for each directory. The main project is [MIT](LICENSE). The individual upstream licenses apply to their respective files. GSAP and LottieFiles guides provide implementation guidance. Animation runtimes, third-party services and commercial assets remain separate.
+
+<details>
+<summary>Browse all 30 specialists, their roles and source files</summary>
 
 | Skill · open the source | Area | When to use it |
 | --- | --- | --- |
@@ -188,7 +238,7 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 | [gsap-utils](companions/gsap-utils/SKILL.md) | GSAP | Map ranges, clamp values, snap and distribute motion. |
 | [gsap-performance](companions/gsap-performance/SKILL.md) | GSAP | Diagnose scroll jank, redundant computation, painting and resource leaks. |
 
-[Upstream revisions, notices and licenses](THIRD_PARTY_NOTICES.md) are tracked for each directory. The main project is [MIT](LICENSE). The individual upstream licenses apply to their respective files. GSAP and LottieFiles guides provide implementation guidance. Animation runtimes, third-party services and commercial assets remain separate.
+</details>
 
 ## Reference libraries and methods
 
@@ -201,17 +251,35 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 | [Vercel design practice](https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md) | Repeat checks with fixed data, viewport, fonts, theme and state. |
 | Six host integrations | Detect existing `awesome-design-md`, `impeccable`, `imagegen`, `frontend-engineering`, `desktop-bridge` and `backend-contracts`. The workflow includes local fallback methods. |
 
-## Visual effects and acceptance
+## Install
 
-- **Visual direction.** Define a subject, interaction, lighting and space for text. Consider SVG, Canvas, particles, WebGL, shaders and spatial scenes. Give low-power devices, failed renders and reduced-motion users a usable fallback.
-- **Motion.** Connect states with shared elements, paths, springs, timelines or gesture tracking. Exercise cancellation, reversal, reentry and cleanup. See [visual effects](skills/product-ui-design/references/visual-effects.md) and [motion recipes](skills/product-ui-design/references/motion-library.md).
-- **Acceptance.** Check task efficiency, feature parity, visual hierarchy, motion, accessibility, responsiveness and performance. A missing workflow or inaccessible action blocks acceptance. Flag untested areas explicitly.
-- **Screenshot evidence.** With optional Pillow installed, run the commands below separately. The sample reports 29,860 differing pixels before the fix and zero after. Exit 1 indicates differences, 0 a match within tolerance and 2 incomparable input. The numbers describe these screenshots only.
+Download and extract the [latest release](https://github.com/YEMAOYANG/product-ui-design/releases/latest). **Coming from 1.x? Use the new launchers once.** The old updater only knows about the lead skill. Keep the extracted folder for further updates. Launchers require **Python 3.9+** with the standard library. Installation works offline and needs no administrator privileges. It neither executes third-party scripts nor installs packages in your application.
+
+| In the extracted folder | Windows | macOS |
+| --- | --- | --- |
+| Install the full set and merge the [Codex UI instructions](examples/AGENTS.ui.md) | `install.cmd` | `install.command` |
+| Refresh the managed set from the latest GitHub release | `update.cmd` | `update.command` |
+| Uninstall and restore previous copies | `uninstall.cmd` | `uninstall.command` |
+
+Double-click the relevant launcher. If macOS does not open the file, review the script and run `sh install.command` from Terminal. **Matching personal skills are backed up and replaced**, including custom versions. Preview with `python3 tools/manage.py install --with-rules --dry-run`. On Windows use `py -3` or `python` in place of `python3`.
+
+### Claude Code and Antigravity
+
+Choose one command. Every target gets the same 30 specialists and the lead skill. A standalone `SKILL.md` or a third-party installer that copies only the lead directory will not include the full collection.
 
 ```sh
-python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/before.png
-python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/after.png
+python3 tools/manage.py install --agent claude
+python3 tools/manage.py install --agent antigravity
+python3 tools/manage.py install --agent all --with-rules
 ```
+
+| Client | Personal skills directory | Try in a fresh session |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$product-ui-design` in the CLI or IDE |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/product-ui-design` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | `/product-ui-design` in the CLI or mention the skill in the IDE |
+
+The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a nonempty `AGENTS.override.md`. The installer leaves Claude and Gemini instruction files alone. Restart the host if discovery needs refreshing. [Paths, permissions and verification](docs/compatibility.md). Network access, image generation, browser control and device testing depend on the host.
 
 ## Updates, duplicate cleanup and recovery
 

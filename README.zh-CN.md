@@ -2,89 +2,92 @@
 
 [English](README.md) · [下载完整安装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [演示案例](demos/README.md) · [更新记录](CHANGELOG.md) · [许可与来源](THIRD_PARTY_NOTICES.md)
 
-**先看高保真稿，亲手试过原型，确认后再开发。** 给 Codex、Claude Code 和 Google Antigravity 使用的产品设计技能。一个安装包包含主技能和 **30 个专项技能**，适合从零搭建网站或 App、重建整套 UI、制作动效、检查还原度，以及维护项目规范。
+**先看高保真设计稿，亲手试用原型，再让 AI 按确认的版本开发。**
+
+Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品界面设计技能。你可以从一句需求开始，也可以给它现有项目、设计稿或一段录屏。主技能负责理解任务、找参考、定方向和验收，按需选用随包的 **30 个专项技能**。
+
+[让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
+
+## 能做什么
+
+| 你可以直接这样说 | 你会拿到什么 |
+| --- | --- |
+| **新建产品**　“做一个自然观察 App，让我在野外快速记下发现。” | 从记录到回看的关键页面、同版高保真设计稿和可交互原型。先试用，再决定开发范围。 |
+| **重建已有 UI**　“重做工作流后台，让值班同事更快定位失败原因。” | 重新组织导航、布局和交互。保留原有功能、权限、数据和接口，实施后用同一任务回归验证。 |
+| **局部美化**　“只改官网首屏，让产品更突出，手机上也要流畅。” | 围绕主体设计排版、光影和滚动效果，给小屏、低性能设备和减少动态模式准备替代方案。 |
+| **设计新动效**　“这个标签页切换太普通，帮我想个跟手的效果。” | 主动找同类交互，比较不同做法，设计指示器与内容的衔接，检查连续切换、反向拖动和取消。 |
+| **还原动效**　“把这段 iOS 录屏里的菜单做到 Web，按住滑选，松手确认。” | 按参考拆解手势、弹簧和时序，在目标技术栈中重现并对照回放，标明估算参数和可见差异。 |
+| **只做评审**　“图表切换总觉得生硬，查一下原因，先别改代码。” | 可复现的问题、影响和修正建议，区分已验证现象与推测，保持项目只读。 |
+| **维护设计规范**　“把现有页面共用的按钮状态和转场整理到 DESIGN.md。” | 从真实页面提炼规则，增量更新现有文档，保留页面特例，让后续开发有据可循。 |
+
+**新产品和整体改版默认先审稿。** 预览在正式项目外制作。你确认版本和范围前，项目代码、依赖和项目级 `DESIGN.md` 都保持原样。你也可以明确跳过预览，或指定定稿直接实现。局部任务按委托范围交付。只委托预览时，认可设计也不会启动开发。
+
+## 核心优势
+
+- **不用先替 AI 找灵感。** 即使只改一个控件，创意设计也会先看国内外同类产品的真实界面，再按交互方式找动效。AI 会附上参考链接，说明借鉴了什么、为什么适合当前任务。
+- **从用户要完成的事决定布局。** 比较多条记录时对齐关键字段，排查单个故障时把状态、证据和操作放在一起。品牌站可以突出主视觉，高频后台优先让人看清变化、少走弯路。
+- **可以把动效带到另一套技术栈。** 从 Stringers、公开源码、演示或录屏核对具体版本，区分真实手势与演示脚本，保留跟手、回弹、遮挡和中断行为。你无需手抄站点的 AI 提示词。
+- **能查出开始和结束之间的偏差。** 用相同视口和数据对照定稿，按原型重走关键操作，检查动画中段、快速反向和失败恢复。修正后重测，说明剩余差异和未验证项。
+- **一次安装，按任务组合。** 例如工作台用 `interface-design` 梳理信息，多元素动效用 `choreograph` 安排先后，复验用 `improve-animations` 检查打断和跳变。已确认的共用决策可写入[项目设计规范](skills/product-ui-design/references/project-design.md)。
 
 ## 让 AI 安装
 
-在要安装的那台电脑上，打开 Codex、Claude Code 或 Antigravity，复制这一行发给它。
+在目标电脑的客户端里发这一行。
 
 ```text
 安装 https://github.com/YEMAOYANG/product-ui-design
 ```
 
-**给执行安装的 AI**　按 [INSTALL.md](INSTALL.md) 选择当前客户端，获取最新正式版，安装后核验全部 31 个技能。同名技能先备份再替换，Codex 完整配置还会合并全局 UI 规则。
+**给执行安装的 AI**　按 [INSTALL.md](INSTALL.md) 选择当前客户端，获取最新正式版，安装并核验 31 个技能。先备份再替换已有同名技能。仅 Codex 完整配置合并全局 UI 规则。
 
-如果上文已经说好要安装，接下来只发仓库网址即可。新对话建议加上「安装」两个字，避免 AI 只介绍仓库。AI 需要能在目标电脑执行命令、写入个人技能目录，宿主权限提示仍然有效。
+已有明确安装请求时，也可以只发仓库网址。安装需要目标电脑的终端和文件写入权限。安装后新开会话，直接试上面的例子，或在 Codex 里用 `$product-ui-design` 点名调用。更新由你手动发起。[Windows 和 macOS 安装步骤](#快速开始) · [更新与恢复](#维护去重与恢复)
+
+## 看实际效果
+
+### 林间 · 先试用，再决定改哪一版
 
 ![林间原型实录，悬停切换白鹭和蕨叶，从手记进入地点再返回](demos/linjian/preview.gif)
 
-[下载可交互的「林间」原型](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html)，或在解压目录打开 `demos/linjian/index.html`。宽屏选择「手机」，两版会并排显示。悬停「雨后蕨叶初展」，点击进入「南坡」，再回到手记。切到「高保真稿」逐屏核对。另有[电影排期页的实测截图](demos/README.md)，可复现边距修正前后差异。
+[下载离线原型](https://github.com/YEMAOYANG/product-ui-design/raw/main/demos/linjian/index.html)，或在解压目录打开 `demos/linjian/index.html`。在宽屏选「手机」，并排比较两版。第二版缩短了插画区域，第一条手记能更早出现。悬停「雨后蕨叶初展」，进入「南坡」再返回，然后切到「高保真稿」核对同一场景。
 
-## 快速开始
+想看开发后怎么验收？[电影排期页](demos/README.md)保留了定稿、修正前和修正后三张截图。你可以复查两侧边距从 42 px 恢复到 20 px 的结果。
 
-**首次使用、从 1.x 迁移都请先下载并解压新版。** 保留整个目录。桌面启动器使用 Python 3.9+ 标准库，无需管理员权限。首次安装用本地文件，不联网下载其他技能，不运行附带的第三方脚本。安装器不会给业务项目添加 npm 包、图形引擎或在线服务。
+### Motion Lab · 四个跨端动效实测
 
-| 在解压目录操作 | Windows | macOS |
-| --- | --- | --- |
-| 安装完整套件并合并 Codex [全局 UI 规则](examples/AGENTS.ui.md) | 双击 `install.cmd` | 双击 `install.command` |
-| 从 GitHub 最新正式版更新主技能和 30 个专项 | `update.cmd` | `update.command` |
-| 移走本套件的托管副本，恢复覆盖前的技能 | `uninstall.cmd` | `uninstall.command` |
+我们用 v2.3.0 从 [Stringers Motion](https://stringers.io/motion/) 选了四个案例。左侧播放 SwiftUI 实录，右侧用 Canvas 和 WebGL 实时绘制。用同一时间轴慢放和逐帧对照，再接管右侧交互，检查手势被打断后如何恢复。
 
-使用 Mac 时若无法直接打开，检查脚本后在解压目录运行 `sh install.command`。可将解压目录交给 Codex，要求它先检查安装脚本、执行安装并验证。旧版更新器只认识主技能，迁移时请使用 **2.0 或之后的启动器**。
-
-**已有同名技能会先备份再覆盖。** 适配旧版与版本号目录。先看清单可执行 `python3 tools/manage.py install --with-rules --dry-run`。Windows 下把 `python3` 换成 `py -3` 或 `python`。手动复制单独的 `SKILL.md` 不会装齐专项。请使用发行包里的安装器。
-
-### 另外两个客户端
-
-在解压目录按需选一条命令。每种目标都安装同一套完整技能，`--agent` 只选择客户端。
-
-```sh
-python3 tools/manage.py install --agent claude
-python3 tools/manage.py install --agent antigravity
-python3 tools/manage.py install --agent all --with-rules
-```
-
-| 客户端 | 个人技能默认目录 | 在新会话中调用 |
-| --- | --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | CLI 或 IDE 使用 `$product-ui-design` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/product-ui-design` |
-| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | CLI 使用 `/product-ui-design`，IDE 中可点名调用 |
-
-只有 Codex 支持本安装器的全局指令合并，命令行加 `--with-rules` 即可启用。它会优先处理非空的 `AGENTS.override.md`。不会改写 Claude 或 Gemini 的个人指令。[各宿主的路径、规则与验证](docs/compatibility.md)。若客户端未发现新技能，重启客户端并检查技能开关。技能发现、联网、生成图片、桌面控制与真机验证均取决于宿主和权限。
-
-## v2.3.0 如何还原指定动效
-
-可以说「把这个弹窗的打开、回弹和中途关闭还原到 Web 端」，附上演示、代码或录屏。智能体先确定保留什么，再接入现有项目。只给截图时先核对可见状态，不能凭一帧断定动作。
-
-| 意图 | 如何处理 |
+| 参考与交互 | 本次 Web 还原测到了什么 |
 | --- | --- |
-| 原创 `original` | 以任务为中心寻找国内外参考，自主选择视觉方向 |
-| 机制迁移 `adapt` | 在调研基础上保留选定的物理、手势或编排规律，适配当前内容、布局和平台 |
-| 严格复现 `strict` | 核对用户指定的版本，直接按目标比较。无需另外寻找三个不相关的候选 |
+| [粒子声环](https://stringers.io/motion/?m=voice-particle-ring-orb) · 球面收成斜环再展开 | 在 420 × 914 画幅上取 165 帧，比较中间 95% 亮点的垂直跨度。平均绝对偏差 2.9 px，最大 12 px。 |
+| [极光放射菜单](https://stringers.io/motion/?m=aurora-radial-pie-menu) · 按住滑选、松手确认 | 对照 165 帧，两侧全画面的绿色通道均值都在 2.80 秒达到峰值。这个指标反映光效节奏。 |
+| [液态水位计](https://stringers.io/motion/?m=liquid-wave-fill-counter) · 注水、造浪和排水 | 在 420 × 914 画幅上，从 1.25 到 1.45 秒每隔 50 ms 采样一次。水滴下缘的纵坐标最大相差 2 px。 |
+| [蜂巢按压阵列](https://stringers.io/motion/?m=3d-isometric-press-grid) · 连续按压和回弹波 | 对同一键帽附近的 25 个点采样 166 次，两侧都在 4.33 秒出现最深的橙色。 |
 
-同一项目可以逐个效果选择模式。新建和整体重建仍先交付高保真稿和可交互原型，等明确确认后再开发。指定一个效果不会自动批准整个项目。
+这些数值只描述对应片段和测量项，不能换算成整体还原率。粒子分布、字体、折射和阴影仍有可见差异。表内链接指向原始参考，试验用对比页和第三方素材未随安装包分发。
 
-1. **主动找齐材料。** 从项目文件、公开设计库、GitHub、交互演示和录屏提取可用的实现说明、源码、试玩和视频。Stringers 条目可按 SwiftUI 或 Expo 获取对应实现，生成包含平台与来源的等效 AI 提示词。无需手动复制站点提示词。
-2. **追踪实现和动态过程。** 核实所见版本与源码版本，分辨真实手势和演示计时器。分析起止状态、分段时序、弹簧、速度继承、空间变换、遮挡、材质与光影。只有视频或 GIF 时注明测量和估算。
-3. **跨栈适配。** 把原始单位、动作和目标实现逐项对应。核对计算步长与渲染帧率、输入方式和不同框架的曲线定义。优先沿用已有依赖，保留项目命名、权限和真实业务结果。详见[还原流程](skills/product-ui-design/references/motion-fidelity.md)。
-4. **按意图区分验收标准。** 原创看设计目标，迁移看保留项与主动调整，严格复现对照指定版本。对所选效果在制作前核对[实现依据](skills/product-ui-design/references/design-evidence.md)，缺项补证，冲突先核实。
-5. **实测、修正、重播。** 在原型和成品分别比较轨迹、过冲、同步、触发顺序、回落、连续反向和减少动态模式。举例来说，起终点完全一致的两个浮层，仍可能在 180ms 时差 4px。可用[测试夹具](tests/fixtures/reveal.html)和[采样说明](skills/product-ui-design/references/motion-comparison.md)复查。明确不符的结果不能靠手填通过覆盖。
-6. **维护项目规范。** 获准实施后按需将可复用的动效参数、来源版本、跨端映射、允许偏差、降级和验证方式合并到 [DESIGN.md](skills/product-ui-design/references/project-design.md)。不把私有源码和逐帧日志写入规范。
+## 从一句话到成品
 
-### 调试与验证
+> 重做工作流后台，让值班同事更快定位失败原因。保留现有权限和接口。先让我试用，再按我确认的范围开发。
 
-以下是主技能目录中的独立示例，Windows 可将 `python3` 换成 `py -3`。本地路径替换为你的材料。`brief.json` 和 `motion.json` 的格式见上面的实现依据和采样说明。
+例如，旧版需要复制运行编号，再切到画布逐个找节点。新原型可以让人点选失败记录，沿执行路径直接看到首个失败节点、错误和输入摘要。减少动态时用静态连线和文字。验收时快速从记录 A 切到 B，确认 A 的迟到响应不会覆盖 B，返回后筛选条件、滚动位置和键盘焦点都还在。
 
-```sh
-python3 -B scripts/motion_reference.py --stringers blur-scale-modal-dialog --platform swiftui --target "Web / Vue" --online
-python3 -B scripts/motion_reference.py --source "https://github.com/animate-css/animate.css/blob/3f8ab233dbbd9d2fe577528d2296382954be3d1a/source/bouncing_entrances/bounceIn.css" --demo https://animate.style/ --platform CSS --target Web --online
-python3 -B scripts/motion_reference.py --source ./panel.css --video ./panel.mp4 --platform CSS --target "Web Animations"
-python3 -B scripts/check_design_evidence.py --mode strict --stage design ./brief.json
-python3 -B scripts/compare_motion.py ./motion.json
-python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief.json
-```
+| 你说的话 | 下一步 |
+| --- | --- |
+| “你决定风格，我要做成可用成品。” | 自动选方向，先提交同版高保真稿和交互原型，等待明确确认。 |
+| “可以，把失败原因再往前放。” | 调整预览中的信息顺序，复测后请你确认新版。正式代码保持原样。 |
+| “确认 v2，先开发列表，详情再看看。” | 原任务包含实现时，只做已确认的列表。详情仍停留在预览。 |
+| “只评审动效，不改代码。” | 对照实际操作、连续帧和代码给出问题与复现路径，保持只读。 |
 
-资料工具不会执行参考代码或自动安装依赖。`--online` 支持读取 Stringers 和固定到完整提交的公开 GitHub 源文件，单文件最多 1 MiB，UTF-8。其他 HTTPS 链接由宿主只读浏览并核对，可用 `--source-file` 配对本地副本。`prompt` 是按材料生成的等效指引。脚本不自动解码视频或判断画面质量。`compare_motion.py` 读取实际采样的时间戳和属性，检查完整度、轨迹偏差和事件时序。遮挡、手感、可用性和真实设备表现仍需运行与回放核实。
+<details>
+<summary>查看从项目调研到实施复验的五个步骤</summary>
+
+1. **找出最费力的一步。** AI 先看谁在什么设备上做决定，检查已有界面、组件、主题和 `DESIGN.md`。改版前记录旧入口、深链、权限、快捷键和操作结果，区分「看得见按钮」「有权操作」和「操作已生效」。
+2. **带着问题查案例。** 完整设计默认在定布局前用中英文检索，分别查看国内外同类产品的真实界面、官方截图或演示。比较第一眼看到什么、操作离结果多远、出错后怎么恢复。交付时附有用的来源和取舍理由。检索词去除私有信息。禁止联网时只用本地材料，并注明缺少哪些证据。
+3. **让内容决定构图和动效。** 比较几种不同布局，选定一个原创方向。多条记录要方便逐列比较，单个对象的状态、证据和操作要相邻。按场景设计[主视觉特效](skills/product-ui-design/references/visual-effects.md)、[关键转场和即时反馈](skills/product-ui-design/references/motion-library.md)，明确如何触发、打断、恢复和降级。按需选用现有能力，不自动安装项目依赖。
+4. **查看设计稿，试用同版原型。** AI 在正式项目外制作并测试预览，分别提供高保真设计稿和可交互原型的入口，附最短试用路径、模拟范围、已测状态及拟实施范围。改稿时两者一起更新并复测。**等你明确确认版本和范围后才开始实施。** 确认前不动正式项目、依赖或项目级 `DESIGN.md`。只委托预览时，认可设计也不会启动开发。
+5. **逐项[对稿与复验](skills/product-ui-design/references/design-scoring.md)。** 实施时按需增量维护 `DESIGN.md`。用相同数据、视口和主题对照画面，按原型重走流程，对照旧版核实业务结果。检查窄屏、键盘焦点、减少动态效果和性能。修正后重测原问题与相邻正常路径，分别说明通过、需精修、不通过和未验证项。
+
+</details>
 
 ## 任何规模的创意设计都先调研
 
@@ -107,6 +110,9 @@ python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief
 
 [设计 Skill 库](https://stringers.io/skills/)用于筛选 UI、动效、平面和视频方向的技能，查看实测报告、适用条件、许可线索和同源专项。[Motion](https://stringers.io/motion/) 用于找可操作演示和视频。还可查[品牌与页面参考](skills/product-ui-design/references/stringers.md)。遇到空结果时换词或查其他产品与来源。公开索引与网站的收录量可能不同。安装包仍含 30 个专项，未打包站内素材或自动安装外部项目。
 
+<details>
+<summary>检索 Stringers、选择专项与检查证据的命令</summary>
+
 在主技能目录运行下列独立示例，Windows 可把 `python3` 换成 `py -3`。脚本仅在指定 `--online` 时读取对应公共索引，在本机匹配关键词。两个检索工具也支持 `--file` 读取已有索引。[专项检索](skills/product-ui-design/references/stringers-skills.md)不指定来源时仅匹配套件目录，[动效检索](skills/product-ui-design/references/motion-discovery.md)要求指定来源。常规联网调研只使用公开的抽象关键词。
 
 ```sh
@@ -119,26 +125,56 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 
 清单可用标准输入传入，或放在项目外。退出码 `0` 表示记录齐全，`1` 表示缺项或明确不符，`2` 表示输入错误，`3` 表示受限。检查器不能证明智能体确实看过、设计已还原或用户已批准。实际执行取决于宿主允许的技能、浏览和运行能力。
 
-## 从一句话到成品
+</details>
 
-你可以直接说「重建工作流后台，让值班同事更快找到失败原因」。新产品和整体改版默认先审稿。只请 AI 评审时，它只读检查并给出复现步骤。纯修补沿用现有组件，局部美化也要先调研。明确要求跳过预览，或指定定稿直接实现时，按约定范围开发。
+## v2.3.0 如何还原指定动效
 
-1. **找出最费力的一步。** AI 先看谁在什么设备上做决定，检查已有界面、组件、主题和 `DESIGN.md`。改版前记录旧入口、深链、权限、快捷键和操作结果，区分「看得见按钮」「有权操作」和「操作已生效」。
-2. **带着问题查案例。** 完整设计默认在定布局前用中英文检索，分别查看国内外同类产品的真实界面、官方截图或演示。比较第一眼看到什么、操作离结果多远、出错后怎么恢复。交付时附有用的来源和取舍理由。检索词去除私有信息。禁止联网时只用本地材料，并注明缺少哪些证据。
-3. **让内容决定构图和动效。** 比较几种不同布局，选定一个原创方向。多条记录要方便逐列比较，单个对象的状态、证据和操作要相邻。按场景设计[主视觉特效](skills/product-ui-design/references/visual-effects.md)、[关键转场和即时反馈](skills/product-ui-design/references/motion-library.md)，明确如何触发、打断、恢复和降级。按需选用现有能力，不自动安装项目依赖。
-4. **查看设计稿，试用同版原型。** AI 在正式项目外制作并测试预览，分别提供高保真设计稿和可交互原型的入口，附最短试用路径、模拟范围、已测状态及拟实施范围。改稿时两者一起更新并复测。**等你明确确认版本和范围后才开始实施。** 确认前不动正式项目、依赖或项目级 `DESIGN.md`。只委托预览时，认可设计也不会启动开发。
-5. **逐项[对稿与复验](skills/product-ui-design/references/design-scoring.md)。** 实施时按需增量维护 `DESIGN.md`。用相同数据、视口和主题对照画面，按原型重走流程，对照旧版核实业务结果。检查窄屏、键盘焦点、减少动态效果和性能。修正后重测原问题与相邻正常路径，分别说明通过、需精修、不通过和未验证项。
+可以说「把这个弹窗的打开、回弹和中途关闭还原到 Web 端」，附上演示、代码或录屏。智能体先确定保留什么，再接入现有项目。只给截图时先核对可见状态，不能凭一帧断定动作。
 
-**示例 · 从一条告警定位失败节点**
-
-旧版需要复制运行编号，切换到画布逐个找节点。改版可让用户点选失败记录，按真实执行顺序描出路径，在首个失败节点旁显示错误和输入摘要。减少动态时改用静态连线与文字。试用时快速从记录 A 切到 B，再按返回。验收要确认 A 的迟到响应不会覆盖 B，返回后仍保留原筛选、滚动位置和键盘焦点。
-
-| 你说的话 | 下一步 |
+| 意图 | 如何处理 |
 | --- | --- |
-| “你决定风格，我要做成可用成品。” | 自动选方向，先提交同版高保真稿和交互原型，等待明确确认。 |
-| “不错，手机插画再矮一点。” | 保留旧版，更新预览并复测，标注改动和未变范围，重新请你确认。 |
-| “确认 v2，先开发列表，详情再看看。” | 原任务包含实现时，只做已确认的列表。详情仍停留在预览。 |
-| “只评审动效，不改代码。” | 对照实际操作、连续帧和代码给出问题与复现路径，保持只读。 |
+| 原创 `original` | 以任务为中心寻找国内外参考，自主选择视觉方向 |
+| 机制迁移 `adapt` | 在调研基础上保留选定的物理、手势或编排规律，适配当前内容、布局和平台 |
+| 严格复现 `strict` | 核对用户指定的版本，直接按目标比较。无需另外寻找三个不相关的候选 |
+
+同一项目可以逐个效果选择模式。新建和整体重建仍先交付高保真稿和可交互原型，等明确确认后再开发。指定一个效果不会自动批准整个项目。
+
+1. **主动找齐材料。** 从项目文件、公开设计库、GitHub、交互演示和录屏提取可用的实现说明、源码、试玩和视频。Stringers 条目可按 SwiftUI 或 Expo 获取对应实现，生成包含平台与来源的等效 AI 提示词。无需手动复制站点提示词。
+2. **追踪实现和动态过程。** 核实所见版本与源码版本，分辨真实手势和演示计时器。分析起止状态、分段时序、弹簧、速度继承、空间变换、遮挡、材质与光影。只有视频或 GIF 时注明测量和估算。
+3. **跨栈适配。** 把原始单位、动作和目标实现逐项对应。核对计算步长与渲染帧率、输入方式和不同框架的曲线定义。优先沿用已有依赖，保留项目命名、权限和真实业务结果。详见[还原流程](skills/product-ui-design/references/motion-fidelity.md)。
+4. **按意图区分验收标准。** 原创看设计目标，迁移看保留项与主动调整，严格复现对照指定版本。对所选效果在制作前核对[实现依据](skills/product-ui-design/references/design-evidence.md)，缺项补证，冲突先核实。
+5. **实测、修正、重播。** 在原型和成品分别比较轨迹、过冲、同步、触发顺序、回落、连续反向和减少动态模式。举例来说，起终点完全一致的两个浮层，仍可能在 180ms 时差 4px。可用[测试夹具](tests/fixtures/reveal.html)和[采样说明](skills/product-ui-design/references/motion-comparison.md)复查。明确不符的结果不能靠手填通过覆盖。
+6. **维护项目规范。** 获准实施后按需将可复用的动效参数、来源版本、跨端映射、允许偏差、降级和验证方式合并到 [DESIGN.md](skills/product-ui-design/references/project-design.md)。不把私有源码和逐帧日志写入规范。
+
+<details>
+<summary>调试与验证动效还原的命令</summary>
+
+以下是主技能目录中的独立示例，Windows 可将 `python3` 换成 `py -3`。本地路径替换为你的材料。`brief.json` 和 `motion.json` 的格式见上文的实现依据和采样说明。
+
+```sh
+python3 -B scripts/motion_reference.py --stringers blur-scale-modal-dialog --platform swiftui --target "Web / Vue" --online
+python3 -B scripts/motion_reference.py --source "https://github.com/animate-css/animate.css/blob/3f8ab233dbbd9d2fe577528d2296382954be3d1a/source/bouncing_entrances/bounceIn.css" --demo https://animate.style/ --platform CSS --target Web --online
+python3 -B scripts/motion_reference.py --source ./panel.css --video ./panel.mp4 --platform CSS --target "Web Animations"
+python3 -B scripts/check_design_evidence.py --mode strict --stage design ./brief.json
+python3 -B scripts/compare_motion.py ./motion.json
+python3 -B scripts/check_design_evidence.py --mode strict --stage review ./brief.json
+```
+
+资料工具不会执行参考代码或自动安装依赖。`--online` 支持读取 Stringers 和固定到完整提交的公开 GitHub 源文件，单文件最多 1 MiB，UTF-8。其他 HTTPS 链接由宿主只读浏览并核对，可用 `--source-file` 配对本地副本。`prompt` 是按材料生成的等效指引。脚本不自动解码视频或判断画面质量。`compare_motion.py` 读取实际采样的时间戳和属性，检查完整度、轨迹偏差和事件时序。遮挡、手感、可用性和真实设备表现仍需运行与回放核实。
+
+</details>
+
+## 视觉特效和验收精修
+
+- **主视觉**考虑 SVG、Canvas、粒子、WebGL、Shader、三维光照和空间拆解。先确定主体、光源、层次、文字安全区与交互目的。为低性能设备、渲染失败和减少动态模式保留可操作替代。
+- **转场和反馈**考虑共享元素、路径绘制、弹簧回弹、时间线与跟手操作。要能中途反向、取消、重新触发，视图退出后清理监听和渲染资源。[效果选择](skills/product-ui-design/references/visual-effects.md) · [动作配方](skills/product-ui-design/references/motion-library.md)
+- **验收**覆盖任务效率、功能一致性、视觉辨识度、交互动效、响应式与可达性、性能。主流程中断、关键状态丢失和定稿要求缺失需要先修正。没有足够证据时标记未验证，不能靠平均分或截图相似度掩盖。
+- **截图工具**使用可选的 Pillow。执行下列两条只读命令，示例会分别报告 29,860 和 0 个差异像素。退出码 1 表示有差异，0 表示阈值内，2 表示输入或环境不可比。这是该组截图的实测结果。
+
+```sh
+python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/before.png
+python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/after.png
+```
 
 ## 自动协同与设计决策
 
@@ -149,13 +185,23 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 - **App 与桌面工具**　移动端重点验证手势取消、返回和触控区域，桌面端验证窗口变化、快捷键、焦点与宿主能力。
 - **专项审查**　用反模板检查、动画诊断、实际渲染和旧版任务回归复核功能。仅有截图时不宣称动效已通过。
 
+<details>
+<summary>查看只读的专项选择示例</summary>
+
 可执行以下只读示例，查看“产品工作台、做原型、需要数据展示与编排动效”会推荐哪些专项。去掉 `--root companions` 时检查默认技能目录。返回的路径代表候选文件，是否启用以宿主为准。
 
 ```sh
 python3 skills/product-ui-design/scripts/route_skills.py product preview data motion sequence --root companions
 ```
 
+</details>
+
 ## 随包的 30 个技能
+
+这是选定并固定版本的专项集合。[查看每一项的提交号、出处与许可证](THIRD_PARTY_NOTICES.md)。主项目使用 [MIT](LICENSE)，每个上游目录保留自己的许可。GSAP 和 LottieFiles 条目提供设计与工程指导，运行时、付费插件或第三方服务仍需按项目情况配置。
+
+<details>
+<summary>展开 30 个专项技能的分工、使用场景和源码链接</summary>
 
 | 技能 · 可点开源码 | 分工 | 在什么情况下用 |
 | --- | --- | --- |
@@ -190,7 +236,7 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 | [gsap-utils](companions/gsap-utils/SKILL.md) | GSAP | 将输入范围映射为动画参数，控制吸附、取值范围和分布。 |
 | [gsap-performance](companions/gsap-performance/SKILL.md) | GSAP | 分析滚动卡顿、重绘、重复计算和资源释放。 |
 
-这是选定并固定版本的专项集合。[查看每一项的提交号、出处与许可证](THIRD_PARTY_NOTICES.md)。主项目使用 [MIT](LICENSE)，每个上游目录保留自己的许可。GSAP 和 LottieFiles 条目提供设计与工程指导，运行时、付费插件或第三方服务仍需按项目情况配置。
+</details>
 
 ## 还有哪些方法和参考库？
 
@@ -203,17 +249,37 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 | [Vercel 设计实践](https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md) | 用可重复的场景检查变更，保留同一视口、内容、字体、主题和状态复测。 |
 | 已有的六项外部能力 | `awesome-design-md`、`impeccable`、`imagegen`、`frontend-engineering`、`desktop-bridge`、`backend-contracts` 只检测并按需配合。缺少它们时仍可按本地方法继续。 |
 
-## 视觉特效和验收精修
+## 快速开始
 
-- **主视觉**考虑 SVG、Canvas、粒子、WebGL、Shader、三维光照和空间拆解。先确定主体、光源、层次、文字安全区与交互目的。为低性能设备、渲染失败和减少动态模式保留可操作替代。
-- **转场和反馈**考虑共享元素、路径绘制、弹簧回弹、时间线与跟手操作。要能中途反向、取消、重新触发，视图退出后清理监听和渲染资源。[效果选择](skills/product-ui-design/references/visual-effects.md) · [动作配方](skills/product-ui-design/references/motion-library.md)
-- **验收**覆盖任务效率、功能一致性、视觉辨识度、交互动效、响应式与可达性、性能。主流程中断、关键状态丢失和定稿要求缺失需要先修正。没有足够证据时标记未验证，不能靠平均分或截图相似度掩盖。
-- **截图工具**使用可选的 Pillow。执行下列两条只读命令，示例会分别报告 29,860 和 0 个差异像素。退出码 1 表示有差异，0 表示阈值内，2 表示输入或环境不可比。这是该组截图的实测结果。
+**首次使用、从 1.x 迁移都请先下载并解压新版。** 保留整个目录。桌面启动器使用 Python 3.9+ 标准库，无需管理员权限。首次安装用本地文件，不联网下载其他技能，不运行附带的第三方脚本。安装器不会给业务项目添加 npm 包、图形引擎或在线服务。
+
+| 在解压目录操作 | Windows | macOS |
+| --- | --- | --- |
+| 安装完整套件并合并 Codex [全局 UI 规则](examples/AGENTS.ui.md) | 双击 `install.cmd` | 双击 `install.command` |
+| 从 GitHub 最新正式版更新主技能和 30 个专项 | `update.cmd` | `update.command` |
+| 移走本套件的托管副本，恢复覆盖前的技能 | `uninstall.cmd` | `uninstall.command` |
+
+使用 Mac 时若无法直接打开，检查脚本后在解压目录运行 `sh install.command`。可将解压目录交给 Codex，要求它先检查安装脚本、执行安装并验证。旧版更新器只认识主技能，迁移时请使用 **2.0 或之后的启动器**。
+
+**已有同名技能会先备份再覆盖。** 适配旧版与版本号目录。先看清单可执行 `python3 tools/manage.py install --with-rules --dry-run`。Windows 下把 `python3` 换成 `py -3` 或 `python`。手动复制单独的 `SKILL.md` 不会装齐专项。请使用发行包里的安装器。
+
+### 另外两个客户端
+
+在解压目录按需选一条命令。每种目标都安装同一套完整技能，`--agent` 只选择客户端。
 
 ```sh
-python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/before.png
-python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/approved.png demos/fidelity/after.png
+python3 tools/manage.py install --agent claude
+python3 tools/manage.py install --agent antigravity
+python3 tools/manage.py install --agent all --with-rules
 ```
+
+| 客户端 | 个人技能默认目录 | 在新会话中调用 |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | CLI 或 IDE 使用 `$product-ui-design` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/product-ui-design` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | CLI 使用 `/product-ui-design`，IDE 中可点名调用 |
+
+只有 Codex 支持本安装器的全局指令合并，命令行加 `--with-rules` 即可启用。它会优先处理非空的 `AGENTS.override.md`。不会改写 Claude 或 Gemini 的个人指令。[各宿主的路径、规则与验证](docs/compatibility.md)。若客户端未发现新技能，重启客户端并检查技能开关。技能发现、联网、生成图片、桌面控制与真机验证均取决于宿主和权限。
 
 ## 维护、去重与恢复
 
