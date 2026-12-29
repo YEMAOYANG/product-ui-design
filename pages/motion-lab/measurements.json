@@ -1,0 +1,148 @@
+{
+  "orb": {
+    "window": "Beginning of the 5.5s clip. Height of central 95% by y of pixels with RGB sum > 360 in y=144..591",
+    "samples": 165,
+    "track": "height",
+    "mean_abs_error": 2.9091,
+    "comparison": {
+      "status": "matched",
+      "matches": true,
+      "trigger": "Beginning of the 5.5s clip. Height of central 95% by y of pixels with RGB sum > 360 in y=144..591",
+      "window_ms": 5467,
+      "timing_tolerance_ms": 34,
+      "event_delta_ms": {
+        "contract": 0,
+        "expand": 34
+      },
+      "tracks": {
+        "height": {
+          "unit": "px at 420x914",
+          "tolerance": 15,
+          "max_error": 12,
+          "at_ms": 4267,
+          "start_error": 4,
+          "end_error": 7,
+          "reference_excursion": [
+            129,
+            11
+          ],
+          "actual_excursion": [
+            121,
+            11
+          ]
+        }
+      },
+      "issues": [],
+      "scope": "Measured samples and events only. Replay and inspect the actual interaction."
+    }
+  },
+  "menu": {
+    "window": "Beginning of the 5.5s clip, mean green channel over entire 640x360 frame including dark areas",
+    "samples": 165,
+    "track": "green",
+    "mean_abs_error": 0.2517,
+    "comparison": {
+      "status": "matched",
+      "matches": true,
+      "trigger": "Beginning of the 5.5s clip, mean green channel over entire 640x360 frame including dark areas",
+      "window_ms": 5467,
+      "timing_tolerance_ms": 34,
+      "event_delta_ms": {
+        "peak": 0,
+        "fade": 0
+      },
+      "tracks": {
+        "green": {
+          "unit": "8-bit G mean",
+          "tolerance": 4,
+          "max_error": 2.879279513888889,
+          "at_ms": 667,
+          "start_error": 0.027886284722221433,
+          "end_error": 0.01664930555555344,
+          "reference_excursion": [
+            14.017100694444444,
+            27.277239583333337
+          ],
+          "actual_excursion": [
+            14.184353298611109,
+            27.55216579861111
+          ]
+        }
+      },
+      "issues": [],
+      "scope": "Measured samples and events only. Replay and inspect the actual interaction."
+    }
+  },
+  "grid": {
+    "window": "5x5 G samples near first press (90,235), step 5px, complete replay",
+    "samples": 166,
+    "track": "green_mean",
+    "mean_abs_error": 4.9157,
+    "comparison": {
+      "status": "matched",
+      "matches": true,
+      "trigger": "5x5 G samples near first press (90,235), step 5px, complete replay",
+      "window_ms": 5500,
+      "timing_tolerance_ms": 34,
+      "event_delta_ms": {
+        "warmest": 0
+      },
+      "tracks": {
+        "green_mean": {
+          "unit": "8bit",
+          "tolerance": 20,
+          "max_error": 16,
+          "at_ms": 4233,
+          "start_error": 4,
+          "end_error": 5,
+          "reference_excursion": [
+            101,
+            16
+          ],
+          "actual_excursion": [
+            89,
+            15
+          ]
+        }
+      },
+      "issues": [],
+      "scope": "Measured samples and events only. Replay and inspect the actual interaction."
+    }
+  },
+  "wave": {
+    "window": "1.25s first visible frame of the third drop below the island",
+    "samples": 5,
+    "track": "base_y",
+    "mean_abs_error": 1.4,
+    "comparison": {
+      "status": "matched",
+      "matches": true,
+      "trigger": "1.25s first visible frame of the third drop below the island",
+      "window_ms": 200,
+      "timing_tolerance_ms": 17,
+      "event_delta_ms": {
+        "cross_150": 0
+      },
+      "tracks": {
+        "base_y": {
+          "unit": "px at 420x914",
+          "tolerance": 3,
+          "max_error": 2,
+          "at_ms": 150,
+          "start_error": 1,
+          "end_error": 2,
+          "reference_excursion": [
+            0,
+            0
+          ],
+          "actual_excursion": [
+            0,
+            0
+          ]
+        }
+      },
+      "issues": [],
+      "scope": "Measured samples and events only. Replay and inspect the actual interaction."
+    }
+  }
+}
