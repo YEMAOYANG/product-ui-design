@@ -12,7 +12,7 @@ Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Star
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**[New in v2.5.0](#v250-design-for-the-product)** · Distinctive layouts · Optional 21st.dev references · Local preferences · Offline review boards and visual checks
+**[New in v2.6.0](#v260-original-design-and-art-direction)** · Cross-domain research · Independent critique and revision · [Eight cross-project tests](docs/cross-project.md)
 
 ## What you can ask for
 
@@ -97,6 +97,40 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 4. **Review the screens and try the prototype.** The agent builds and tests both outside your project. You get separate links to matching high-fidelity screens and a working prototype, a short walkthrough, and notes on what’s simulated, tested and proposed for implementation. The agent updates and retests both on revision. **Your project, dependencies and project-level `DESIGN.md` stay untouched until you explicitly approve the version and scope.** Preview-only requests end at design review.
 5. **[Verify each outcome](skills/product-ui-design/references/design-scoring.md).** During implementation the agent updates `DESIGN.md` as needed. It compares screens with matching data, viewport and theme, replays prototype interactions and checks behavior against the previous product. Checks cover narrow screens, keyboard focus, reduced motion and performance. After fixes it retests the failure and adjacent paths, reporting what passed, needs polish, failed or remains unverified.
 
+</details>
+
+## v2.6.0 Original design and art direction
+
+Try **“Redesign our shift planner so a manager can spot coverage gaps immediately. Show me a working preview first.”** No style keywords or reference sites required.
+
+Suppose the shop floor needs cover from 2 to 4 pm. One candidate is working in the stockroom until 3. Align the roles and candidates on the same time scale. When the manager tries that person, mark the conflicting hour with the role and times. Switching to an available person fills only the gap. Even with motion off and the logo hidden, the manager can see who can take the shift.
+
+| Capability | What changes in the work |
+| --- | --- |
+| Product cues | Identify a decision, constraint or relationship in real content that deserves visual priority. |
+| Cross-domain research | When the concept changes, check its riskiest assumption against real tools, materials, graphics or workflows. Reuse valid observations. |
+| Alternative directions | Compare different structures or interactions internally. Explain the cost of a rejected option and recommend a direction. |
+| Visual language | Carry type, density, materials, imagery and feedback through the next screen, empty state or return path. Capture approved rules in `DESIGN.md` when appropriate. |
+| Signature interaction | Connect a memorable action to a visible outcome. Test repeated input, interruption and reduced motion. |
+| Template checks | Mask branding, shrink the screen, remove decoration, substitute a competitor and stress long content. Revisit the structure if the hierarchy breaks. |
+| Critique and revision | Where available, a fresh reviewer sees the work before hearing its rationale. Otherwise the agent identifies self-review. Recheck fixes in the original and an adjacent state. |
+| Cross-project regression | [Eight briefs and sixteen behavior checks](docs/cross-project.md) cover AI, SaaS, Electron, Flutter, brand, commerce, charts and a single control. Check flagged wording against actual screens and interactions. |
+
+Maintenance stays lightweight. Local creative work stays within the requested area. Exact recreations follow the specified version. Preview approval, 30 bundled specialists and manual updates remain in place.
+
+<details>
+<summary>Check an original direction</summary>
+
+Run these in the skill directory. The first command proposes research leads. Inspect the actual material before recording it in the [evidence record](skills/product-ui-design/references/design-evidence.md). Check the design and review stages separately. The last command optionally compares local records you supply.
+
+```sh
+python3 -B scripts/research_design.py "排班 scheduling" --quick --focus "班次重叠 shift overlap" --analogy "交接表 duty roster"
+python3 -B scripts/check_design_evidence.py --art-direction --stage design brief.json
+python3 -B scripts/check_design_evidence.py --art-direction --stage review brief.json
+python3 -B scripts/compare_directions.py a.json b.json
+```
+
+See [art direction](skills/product-ui-design/references/creative-direction.md) and [critique](skills/product-ui-design/references/design-anti-patterns.md). A complete record cannot establish aesthetic quality, device performance or user approval.
 </details>
 
 ## v2.5.0 Design for the product

@@ -60,7 +60,10 @@ def source(value, base, *, moving=False):
     if moving and suffix in {".jpg", ".jpeg", ".bmp", ".png", ".svg", ".pdf"}:
         return None
     if web_location(parsed):
-        return (parsed.hostname.rstrip("."), parsed.port, parsed.path.rstrip("/"), parsed.query)
+        # A gallery may route distinct interactive examples by fragment.
+        # Static anchors still identify one page. Upstream sites are counted separately.
+        return (parsed.hostname.rstrip("."), parsed.port, parsed.path.rstrip("/"),
+                parsed.query, parsed.fragment if moving else "")
     if address.startswith("attachment:"):
         identifier = text(address.removeprefix("attachment:"))
         return address if identifier and not re.search(r"[\x00-\x1f\x7f]", address) else None
@@ -138,7 +141,46 @@ def verify_source(spec, base, gaps, limits):
         gaps.append("fidelity.parameters_verified must confirm effective values or use basis estimated")
 
 
-def check(record, stage="design", base=None, mode=None):
+def check_direction(record, stage, base, observed, require, gaps):
+    """Validate decision evidence, never assign a taste score."""
+    art = record.get("art_direction", {})
+    if not isinstance(art, dict):
+        raise ValueError("art_direction must be an object")
+    require(art, "art_direction", "cue layout alternative language signature feedback")
+    if text(art.get("alternative")) and text(art["alternative"]) == text(art.get("layout")):
+        gaps.append("art_direction.alternative must describe a different structure or interaction")
+    study = art.get("study", {})
+    if not isinstance(study, dict):
+        raise ValueError("art_direction.study must be an object")
+    require(study, "art_direction.study", "observation decision")
+    kind = study.get("kind")
+    ref = source(study.get("source"), base, moving=kind == "interaction")
+    if kind not in ("visual", "interaction") or not ref:
+        gaps.append("art_direction.study needs a visual or interaction source for this direction")
+    elif kind == "interaction" and ref not in observed:
+        gaps.append("art_direction.study interaction requires its own motion[].seen observations")
+    if stage != "review":
+        return False
+    critique = record.get("review", {}).get("critique", {})
+    if not isinstance(critique, dict):
+        raise ValueError("review.critique must be an object")
+    require(critique, "review.critique", "recognition peer_swap friction")
+    if critique.get("method") not in ("independent", "self"):
+        gaps.append("review.critique.method must identify an independent or self review")
+    verdict = critique.get("verdict")
+    if verdict == "rework":
+        gaps.append("review.critique requires a revision and replay before delivery")
+        return True
+    if verdict == "revised":
+        require(critique, "review.critique", "revision retest")
+    elif verdict == "keep":
+        require(critique, "review.critique", "reason")
+    else:
+        gaps.append("review.critique.verdict must be keep, revised or rework")
+    return False
+
+
+def check(record, stage="design", base=None, mode=None, art_direction=False):
     if not isinstance(record, dict) or stage not in ("design", "review"):
         raise ValueError("Expected a JSON object and a design or review stage")
     base = Path.cwd() if base is None else Path(base)
@@ -152,6 +194,9 @@ def check(record, stage="design", base=None, mode=None):
         raise ValueError("Expected original, adapt or strict. CLI and record modes must agree")
     if mode == "original" and "fidelity" in record:
         raise ValueError("Use adapt or strict for a selected motion reference")
+    directed = art_direction or "art_direction" in record
+    if directed and mode == "strict":
+        raise ValueError("Use the specified reference for strict recreation, without art direction")
 
     def rows(key):
         values = record.get(key, [])
@@ -261,7 +306,8 @@ def check(record, stage="design", base=None, mode=None):
         result = record.get("review", {})
         sequence(result, "review")
         require(result, "review", "target comparison replay reduced")
-        if (len(observed) > 1 or "reference" in result) and source(result.get("reference"), base) not in observed:
+        if (len(observed) > 1 or "reference" in result) and source(
+                result.get("reference"), base, moving=True) not in observed:
             gaps.append("review.reference must identify one observed motion source")
         mismatch |= result.get("matches") is False
         if mode != "original":
@@ -292,6 +338,8 @@ def check(record, stage="design", base=None, mode=None):
         if result.get("matches") is not True:
             gaps.append("review needs a verified match after comparing motion with its reference")
 
+    if directed:
+        mismatch |= check_direction(record, stage, base, observed, require, gaps)
     if mismatch:
         status = "mismatch"
     elif missing_brief:
@@ -299,7 +347,7 @@ def check(record, stage="design", base=None, mode=None):
     else:
         status = "limited" if limits else "incomplete" if gaps else "complete"
     return {"stage": stage, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
-            "motion_sources": source_count,
+            "motion_sources": source_count, "art_direction_checked": directed,
             "scope": "Checks records and supplied measurements. Does not prove observation, fidelity or approval."}
 
 
@@ -308,12 +356,14 @@ def main():
     cli.add_argument("record", nargs="?", default="-", help="UTF-8 JSON path or - for stdin")
     cli.add_argument("--stage", choices=("design", "review"), default="design")
     cli.add_argument("--mode", choices=MODES, help="required intent, otherwise use the record's mode")
+    cli.add_argument("--art-direction", action="store_true",
+                     help="require the design rationale and, at review, a critique of the rendered work")
     args = cli.parse_args()
     try:
         path = None if args.record == "-" else Path(args.record)
         raw = sys.stdin.buffer.read() if path is None else path.read_bytes()
         record = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
-        result = check(record, args.stage, path.parent if path else None, args.mode)
+        result = check(record, args.stage, path.parent if path else None, args.mode, args.art_direction)
     except (ValueError, OSError, RuntimeError) as exc:
         cli.error(str(exc))
     print(json.dumps(result))

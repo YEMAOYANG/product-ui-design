@@ -1,5 +1,12 @@
 # Changelog · 更新记录
 
+## 2.6.0
+
+- 从产品特有的任务、内容和约束推导布局、视觉语言和标志性交互。按需比较不同方向，补查针对新方向的实际材料。
+- 完整原创设计增加 `--art-direction` 证据和独立评审或明确自查。发现问题要修正并复测，保留轻量维护、先审稿再开发与手动更新。
+- 增加[八类跨项目回归样例](docs/cross-project.md)与本地重复描述检查，保留已确认的设计系统。
+- Product-specific art direction, focused cross-domain research and signature interactions. Review the rendered work independently where available and document revisions. Eight regression briefs and a local direction comparison tool accompany the existing approval and manual update workflow.
+
 ## 2.5.0
 
 - 从具体内容、用户决策和关键动作构思与复验，减少模板感。加入本机分场景偏好，明确授权才保存、修改或忘记。

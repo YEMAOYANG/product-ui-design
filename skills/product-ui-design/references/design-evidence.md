@@ -13,6 +13,43 @@
 - 同项目跨站镜像、转发或本地副本在 `origin` 标清原作者或上游项目的 HTTPS 链接。共用上游的作品合并计数，同一站点不能通过改填 `origin` 拆成多个来源。无上游信息的本地文件与附件合计最多算一个来源。输出的 `motion_sources` 仅为离线估计，工具不能辨认全部镜像或核实作者，人工核对后补充真实来源。缺少独立来源时优先换站。若用户只准在单库选型或访问受限，保持原模式并写 `limitations`，返回受限。
 - `original` 与 `adapt` 为每项填 `decision` 和 `fit`。`use` 写出借鉴的规律及其价值，必须有 `seen`。`skip` 写具体冲突或成本。原创可全部放弃，仍需实看至少一个。原创另填 `innovation`，说明如何把观察转化为本项目独有的做法，写明触发、改变和可检查的用户收益。预览后用 `review.comparison` 复验这一主张。
 
+## 原创方向的补充检查
+
+新产品、整体改版或开放的原创方向，设计和复验均追加 `--art-direction`。每个入选方向在原清单内放一个 `art_direction`，无需第二份文档。局部创新保留原来的轻量记录，按需启用扩展。旧清单仍可检查。出现 `art_direction` 时自动核对，严格复现无需该块。
+
+- 设计时记录产品线索 `cue`、构图 `layout`、舍弃的不同解法与原因 `alternative`、跨状态规则 `language`、标志性操作 `signature` 和可观察的反馈 `feedback`。原有 `direction` 和 `innovation` 可简写结论和可验证收益。
+- `study` 绑定此方向最关键的一条实看材料、观察和具体取舍。已有来源足够就复用。视觉用 `visual`，交互用 `interaction` 并指向有 `seen` 的同一个 `motion[].source`。未观察的检索建议不可填入。不能核实则标明受限。
+- 复验时在已有 `review` 内增加 `critique`。按[独立检查](design-anti-patterns.md)记录谁看了、识别结果、同类替换结果和操作阻力。独立评审填 `independent`，分阶段自查填 `self`。保留方案填 `keep` 和 `reason`，改后通过填 `revised`、`revision`、`retest`。尚需返工填 `rework`，即便动效匹配也会返回不匹配。不能只改判定字段。
+
+下列片段与后文导航示例合并即可试跑。设计阶段省略评审内容。字段只用于记录，结果仍需看实际画面。
+
+```jsonc
+{
+  "art_direction": {
+    "cue": "读者切换窄栏后常靠章节编号找回原段",
+    "layout": "章号占固定列，标题展开时向右增加阅读宽度",
+    "alternative": "完全折叠的浮层会拿走当前章节的定位点",
+    "language": "章号与边注共用一条竖线，收起后标记仍在原列",
+    "signature": "收起标题，沿原列返回正在读的章节",
+    "feedback": "正文重排后首个可见段落不变，章节编号仍可见",
+    "study": {
+      "kind": "interaction", "source": "https://effects.example/collapse",
+      "observation": "文字退出时图标仍在原位",
+      "decision": "将固定图标替换成与正文对应的章号，方便定位"
+    }
+  },
+  "review": {
+    "critique": {
+      "method": "self", "recognition": "隐藏名称后仍看出长文与章节关系",
+      "peer_swap": "普通目录折叠会失去章号到段落的对应关系",
+      "friction": "长章节名在收栏途中覆盖正文",
+      "verdict": "revised", "revision": "限制标签绘制范围，单独保留章号",
+      "retest": "长标题收放及快速反向后，原段落仍在首行，章号无遮挡"
+    }
+  }
+}
+```
+
 ## 只读检查
 
 从本技能目录运行。可省略文件名或传 `-`，从标准输入读取 UTF-8 JSON。相对路径以清单所在目录为准，标准输入时以工作目录为准。Windows 可把 `python3` 换成 `py -3`，路径可用正斜杠。命令行文件名含空格时加双引号。清单仅保留在当前会话或独立预览目录，不写进业务项目。脚本只读本地文件，不请求网页。没有 Python 时按同一清单逐项人工检查，说明限制。
@@ -22,6 +59,8 @@
 ```sh
 python3 -B scripts/check_design_evidence.py --stage design /path/to/brief.json
 python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
+python3 -B scripts/check_design_evidence.py --art-direction --stage design /path/to/full.json
+python3 -B scripts/check_design_evidence.py --art-direction --stage review /path/to/full.json
 ```
 
 下例是格式演示，`.example` 地址与观察均为虚构，技能路径按仓库根目录示意。实际使用须替换为真实证据。`source` 用公开页面地址、本地文件或 `attachment:附件标识`。`visual.kind` 支持 `page`、`screenshot`、`demo`、`video`。`seen.kind` 和 `review.kind` 支持 `interactive`、`video`、`frames`。

@@ -1,6 +1,6 @@
 ---
 name: product-ui-design
-description: Design or review Web, Vue, React, Flutter, iOS, Android, React Native and Electron UIs. Use for new products, redesigns, local polish, distinctive visuals, motion fidelity from demos or code, prototypes, design preferences and DESIGN.md. 适用于新建产品、界面重建、局部美化、单组件特效、设计评审、审美偏好与动效还原。用户说“太普通”“有 AI 味”“高级一点”“换个切换效果”“做个设计图”也触发。新建与整套重建先审稿再开发。
+description: Design or review Web, Vue, React, Flutter, iOS, Android, React Native and Electron UIs. Use for new products, redesigns, local polish, original art direction, distinctive visuals, motion fidelity from demos or code, prototypes, design preferences and DESIGN.md. 适用于新建产品、界面重建、原创设计、艺术指导、局部美化、单组件特效、设计评审、审美偏好与动效还原。用户说“太普通”“有 AI 味”“高级一点”“换个切换效果”“做个设计图”也触发。新建与整套重建先审稿再开发。
 ---
 
 # 产品界面设计
@@ -30,13 +30,17 @@ Respond in the user's language. Resolve paths from this skill. On Windows use `p
 
 ## 做出只有这个产品才成立的选择
 
+**按范围控制成本。** 新产品、整体改版和开放的原创视觉方向，在调研前先读[艺术指导](references/creative-direction.md)，从产品线索拟定检索方向。每个入选方向独立核对依据，设计和复验两次检查都加 `--art-direction`。局部创意只做与该对象有关的推演、补查和复验，仍需调研。已有定稿、严格复现和纯维护尊重既定范围，不额外发散。
+
 - **先找主角。** 找到最难做的决定和最能证明产品价值的一份内容、数据关系或操作结果。让它决定构图、素材、字形、密度和动效。对齐要比较的字段，拉近对象、证据和动作。区分入口可见、可执行与已生效。用真实业务用语，示例标明模拟，避免虚构功能与背书。
-- **比较不同解法。** 按[原创方向](references/creative-direction.md)比较两三个在信息组织、视觉焦点或操作方式上有实质差异的构思，自主推荐一个。设计一个让人记得住且有用的交互。按需选[主视觉与降级](references/visual-effects.md)、[动效设计](references/motion.md)和[动效配方](references/motion-library.md)。突出关键时刻，日常高频操作要快。
+- **比较不同解法。** 比较两三个在信息组织、视觉焦点或操作方式上有实质差异的构思，自主推荐一个。换方向时逐项核实已有参考是否解释新选择，缺口用 `research_design.py --focus "…" --analogy "…"` 及实物、页面或动态演示补齐，再定稿。设计一个让人记得住且有用的交互，用同一视觉语言验证相邻状态。按需选[主视觉与降级](references/visual-effects.md)、[动效设计](references/motion.md)和[动效配方](references/motion-library.md)。突出关键时刻，日常高频操作要快。
 - **反查模板感。** 定方向前问“换个行业和标题，这套页面还原样成立吗？”若成立，先改内容、结构与操作，再调皮肤。出图后按[反模板检查](references/design-anti-patterns.md)遮住品牌、暂停动效、换入长内容，看是否还能认出用途、看到主次并完成任务。不能只换配色、加特效或套固定的极简风格。
 - **查漏再定稿。** 按[证据清单](references/design-evidence.md)，以标准输入或项目外临时文件运行 `python3 -B scripts/check_design_evidence.py --stage design --mode original`，按项改用 `adapt` 或 `strict`。在现有 `direction` 和 `innovation` 写出独有线索、改变与可复测收益，迁移写 `fidelity.deviations`。工具不可用时人工逐项核对。有缺项先补，确实受限时用可核实材料继续，明确未验证项。禁止先定稿再补链接。
 - **简短说明。** 动手前向用户简述实际看到的国内外界面、实播动作和直达链接、专项改变的决定、推荐方向与取舍。无需用户挑参考。改稿只补新要求涉及的证据，沿用仍有效的部分。
 
 ## 交付与复验
+
+在交付原创预览和实装前，按[反模板检查](references/design-anti-patterns.md)对实际结果做独立评审。无法独立评审时分开自查并标明。能一键换成同类竞品、形式误导操作或反馈与实际不符时，修正共同原因，重跑原场景和相邻状态。检查通过不代表用户已确认。
 
 1. **审稿。** 新建和整体重建按[设计预览](references/design-preview.md)在正式项目外制作、实测并交付同一版本的高保真图和可操作原型。方向分歧影响主任务时，用本地 `scripts/review_board.py` 并排展示关键页和对应原型，推荐一版。方向已明确就深化这一版。给出两个可用入口、试用步骤与范围，等用户明确确认并结束本轮。确认前不创建或修改正式项目、依赖或项目级 `DESIGN.md`，不启动正式开发。改稿只改预览，复测后重新请确认。
 2. **实施。** 按[定稿交接](references/design-handoff.md)固定版本、范围和参数。先校准最有代表性的页面与交互，再推广到获准范围。完整新产品和跨页改版默认按[项目规范](references/project-design.md)生成或增量维护 `DESIGN.md`，记入已验证的共用决定、来源、参数与容差。局部修改一般无需新文档。

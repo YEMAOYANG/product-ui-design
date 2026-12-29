@@ -110,11 +110,67 @@ class ResearchTests(unittest.TestCase):
 
     def test_strict_mode_skips_discovery_even_when_online_is_requested(self):
         with patch.object(research, "indexes", side_effect=AssertionError("unrelated search")):
-            report = run_cli("exact menu", "--mode", "strict", "--online")
+            report = run_cli("exact menu", "--mode", "strict", "--online",
+                             "--focus", "move", "--analogy", "pendulum")
         self.assertEqual(report["mode"], "strict")
         self.assertFalse(report.get("candidates"))
         self.assertFalse(report.get("browser_tasks"))
+        self.assertNotIn("follow_up", report)
         self.assertFalse(report["observed"])
+
+    def test_analogy_accepts_a_literal_tag_in_another_language(self):
+        row = candidate("custom", "Rail joint", "https://example.org/rail")
+        row["tags"] = ["铁路道岔"]
+        hits = research.rank([row], "铁路道岔 railway switch", "web", [], 3, literal=True)
+        self.assertEqual([item["title"] for item in hits], ["Rail joint"])
+
+    def test_follow_up_ranks_new_direction_without_inflating_the_original_search(self):
+        rows = [candidate("motion", "Slider", "https://motion.dev/examples/slider"),
+                candidate("three", "Switch", "https://threejs.org/examples/#switch"),
+                candidate("stringers", "转动旋钮", "https://stringers.io/motion/?m=knob"),
+                candidate("custom", "Railway switch", "https://example.org/signals")]
+        with tempfile.TemporaryDirectory() as tmp:
+            index = Path(tmp) / "cases.json"
+            index.write_text(json.dumps(rows), encoding="utf-8")
+            query = ("slider", "--file", index, "--quick", "--focus", "component")
+            base = run_cli(*query)
+            report = run_cli(*query, "--focus", "转动旋钮 dial rotation",
+                             "--analogy", "铁路道岔 railway switch")
+        self.assertNotIn("follow_up", base)
+        for k in ("focus", "first_pass", "candidates", "candidate_sources", "browser_tasks"):
+            self.assertEqual(report[k], base[k])
+        self.assertEqual(report["candidate_sources"], 1)
+        motion, analogy = report["follow_up"]
+        self.assertEqual([r["title"] for r in motion["candidates"]], ["转动旋钮"])
+        self.assertEqual([r["title"] for r in analogy["candidates"]], ["Railway switch"])
+        for part, kind, cn, en in [(motion, "focus", "转动旋钮", "dial rotation"),
+                                  (analogy, "analogy", "铁路道岔", "railway switch")]:
+            self.assertEqual(part["kind"], kind)
+            self.assertFalse(part["observed"])
+            self.assertTrue(all(not c["observed"] for c in part["candidates"]))
+            prompts = {p["region"]: p["query"] for p in part["proposals"]}
+            self.assertIn(cn, prompts["cn"])
+            self.assertIn(en, prompts["global"])
+            self.assertNotIn("slider", prompts["global"])
+
+    def test_separate_search_proposals_never_trigger_extra_fetches_or_escape_site_scope(self):
+        with patch.object(research, "indexes", return_value=([], {})) as fetch:
+            report = run_cli("desktop", "--focus", "path reveal", "--analogy", "印刷展签",
+                             "--analogy", "印刷展签", "--quick", "--online",
+                             "--site", "21st", "--site", "mastergo")
+        fetch.assert_called_once_with(["mastergo"])
+        motion, analogy = report["follow_up"]
+        for part in (motion, analogy):
+            self.assertFalse(part["candidates"])
+            self.assertEqual({p["site"] for p in part["proposals"]}, {"21st", "mastergo"})
+            self.assertEqual(part["proposals"][0]["access"], "authorized-or-manual")
+        self.assertIn("path reveal", motion["proposals"][0]["query"])
+        self.assertIn("印刷展签", analogy["proposals"][1]["query"])
+
+    def test_reject_address_and_path_clues_before_accessing_catalogs(self):
+        for term in ["", "  ", "https://private.invalid/path", r"C:\work\customer", "a@example.org"]:
+            with self.subTest(term=term), patch.object(sys, "stderr"), self.assertRaises(SystemExit):
+                run_cli("chart", "--analogy", term, "--online")
 
     def test_21st_is_only_an_authorized_handoff_even_when_online(self):
         listing = run_cli("--list")["21st"]

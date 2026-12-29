@@ -12,7 +12,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
 
-**[v2.5.0 新功能](#v250-让设计有产品自己的特点)** · 减少模板感 · 按需参考 21st.dev · 本地审美偏好 · 原型对比与视觉复核
+**[v2.6.0 原创设计与艺术指导](#v260-原创设计与艺术指导)** · 跨领域补查 · 独立评审与精修 · [八类跨项目测试](docs/cross-project.md)
 
 ## 能做什么
 
@@ -95,6 +95,40 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 4. **查看设计稿，试用同版原型。** AI 在正式项目外制作并测试预览，分别提供高保真设计稿和可交互原型的入口，附最短试用路径、模拟范围、已测状态及拟实施范围。改稿时两者一起更新并复测。**等你明确确认版本和范围后才开始实施。** 确认前不动正式项目、依赖或项目级 `DESIGN.md`。只委托预览时，认可设计也不会启动开发。
 5. **逐项[对稿与复验](skills/product-ui-design/references/design-scoring.md)。** 实施时按需增量维护 `DESIGN.md`。用相同数据、视口和主题对照画面，按原型重走流程，对照旧版核实业务结果。检查窄屏、键盘焦点、减少动态效果和性能。修正后重测原问题与相邻正常路径，分别说明通过、需精修、不通过和未验证项。
 
+</details>
+
+## v2.6.0 原创设计与艺术指导
+
+可以直接说 **“重做这个排班工具，让值班经理一眼看到哪里缺人，先给我看能操作的方案。”** 无需先学设计术语，也不用指定参考站。
+
+假设下午两点到四点缺人，备选员工三点前还在库房。用一条共同的时间轴对齐岗位和人选，试排时在冲突的一小时上显示岗位与起止时间。换人后只填上缺口。把品牌遮住、关掉动画，排班经理仍能看出谁能接班。这种设计判断同样适用于复杂后台和单个控件，每个项目都从自己的内容重新推导。
+
+| 能力 | 对实际项目的影响 |
+| --- | --- |
+| 提取产品线索 | 从真实内容、决策、限制和使用情境中找出应当占据画面中心的关系。 |
+| 跨领域补查 | 方向改变后核实最关键的新问题，按需研究工业产品、工艺、图形或真实工作流程。已有依据够用就复用。 |
+| 多方向探索 | 内部比较结构或操作有区别的构思，说明放弃某个漂亮方案的代价。默认推荐最适合的一版。 |
+| 统一视觉语言 | 让字体、密度、材质、图形和反馈规则延伸到下一页、空状态或返回路径。获准实施后按需写入 `DESIGN.md`。 |
+| 标志性交互 | 把最有价值的一次操作连到可见结果，复验连续操作、中断与减少动态效果。 |
+| 反模板检查 | 遮住品牌、看缩略图、移除装饰，换行业和同类竞品，再试长内容。主次有问题时先改结构。 |
+| 评审与精修 | 条件允许时请未参与设计的评审者先看真实结果。否则明确标为自查。定位问题、修改并重走原路径和相邻状态。 |
+| 跨项目回归 | [八组任务和十六条行为检查](docs/cross-project.md)覆盖 AI、SaaS、Electron、Flutter、品牌、电商、图表和单组件。离线工具标记重复表述，最终靠实图和操作核实。 |
+
+小修沿用现有规范。局部创意只展开相关范围。严格复现聚焦你指定的版本。先审稿再开发、30 个随包专项和手动更新保持不变。
+
+<details>
+<summary>如何检查一次原创方向</summary>
+
+在技能目录下运行。第一条命令只生成候选与补查建议，实际看过的材料才进入[设计记录](skills/product-ui-design/references/design-evidence.md)。第二、三条分别核对设计依据和评审记录。最后一条适用于手边有多份记录时，只读传入的本地文件。
+
+```sh
+python3 -B scripts/research_design.py "排班 scheduling" --quick --focus "班次重叠 shift overlap" --analogy "交接表 duty roster"
+python3 -B scripts/check_design_evidence.py --art-direction --stage design brief.json
+python3 -B scripts/check_design_evidence.py --art-direction --stage review brief.json
+python3 -B scripts/compare_directions.py a.json b.json
+```
+
+对照[艺术指导方法](skills/product-ui-design/references/creative-direction.md)与[评审方法](skills/product-ui-design/references/design-anti-patterns.md)使用。记录齐全不能证明审美水平、真机表现或用户认可。
 </details>
 
 ## v2.5.0 让设计有产品自己的特点

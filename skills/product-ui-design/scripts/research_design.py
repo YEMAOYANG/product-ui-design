@@ -1,6 +1,7 @@
 """Plan bilingual research and rank candidates from independent upstream projects.
 
 Only --online retrieves the fixed catalogs. A query never leaves this process.
+Free-form --focus and --analogy terms generate separate, unverified follow-ups.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -243,7 +244,7 @@ def saved(file):
     return data
 
 
-def rank(rows, query, target, stacks, limit):
+def rank(rows, query, target, stacks, limit, *, literal=False):
     terms = features(query, GROUPS)
     direct = words(query) - STOP
     objects = features(query, OBJECTS)
@@ -253,6 +254,8 @@ def rank(rows, query, target, stacks, limit):
     preferred = set(TARGETS[target].split())
     if target == "electron":
         preferred.update(n + "-bits" for n in ("vue", "react") if n in stacks)
+    if literal:
+        phrases = [v.strip().casefold() for v in re.findall(r"[一-鿿]+|[a-zA-Z0-9][a-zA-Z0-9 -]*", query)]
     ranked = []
     for row in rows:
         title, url, key = (row.get(k) for k in ("title", "url", "provider"))
@@ -267,11 +270,18 @@ def rank(rows, query, target, stacks, limit):
             continue
         tags = row.get("tags", [])
         labels = title + (" " + " ".join(t for t in tags if isinstance(t, str)) if isinstance(tags, list) else "")
-        common = terms & features(labels, GROUPS)
+        # A physical reference such as "railway switch" is not a UI toggle.
+        # Keep its literal terms separate from UI synonym expansion.
+        if literal and not any(phrase in labels.casefold() for phrase in phrases):
+            continue
+        common = set() if literal else terms & features(labels, GROUPS)
         exact = direct & words(labels)
         score = 5 * len(common) + 3 * len(exact) + 2 * sum(s in title for s in cn)
+        if literal:
+            # The literal match above can be a Chinese tag on an English title.
+            score = max(1, score)
         description = row.get("description")
-        if isinstance(description, str):
+        if not literal and isinstance(description, str):
             score += min(3, len((features(description, GROUPS) & terms) - common))
         if not score:
             continue
@@ -302,12 +312,45 @@ def rank(rows, query, target, stacks, limit):
     return (ordered + more)[:limit]
 
 
+def clue(value):
+    """Only accept short public search terms, not addresses or file paths."""
+    value = " ".join(value.split())
+    if (not re.search(r"[一-鿿A-Za-z0-9]", value) or len(value) > 180
+            or re.search(r"[@:/\\?=]", value)):
+        raise argparse.ArgumentTypeError("Use short public keywords without addresses, paths or parameters")
+    return value
+
+
+def follow_up(kind, phrase, rows, target, stacks, limit, sites):
+    """Plan one new line of inquiry without reusing the product task as a style."""
+    literal = kind == "analogy"
+    terms = ({"cn": " ".join(re.findall(r"[一-鿿]+", phrase)),
+              "global": " ".join(re.findall(r"[a-zA-Z0-9-]+", phrase))}
+             if literal else queries(phrase))
+    suffix = ({"cn": "结构 细节", "global": "structure details"} if literal else
+              {"cn": "交互 操作演示", "global": "interaction demo"})
+    prompts = {k: (v or phrase) + " " + suffix[k] for k, v in terms.items()}
+    proposals = []
+    if sites:
+        for key in unique(sites):
+            region = SITES[key]["region"]
+            proposals.append(dict(region=region, query=prompts[region], site=key, access=access(key)))
+    else:
+        proposals = [dict(region=k, query=v, access="browser") for k, v in prompts.items()]
+    return dict(kind=kind, terms=phrase, observed=False, proposals=proposals,
+                candidates=rank(rows, phrase, target, stacks, min(limit, 3), literal=literal))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query", nargs="*", help="generic, public tasks and objects only")
     parser.add_argument("--target", choices=["auto", *TARGETS], default="auto")
     parser.add_argument("--project", type=Path, help="directory of the target application")
-    parser.add_argument("--focus", choices=sorted(FOCUS), action="append")
+    parser.add_argument("--focus", type=clue, action="append", default=[],
+                        help="task category (" + ", ".join(sorted(FOCUS)) +
+                             ") or public terms for a new action or state, repeatable")
+    parser.add_argument("--analogy", type=clue, action="append", default=[],
+                        help="public terms for a cross-domain object, graphic or process, repeatable")
     parser.add_argument("--mode", choices=("original", "adapt", "strict"), default="original")
     parser.add_argument("--limit", type=int, default=9)
     parser.add_argument("--site", choices=sorted(SITES), action="append")
@@ -328,7 +371,8 @@ def main():
     if args.mode == "strict":
         notes.append("Use motion_reference.py for the specified variant. Skip candidate discovery.")
         return result
-    focus = args.focus or [k for k, pattern in CONCEPTS.items() if re.search(pattern, query, re.I)] or ["component"]
+    focus = ([k for k in args.focus if k in FOCUS]
+             or [k for k, pattern in CONCEPTS.items() if re.search(pattern, query, re.I)] or ["component"])
     stacks = renderer_stacks(target, stacks, query)
     cn, global_sites = plan(target, stacks, focus)
     if set(focus) - {"shader", "scroll"} and not (target == "electron" and WINDOW.search(query)):
@@ -374,6 +418,13 @@ def main():
     notes.append("Inspect actual product screens and replay selected effects. A hit is not evidence.")
     result.update(focus=focus, catalogs=stats, candidates=hits, candidate_sources=n,
                   first_pass=starter, browser_tasks=tasks)
+    directions = [("focus", k) for k in args.focus if k not in FOCUS]
+    directions.extend(("analogy", k) for k in args.analogy)
+    if directions:
+        result["follow_up"] = [follow_up(kind, term, rows, target, stacks, args.limit, args.site)
+                               for kind, term in unique(directions)]
+        notes.append("Follow-up proposals are unexecuted search terms. Check local candidate matches "
+                     "against the new direction. Supply translations for missing subject terms.")
     return result
 
 
