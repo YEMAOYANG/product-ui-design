@@ -1,5 +1,14 @@
 # Changelog · 更新记录
 
+## 2.4.0
+
+- 加入 46 个国内外参考入口，按项目和操作选择 18 个公开索引与 28 个浏览入口。支持 Vue Bits、Flutter、Electron 和完整手机 App 页面流程，区分候选、实际观察与真机验收。
+- 原创与迁移比较三个独立来源，移植与转载去重。记录原创收益、取舍和迁移偏差。严格复现聚焦指定版本。
+- 支持关联源码的只读分析、关键参数定位、按时长加权的轨迹误差与可选速度容差。保留先审稿再开发、按需维护 DESIGN.md、30 个专项及手动更新。
+- Route bilingual research through 18 public indexes and 28 browser destinations. Include Vue Bits, Flutter, Electron and mobile task flows. Distinguish discovery, observed playback and device checks.
+- Compare independent sources and document original ideas or deliberate adaptations. Trace related source files, measure time-weighted error and optionally check velocity. Strict matching stays focused on the chosen reference.
+- The preview approval step, incremental DESIGN.md workflow, 30 bundled specialists and manual updates remain in place.
+
 ## 2.3.0
 
 - 区分原创、机制迁移和严格复现。按参考版本整理提示词、源码、录屏与演示，支持 Stringers、固定提交的公开 GitHub 文件、本地材料及通用链接。核对源码指纹、参数映射与无源码时的估算边界。

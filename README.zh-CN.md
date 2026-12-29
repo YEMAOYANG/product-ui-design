@@ -12,6 +12,8 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
 
+**[v2.4.0 新功能](#v240-多源调研与跨端设计)** · Vue Bits、Flutter、Electron 与手机 App 页面设计 · 46 个参考入口 · 源码追踪与速度验收
+
 ## 能做什么
 
 | 你可以直接这样说 | 你会拿到什么 |
@@ -95,12 +97,57 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 </details>
 
+## v2.4.0 多源调研与跨端设计
+
+同样是“从列表进详情”，手机要考虑手指返回到一半松开，桌面要处理窗口变窄和键盘焦点。智能体先看真实入口与运行环境，再按任务选取参考。下面是可以直接交给它的需求。
+
+| 你可以这样说 | 设计与验收重点 |
+| --- | --- |
+| “重新设计手机 App 的搜索、筛选和详情页。” | 对照国内外真实 App 的连续页面，串起入口、结果、空状态、失败重试和返回。测试单手操作、安全区、软键盘、大字、深色模式、iOS 侧滑和 Android 预测性返回。 |
+| “Flutter 卡片点开有空间感，拖回列表能随时取消。” | 从官方示例追到 Dart 实现。检查 Hero 对应关系、路由、拖动释放速度和反向动画。按需选择自绘或着色器，真机验证帧耗时和返回落点。 |
+| “Electron 工作台的侧栏要能连续收放。” | 识别 Vue 或 React 渲染层，分开处理页面动画与原生窗口。检查拖动区域、缩放、焦点、快捷键、窗口切换和减少动态。 |
+| “Vue 首页要有跟随指针的粒子，触屏也能操作。” | 优先看 Vue Bits 和同类公开实现，核对输入、绘制、资源回收及触屏替代。避免特效遮住文字或拦截点击。 |
+
+[平台设计指南](skills/product-ui-design/references/platform-design.md)还涵盖 React Native 和 Expo。只具备浏览器预览条件时，明确标出模拟范围和未做的真机检查。
+
+**如何选出有辨识度的方案。** 原创与机制迁移比较至少三个独立来源。Vue Bits 和 React Bits 同源，跨平台移植只计一次。每个选项说明借鉴或放弃的原因，选用的效果逐一实看。原创比较两三个不同构思，说明想改善的具体操作并在预览中复验。严格复现只追踪指定版本。
+
+**如何发现“看起来差不多，操作起来不对”。** 从触发处追到组件、调用方、样式和动画控制器。静态分析标记依赖、关键行、时长、弹簧、渲染和清理逻辑，再核对实际参数和回放。实测轨迹增加按时长加权的平均绝对误差、最大区间速度误差和发生时段，可按属性设置 `velocity_tolerance`。没有样本时不报告还原率。
+
+<details>
+<summary>查看 46 个参考入口和检索示例</summary>
+
+按需检索 18 个公开索引，其余 28 个由智能体通过搜索或浏览工具查阅。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
+
+| 任务 | 可读取公开索引 | 通过浏览工具查阅 |
+| --- | --- | --- |
+| 移动页面与流程 | — | [UI Notes](https://uinotes.com/)、[美叶](https://meiye.art/app/library)、[Gummble](https://gummble.com/)、[Mobbin](https://mobbin.com/)、[Page Flows](https://pageflows.com/)、[Refero](https://refero.design/) |
+| 中国产品与设计 | [优设](https://www.uisdc.com/)、[MasterGo](https://mastergo.com/community/)、[Ant Design](https://ant.design/components/overview-cn) | [站酷](https://www.zcool.com.cn/)、[UI 中国](https://www.ui.cn/)、[即时设计](https://js.design/community)、[Arco Design](https://arco.design/)、[TDesign](https://tdesign.tencent.com/) |
+| 组件与微交互 | [Vue Bits](https://vue-bits.dev/)、[React Bits](https://reactbits.dev/)、[Magic UI](https://magicui.design/)、[Aceternity UI](https://ui.aceternity.com/components)、[Motion Primitives](https://motion-primitives.com/)、[Stringers Motion](https://stringers.io/motion/)、[Motion](https://motion.dev/examples)、[Transitions.dev](https://transitions.dev/) | — |
+| 编排、滚动与状态 | [Framer](https://www.framer.com/marketplace/components/)、[GSAP](https://gsap.com/showcase/)、[Codrops](https://tympanus.net/codrops/hub/all/) | [Rive](https://rive.app/marketplace/)、[LottieFiles](https://lottiefiles.com/featured-free-animations)、[CodePen](https://codepen.io/) |
+| 材质与空间 | [Three.js](https://threejs.org/examples/) | [Shadertoy](https://www.shadertoy.com/)、[ShaderGradient](https://shadergradient.co/) |
+| 品牌与页面设计 | [Awwwards](https://www.awwwards.com/) | [Land-book](https://land-book.com/)、[Siteinspire](https://www.siteinspire.com/)、[Minimal Gallery](https://minimal.gallery/)、[Godly](https://godly.website/)、[Behance](https://www.behance.net/) |
+| 原生与跨端 | [Flutter Cookbook](https://docs.flutter.dev/cookbook/animation)、[Flutter Samples](https://github.com/flutter/samples/tree/main/animations) | [Flutter animations](https://pub.dev/packages/animations)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines/motion)、[Android Design](https://developer.android.com/design/ui/mobile)、[Material Design](https://m3.material.io/foundations/interaction/gestures)、[Electron](https://www.electronjs.org/docs/latest/api/browser-window)、[Chrome View Transitions](https://developer.chrome.com/docs/web-platform/view-transitions/)、[GitHub](https://github.com/) |
+
+在主技能目录运行。Windows 可用 `python` 或 `py -3`。检索脚本只在加 `--online` 时访问选中的公开目录，在本机用关键词排序。`--project` 只读指定应用的清单，`--file` 可重查本地候选 JSON。`browser_tasks` 是待查入口，`observed: false` 表示尚未观看。详见[检索流程](skills/product-ui-design/references/motion-discovery.md)。
+
+```sh
+python3 -B scripts/research_design.py --list
+python3 -B scripts/research_design.py "点击 火花 click spark" --target vue --online
+python3 -B scripts/research_design.py "卡片 拖动 回弹 card drag spring" --target flutter --online
+python3 -B scripts/research_design.py "侧栏 折叠 sidebar collapse" --project ./app --target electron --online
+python3 -B scripts/research_design.py "列表 详情 list detail" --target mobile --focus navigation
+python3 -B scripts/motion_reference.py --source ./Card.vue --related ./timing.ts --related ./card.css --platform Vue --target Electron
+```
+
+</details>
+
 ## 任何规模的创意设计都先调研
 
 “让这里好看一点”“切换有点生硬”“能做什么特效”都能启动下面的流程。你无需先找到一个案例，也无需知道动画名称。
 
 1. **根据意图启动。** 新产品、整体重建、页面、局部美化和单组件特效都适用。单纯改错字、修已知缺陷或按现成规范补内容可直接处理。用户要求离线、只做静态、按定稿还原或仅评审时遵守范围。
-2. **分开调研业务、界面与动作。** 按用户目的和目标端找同类产品，按可见对象、触发方式和状态变化跨行业找交互。用中英文检索，实际看国内和海外各至少一个同类界面，比较至少三个相关动效候选，实际播放或操作至少一个。文案、目录、源码与单张截图不能证明看过动作。
+2. **分开调研业务、界面与动作。** 按用户目的和目标端找同类产品，按可见对象、触发方式和状态变化跨行业找交互。用中英文检索，实际看国内和海外各至少一个同类界面，比较至少三个独立来源的相关动效，实看至少一个，逐个播放或操作采用项。文案、目录、源码与单张截图不能证明看过动作。
 3. **应用专项技能。** 根据终端、阶段和问题实际调用至少一个设计专项与一个动效专项。如果宿主只提供技能文件，读取选中的完整指南并落实适用步骤。说明各自改变了哪项决定。
 4. **出图前检查。** 用[证据清单](skills/product-ui-design/references/design-evidence.md)查漏，简述参考链接、看到的细节和取舍。缺项先补，受限时明确说明。新建与整套重建仍须交付同版高保真稿和可交互原型，得到明确确认后才开发。局部任务按原委托交付。
 5. **逐段复验和精修。** 预览与正式实现分别核对开始、中段、终点、层级遮挡、节奏、回弹、反向操作、连续触发和减少动态模式。以确认稿中的取舍和真实业务结果为准，修正后再测。
@@ -133,7 +180,7 @@ python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 
 </details>
 
-## v2.3.0 如何还原指定动效
+## v2.4.0 如何还原指定动效
 
 可以说「把这个弹窗的打开、回弹和中途关闭还原到 Web 端」，附上演示、代码或录屏。智能体先确定保留什么，再接入现有项目。只给截图时先核对可见状态，不能凭一帧断定动作。
 
@@ -289,7 +336,7 @@ python3 tools/manage.py install --agent all --with-rules
 
 ## 维护、去重与恢复
 
-**手动更新。** 不创建计划任务，也不在后台检测或替换技能。解压新版后可运行 `python3 -B tools/manage.py update --agent codex --verify`。安装器保留已有个人规则。若规则中仍写着局部美化可跳过调研，请对照[规则示例](examples/AGENTS.ui.md)合并。
+**手动更新。** 不创建计划任务，也不在后台检测或替换技能。解压新版后可运行 `python3 -B tools/manage.py update --agent codex --verify`。安装器保留已有个人规则。自行维护 Codex 规则时，对照[规则示例](examples/AGENTS.ui.md)合并多源调研与平台检查。
 
 - **检查**　`python3 tools/manage.py doctor --agent all` 会检查核心与专项、六项外部能力、Pillow 和实际目录。安装前加 `--dry-run` 查看计划。
 - **更新**　`python3 tools/manage.py update --agent codex` 更新已安装套件。用 `--local` 从当前解压包离线更新。客户端选项同安装。要换管理器和启动器本身，请重新下载发行包。

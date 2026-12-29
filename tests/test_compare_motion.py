@@ -41,6 +41,48 @@ class MotionTests(unittest.TestCase):
         self.assertEqual(result["tracks"]["y"]["reference_excursion"], [2, 0])
         self.assertAlmostEqual(result["tracks"]["scale"]["max_error"], 0)
         self.assertEqual(result["event_delta_ms"]["peak"], 0)
+        for track in result["tracks"].values():
+            self.assertAlmostEqual(track["mean_abs_error"], 0)
+            self.assertAlmostEqual(track["max_velocity_error"], 0)
+
+    def test_velocity_is_per_second_and_opt_in_for_each_track(self):
+        self.actual["samples"][1]["y"] = 4.5
+        baseline = compare(self.data)
+        self.assertTrue(baseline["matches"])
+        y = baseline["tracks"]["y"]
+        self.assertAlmostEqual(y["mean_abs_error"], 5 / 60)
+        self.assertEqual(y["max_velocity_error"], 50)
+        self.assertEqual(y["velocity_interval_ms"], [0, 10])
+        self.assertNotIn("velocity_tolerance", y)
+        self.data["tracks"]["y"]["velocity_tolerance"] = 50
+        self.assertTrue(compare(self.data)["matches"])
+        self.data["tracks"]["y"]["velocity_tolerance"] = 49.9
+        result = self.cli(1, json.dumps(self.data).encode())
+        self.assertEqual(result["issues"], ["velocity: y"])
+        self.assertEqual(result["tracks"]["y"]["velocity_tolerance"], 49.9)
+
+    def test_crossing_mid_segment_uses_two_triangles_and_signed_velocity(self):
+        # Opposite velocities of magnitude 50 px/s. Position errors cross at 20 ms.
+        def path(values):
+            return {"trigger": "drag", "events_ms": {"stop": 30},
+                    "samples": [{"ms": t, "x": x} for t, x in values]}
+
+        record = {"tracks": {"x": {"unit": "px", "tolerance": 2}},
+                  "max_gap_ms": 50, "timing_tolerance_ms": 0,
+                  "reference": path([(0, 0), (30, 1.5), (80, 1.5)]),
+                  "actual": path([(0, 2), (30, 0.5), (80, 0.5)])}
+        result = compare(record)["tracks"]["x"]
+        self.assertAlmostEqual(result["mean_abs_error"], (20 + 5 + 50) / 80)
+        self.assertAlmostEqual(result["max_velocity_error"], 100)
+        self.assertEqual(result["velocity_interval_ms"], [0, 30])
+        # More observations on a straight segment cannot change its time weighting.
+        record["actual"]["samples"].insert(1, {"ms": 15, "x": 1.25})
+        dense = compare(record)["tracks"]["x"]
+        self.assertAlmostEqual(dense["mean_abs_error"], result["mean_abs_error"])
+        self.assertAlmostEqual(dense["max_velocity_error"], result["max_velocity_error"])
+        self.assertEqual(dense["velocity_interval_ms"], [0, 15])
+        record["reference"], record["actual"] = record["actual"], record["reference"]
+        self.assertEqual(compare(record)["tracks"]["x"], dense)
 
     def test_off_tick_spike_despite_identical_endpoints(self):
         self.actual["samples"][1]["y"] = -7
@@ -102,6 +144,10 @@ class MotionTests(unittest.TestCase):
             lambda d: d.update(max_gap_ms=19),
             lambda d: d.update(timing_tolerance_ms=-1),
             lambda d: d["tracks"]["scale"].update(tolerance=float("inf")),
+            lambda d: d["tracks"]["y"].update(velocity_tolerance=float("nan")),
+            lambda d: d["tracks"]["y"].update(velocity_tolerance=-0.01),
+            lambda d: d["tracks"]["y"].update(velocity_tolerance=True),
+            lambda d: d["tracks"]["y"].update(velocity_tolerance=None),
             lambda d: d["tracks"]["y"].pop("tolerance"),
         ]:
             data = copy.deepcopy(self.data)

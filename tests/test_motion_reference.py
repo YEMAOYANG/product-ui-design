@@ -38,6 +38,126 @@ def run_cli(*args):
 
 
 class MotionReferenceTests(unittest.TestCase):
+    def test_vue_and_related_files_are_indexed_separately_without_resolving_imports(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):
+            vue, css, ts = (Path(tmp) / name for name in ("Card.vue", "card.css", "speed.ts"))
+            vue.write_text("<script setup>\n"
+                           "import { onUnmounted } from 'vue'\n"
+                           "import { gsap } from 'gsap'\n"
+                           "import { speed } from './speed'\n"
+                           "gsap.to(el, {duration: speed, delay: .12, ease: 'power3.out'})\n"
+                           "onUnmounted(() => ctx.revert())\n"
+                           "</script>\n"
+                           '<template><div @pointerdown="start"/></template>\n'
+                           '<style src="./card.css"/>\n', encoding="utf-8-sig")
+            css.write_text("/* Disabled\n transition: all 900ms; */\n"
+                           ".item {transition: transform 180ms cubic-bezier(.4, 0, .2, 1)}\n"
+                           "@media (prefers-reduced-motion:reduce){.item{transition-duration:0s}}\n",
+                           encoding="utf-8")
+            ts.write_text("export const speed = 0.4\nimport './unavailable.js'\n"
+                          "throw Error('do not execute')", encoding="utf-8")
+            row = run_cli("--source", str(vue), "--related", str(css), "--related", str(ts))
+            primary = row["analysis"]
+            self.assertEqual(primary["kind"], "static")
+            self.assertEqual([d["module"] for d in primary["dependencies"]],
+                             ["vue", "gsap", "./speed", "./card.css"])
+            self.assertIn({"line": 8, "token": "pointerdown"}, primary["clues"]["input"])
+            self.assertIn({"line": 6, "token": "revert"}, primary["clues"]["lifecycle"])
+            self.assertEqual(primary["parameters"], [
+                {"line": 5, "name": "delay", "value": ".12", "unit": None}])
+            self.assertEqual([item["sha256"] for item in row["related"]], [
+                hashlib.sha256(f.read_bytes()).hexdigest() for f in (css, ts)])
+            style, timing = [item["analysis"] for item in row["related"]]
+            self.assertEqual(style["clues"]["fallback"][0]["line"], 4)
+            self.assertCountEqual([(p["line"], p["value"], p["unit"]) for p in style["parameters"]],
+                                  [(3, "180", "ms"), (3, ".4, 0, .2, 1", None), (4, "0", "s")])
+            self.assertEqual(timing["dependencies"], [{"line": 2, "module": "./unavailable.js"}])
+            self.assertFalse(row["observed"])
+            self.assertNotIn("unavailable.js", row["prompt"])
+            self.assertNotIn("do not execute", row["prompt"])
+            self.assertNotIn(str(ts), row["prompt"])
+
+    def test_pinned_tsx_identifies_spring_and_shader_clues_not_expression_results(self):
+        public = "https://github.com/example/ui/blob/" + "a" * 40 + "/src/Hero.tsx"
+        body = ("import { motion, useSpring } from 'motion/react'\n"
+                "const p = useSpring(x, {stiffness: 260, damping: 30, mass: 1 / n});\n"
+                "const frag = 'uniform float uTime; gl_FragColor = shade(vUv);';\n"
+                "return <motion.div onDragEnd={reset}/>;")
+        opener = Mock()
+        opener.open.return_value = io.BytesIO(body.encode())
+        with patch.object(intake.urllib.request, "build_opener", return_value=opener):
+            row = run_cli("--source", public, "--online")
+        clues = row["analysis"]["clues"]
+        self.assertEqual(row["analysis"]["parameters"], [
+            {"line": 2, "name": "stiffness", "value": "260", "unit": None},
+            {"line": 2, "name": "damping", "value": "30", "unit": None}])
+        self.assertIn({"line": 3, "token": "uniform"}, clues["render"])
+        self.assertIn({"line": 4, "token": "onDragEnd"}, clues["input"])
+        self.assertEqual(opener.open.call_count, 1)
+
+    def test_native_index_limits_do_not_modify_source(self):
+        raw = (b"import SwiftUI\nDragGesture().onEnded { _ in\n"
+               b"withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) {} }\n"
+               + b".opacity(1)\n" * 200)
+        record = {}
+        intake.add_code(record, raw)
+        index = record["analysis"]
+        self.assertEqual(index["dependencies"][0]["module"], "SwiftUI")
+        self.assertIn({"line": 2, "token": "DragGesture"}, index["clues"]["input"])
+        self.assertIn({"line": 3, "name": "dampingFraction", "value": "0.7", "unit": None},
+                      index["parameters"])
+        self.assertCountEqual(index["truncated"], ["parameters", "render"])
+        self.assertEqual(record["code_text"], raw.decode())
+        self.assertEqual(record["lines"], 203)
+
+    def test_flutter_timing_input_hero_and_disposal(self):
+        record = {}
+        intake.add_code(record, b"import 'package:flutter/material.dart';\n"
+                        b"final ctrl = AnimationController(vsync: this, duration: Duration(milliseconds: 320));\n"
+                        b"final fade = CurvedAnimation(parent: ctrl, curve: Curves.easeOutCubic);\n"
+                        b"if (MediaQuery.disableAnimationsOf(context)) return child;\n"
+                        b"return GestureDetector(onHorizontalDragEnd: done, child: Hero(tag: id, child: child));\n"
+                        b"void dispose() { ctrl.dispose(); super.dispose(); }")
+        result = record["analysis"]
+        self.assertEqual(result["dependencies"][0]["module"], "package:flutter/material.dart")
+        self.assertEqual(result["parameters"], [
+            {"line": 2, "name": "milliseconds", "value": "320", "unit": "ms"}])
+        self.assertFalse(result["clues"]["host"])
+        for group, line, token in [("input", 5, "onHorizontalDragEnd"), ("render", 5, "Hero"),
+                                   ("timeline", 2, "AnimationController"), ("easing", 3, "Curves.easeOutCubic"),
+                                   ("fallback", 4, "disableAnimationsOf"), ("lifecycle", 6, "dispose")]:
+            self.assertIn({"line": line, "token": token}, result["clues"][group])
+
+    def test_electron_host_edges_and_false_positives(self):
+        record = {}
+        intake.add_code(record, b"const { BrowserWindow, ipcMain } = require('electron');\n"
+                        b"const win = new BrowserWindow({ webPreferences: { backgroundThrottling: true } });\n"
+                        b"win.once('ready-to-show', () => win.show());\n"
+                        b"win.webContents.send('resize');")
+        result = record["analysis"]
+        self.assertEqual(result["dependencies"][0]["module"], "electron")
+        self.assertTrue({"BrowserWindow", "ipcMain", "webContents", "backgroundThrottling", "ready-to-show"}
+                        <= {hit["token"] for hit in result["clues"]["host"]})
+        intake.add_code(record, b".hero {background: url('./item.png'); cursor: pointer}\n"
+                        b"// BrowserWindow().show()\n"
+                        b"const controller = createController();")
+        result = record["analysis"]
+        self.assertFalse(any(result["clues"].values()))
+        self.assertFalse(result["dependencies"])
+
+    def test_related_inputs_are_explicit_and_local(self):
+        with patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):
+            for args in [
+                ["--source", __file__, "--related", "https://example.org/a.vue"],
+                ["--source", __file__, "--related", "//host/share/app.css"],
+                ["--source", __file__, "--related", __file__],
+                ["--source", __file__, *(["--related", __file__] * 9)],
+                ["--source", "https://example.org/a.vue", "--related", __file__],
+            ]:
+                with self.subTest(args=args), self.assertRaises(SystemExit):
+                    run_cli(*args)
+
     def test_pinned_public_source_is_explicit_and_revision_bound(self):
         sha = "abc12345" * 5
         public = "https://github.com/example/ui/blob/" + sha + "/src/dialog.ts"
@@ -115,6 +235,8 @@ class MotionReferenceTests(unittest.TestCase):
             self.assertTrue(row["limitations"])
             missing = run_cli("--stringers", "search-morph", "--platform", "expo", "--file", str(index))
             self.assertIsNone(missing["source"])
+            self.assertEqual(run_cli("--stringers", motion.ORIGIN + "/en/motion/?m=search-morph",
+                                     "--platform", "expo", "--file", str(index)), missing)
 
     def test_offline_detects_code_length_discrepancy(self):
         with tempfile.TemporaryDirectory() as tmp, \
@@ -154,11 +276,36 @@ class MotionReferenceTests(unittest.TestCase):
                 file = Path(tmp) / ("preview" + ext)
                 file.write_bytes(b"placeholder")
                 row = run_cli("--" + kind, str(file))
+                self.assertIsNone(row["analysis"])
+                self.assertEqual(row["related"], [])
                 self.assertIsNone(row["sha256"])
                 self.assertIsNone(row["code_text"])
                 self.assertFalse(row["observed"])
                 self.assertIn("estimates", row["guidance"])
                 self.assertTrue(row["limitations"])
+
+    def test_attachment_media_is_metadata_only(self):
+        with patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError), \
+                patch.object(intake, "local_file", side_effect=AssertionError):
+            for kind, name in (("video", "侧栏 v1.mp4"), ("demo", "preview-id"), ("still", "frame.png")):
+                ref = "attachment:" + name
+                row = run_cli("--" + kind, ref)
+                self.assertEqual(row[kind], ref)
+                self.assertFalse(row["observed"])
+                self.assertIsNone(row["source"])
+                self.assertIsNone(row["analysis"])
+                self.assertTrue(any("attachment" in note.lower() for note in row["limitations"]))
+                self.assertEqual(any("No dynamic evidence" in note for note in row["limitations"]),
+                                 kind == "still")
+
+    def test_attachment_ids_require_media_flags_and_nonempty_identifiers(self):
+        with patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):
+            for args in [("--video", "attachment:"), ("--demo", "attachment:   "),
+                         ("--still", "attachment:preview\n.png"), ("--source", "attachment:card.dart"),
+                         ("--source-file", "attachment:card.vue"),
+                         ("--source", __file__, "--related", "attachment:style.css")]:
+                with self.subTest(args=args), self.assertRaises(SystemExit):
+                    run_cli(*args)
 
     def test_unavailable_or_bad_inputs_never_trigger_implicit_network(self):
         with patch.object(intake.urllib.request, "build_opener", side_effect=AssertionError):

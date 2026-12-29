@@ -11,10 +11,13 @@
 ```sh
 python3 -B scripts/route_skills.py component preview sequence --read
 python3 -B scripts/route_skills.py site preview motion --read
+python3 -B scripts/route_skills.py flutter preview sequence --read
+python3 -B scripts/route_skills.py electron review motion-review --read
+python3 -B scripts/route_skills.py mobile preview expo --read
 python3 -B scripts/route_skills.py component review motion-review --read
 ```
 
-先识别目标端和任务，再根据视觉与动作问题组合。以下是如何推导的示例，不能按行业名套用固定方案。
+先按[运行平台](platform-design.md)选择目标端。原生 iOS、Android 用 `ios`、`android`。RN 用 `mobile`，仅 Expo 加 `expo`。Vue、React 用对应的任务入口 `component`、`site` 或 `product`，Electron 仅涉及宿主时加 `host`。再根据视觉与动作问题组合。以下是如何推导的示例，不能按行业名套用固定方案。
 
 | 需要解决的问题 | 实际采用的指导 | 对应检查 |
 | --- | --- | --- |

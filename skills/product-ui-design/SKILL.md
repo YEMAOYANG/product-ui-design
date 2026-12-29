@@ -1,11 +1,11 @@
 ---
 name: product-ui-design
-description: Design products, websites, apps and redesigns. Also use for local UI polish, visual exploration, making a single component distinctive, animation, transitions, reproducing motion from demos, source, recordings and GIFs, cross-platform animation fidelity and DESIGN.md. Research Chinese and international designs and motion before choosing a direction. 新建产品、整体改版、独立页面、局部美化、单个组件特效、视觉探索、交互动效、按参考还原特效、设计评审及 DESIGN.md。用户说“不好看”“太普通”“高级一点”“有什么特效”“做个设计图”也触发。新产品和整体重建先审稿再开发。
+description: Design websites, Vue and React products, Electron desktops, Flutter, iOS, Android and React Native apps and redesigns. Also use for local UI polish, visual exploration, making a single component distinctive, animation, transitions, reproducing motion from demos, source, recordings and GIFs, cross-platform animation fidelity and DESIGN.md. Research Chinese and international designs and motion before choosing a direction. 新建产品、手机 App 页面与导航、桌面应用、整体改版、独立页面、局部美化、单个组件特效、视觉探索、交互动效、按参考还原特效、设计评审及 DESIGN.md。用户说“不好看”“太普通”“高级一点”“有什么特效”“做个设计图”也触发。新产品和整体重建先审稿再开发。
 ---
 
 # 产品界面设计
 
-Respond in the user's language. Resolve paths from this skill folder. Creative work includes local beautification and single-component effects. For creative directions, inspect real Chinese and international interfaces, watch motion and apply matching design and motion skills. For a chosen effect, identify the exact variant, inspect the available source and replay it. Preserve motion across stacks and compare the result. For exact reproduction use the supplied reference without unrelated research. For a new product or full rebuild, deliver matching high-fidelity screens and a working prototype outside the project. Stop for explicit approval before implementation unless the user explicitly skips review or supplies approved designs for implementation.
+Respond in the user's language. Resolve paths from this skill folder. On Windows substitute `python` or `py -3` for `python3` as available. Creative work includes local beautification and single-component effects. For creative directions, inspect real Chinese and international interfaces, watch motion and apply matching design and motion skills. For a chosen effect, identify the exact variant, inspect the available source and replay it. Preserve motion across stacks and compare the result. For exact reproduction use the supplied reference without unrelated research. For a new product or full rebuild, deliver matching high-fidelity screens and a working prototype outside the project. Stop for explicit approval before implementation unless the user explicitly skips review or supplies approved designs for implementation.
 
 ## 先判断请求
 
@@ -19,16 +19,18 @@ Respond in the user's language. Resolve paths from this skill folder. Creative w
 
 按效果逐项判断。**原创** `original` 用参考启发独立创作。**机制迁移** `adapt` 保留选定动作的关键规律并融入当前产品。**严格复现** `strict` 以用户指定或已确认的效果为准，仅核对目标版本，省略无关竞品和发散方案。普通灵感链接不自动代表定稿。严格复现不扩大开发范围。
 
-只要承诺采用某个具体动效，包括自行找到的效果，就在做预览或实现前执行[动效还原](references/motion-fidelity.md)与[资料核对](references/design-evidence.md)。用 `scripts/motion_reference.py` 整理实现指引、来源、版本及目标端。对照用户看到的版本，实际读可用源码、看动态过程，提取状态、轨迹、时序、物理与渲染参数，按现有技术栈等效迁移。参数不明就标明估算，不能用提示词或链接充当已读、已看和已复现。跨端优先保持运动规律，核对依赖与授权。
+只要承诺采用某个具体动效，包括自行找到的效果，就在做预览或实现前执行[动效还原](references/motion-fidelity.md)与[资料核对](references/design-evidence.md)。用 `scripts/motion_reference.py` 整理实现指引、来源、版本及目标端。对照用户看到的版本，追到固定提交或本地文件，用 `--related` 串起调用方、样式、控制器及着色器。复核关键行、实参覆盖和依赖版本，实际看动态过程，提取状态、轨迹、时序、物理与渲染参数，按现有技术栈等效迁移。参数不明就标明估算，不能用提示词或链接充当已读、已看和已复现。跨端优先保持运动规律，核对依赖与授权。
 
 ## 定方向前必须完成
 
 先读项目和适用的 `DESIGN.md`。定布局、承诺具体效果、制作第一张图或写 UI 前，执行以下步骤。严格复现只用指定参考完成观察、专项应用、证据核对与说明。改稿中加入新的视觉要求也要补齐相关证据，同一任务未变的部分可复用。禁止先选定方案再找链接佐证。
 
-1. **分开查业务、视觉和动效。** 读[调研方法](references/design-research.md)。把任意需求拆为目标端、用户目的、可见对象、触发方式、状态变化和必须保留的结果。按同类任务找产品，按交互机制跨行业找动效。用中英文分别检索，实际看国内和海外至少各一个同类产品的渲染画面或官方截图，提炼可迁移的层级或布局与取舍。业务资料不能代替看界面。主动查 [Stringers Motion](references/motion-discovery.md) 等，用中英文从国内外来源寻找动效，比较至少三个不同的相关动效，实际播放或操作最有希望的至少一个，记录起点、途中、终点、前后遮挡、节奏和打断。单张截图、目录、代码和搜索摘要都不能证明已经看过运动。
+先识别实际运行端、框架、输入方式和性能限制。Flutter、Electron、手机 App 先读[平台设计](references/platform-design.md)中适用的段落。手机按入口到完成再返回的完整流程研究，Flutter 关注手势进度与转场中断，Electron 分开看渲染进程与原生窗口。无真机时明确模拟边界。
+
+1. **分开查业务、视觉和动效。** 读[调研方法](references/design-research.md)。把任意需求拆为目标端、用户目的、可见对象、触发方式、状态变化和必须保留的结果。按同类任务找产品，按交互机制跨行业找动效。用中英文分别检索，实际看国内和海外至少各一个同类产品的渲染画面或官方截图，提炼可迁移的层级或布局与取舍。业务资料不能代替看界面。联网可用时按[多源检索](references/motion-discovery.md)主动运行 `python3 -B scripts/research_design.py "对象 触发 变化 English terms" --online`，已有项目带 `--project` 指向应用目录。结合平台查 Vue Bits、Flutter Samples、Stringers 等，并用浏览与搜索工具落实相关的 `browser_tasks`，补查未收录产品。比较至少三个独立来源的相关动效，实看至少一个且逐个播放或操作拟采用项，记录起点、途中、终点、前后遮挡、节奏和打断。单张截图、目录、代码和搜索摘要都不能证明已经看过运动。
 2. **实际使用专项。** 读[协同规则](references/design-orchestration.md)，用宿主调用匹配的视觉与动效专项，至少各一个。只有说明文件时完整读取选中的 `SKILL.md` 并执行适用步骤。按目标端、任务阶段和能力缺口选择参数，例如 `python3 -B scripts/route_skills.py component preview sequence --read`。多元素动作加入编排，复验时使用动效评审。主动查 [Stringers 设计 Skill 库](references/stringers-skills.md) 补足手法，优先复用已装的同源技能。安装清单、路径匹配、索引结果都不算调用。每项说清实际改变的设计决定。
 3. **先检查再出图。** 按[证据清单](references/design-evidence.md)用标准输入或项目外临时文件运行 `python3 -B scripts/check_design_evidence.py --stage design --mode original`。按意图改用 `--mode adapt` 或 `--mode strict`，分别检查每个关键动效。比较方案时先记候选方向，核对后再定稿。有缺项先补，不以工程测试抵消。工具不可用则按同一清单人工核对。禁联网或平台受限时使用可核实的本地证据，说明影响，区分受限和通过。禁止伪造记录、为凑数采纳不合适的动效或擅自安装依赖。
-4. **让用户看到依据。** 在动手前的进度消息或只读方案里，简述看到的国内外界面、实际播放的效果、用到的专项和取舍，附最有用的直达链接。自由设计时比较两三个结构或动作明显不同的构思，自主选择一个。无需用户先选参考，保留原有审稿节点。
+4. **让用户看到依据。** 在动手前的进度消息或只读方案里，简述看到的国内外界面、实际播放的效果、用到的专项和取舍，附最有用的直达链接。自由设计时比较两三个结构或动作明显不同的构思，主动提出一个适合本产品的标志性交互，自主选择最有用的方向。原创用 `innovation` 写清具体变化与可复测的收益，迁移用 `fidelity.deviations` 列出有意差异，严格复现不自行加戏。无需用户先选参考，保留原有审稿节点。
 
 ## 判断依据
 
@@ -51,7 +53,7 @@ Respond in the user's language. Resolve paths from this skill folder. Creative w
 5. **按确认范围实施。** 按[定稿与实施交接](references/design-handoff.md)固定可复现的版本、范围和关键参数。完整新产品或跨页改版默认按[项目设计规范](references/project-design.md)生成或增量维护 `DESIGN.md`。单页试作和局部修改一般无需新建文档。先实现最能检验方向的页面和关键交互，校准后再扩展到获准范围。
 6. **对稿、精修、复测。** 主动按[还原度检查](references/visual-fidelity.md)对照定稿和原型，再按[验收与精修](references/design-review.md)核对功能和约定范围。按[验收证据](references/design-scoring.md)检查阻断问题，修正差异并复验，回写已验证的共用决策。交付时简述对照证据、修正、仍有的差异和验证限制。
 
-**动效验收贯穿预览与实装。** 对照[参考轨迹](references/motion.md)与获准目标，逐段回放实际画面。核对落点、回收、遮挡、连续切换与减少动态。预览交付前和实装交付前分别用 `--stage review` 复查。对需还原的动效用[逐段对比](references/motion-comparison.md)验证轨迹和关键时刻，对照手势反向、遮挡、状态、性能与不同视口。动作不符先修再测，实施获准后将可复用参数、来源和容差增量记入 `DESIGN.md`。用户已确认的原创差异优先于灵感参考。纯静态交付或无实物的建议注明未实测范围。
+**动效验收贯穿预览与实装。** 对照[参考轨迹](references/motion.md)与获准目标，逐段回放实际画面。核对落点、回收、遮挡、连续切换与减少动态。预览交付前和实装交付前分别用 `--stage review` 复查。对需还原的动效用[逐段对比](references/motion-comparison.md)验证轨迹和关键时刻，需要验证跟手或节奏时预先约定速度容差。对照手势反向、遮挡、状态、性能与不同视口，在目标端验证原创收益和允许的偏差。动作不符先修再测，实施获准后将可复用参数、来源和容差增量记入 `DESIGN.md`。用户已确认的原创差异优先于灵感参考。纯静态交付或无实物的建议注明未实测范围。
 
 ## 协作边界
 

@@ -5,9 +5,10 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from compare_motion import compare_file, unique
+from source_identity import count_sources
 
 MODES = ("original", "adapt", "strict")
 
@@ -41,19 +42,27 @@ def local_file(value, base):
     return None
 
 
+def web_location(parsed):
+    return (parsed.scheme in ("https", "http") and parsed.hostname and parsed.username is None
+            and not re.search(r"[\s\\%]", parsed.netloc))
+
+
 def source(value, base, *, moving=False):
     """Normalize public references for counting, without fetching URLs."""
     address = text(value)
     parsed = urlsplit(address)
-    suffix = Path(parsed.path).suffix.casefold()
-    if suffix in {".txt", ".md", ".json", ".tsv", ".csv", ".swift", ".js", ".tsx", ".ts", ".css"}:
+    suffix = Path(unquote(parsed.path)).suffix.casefold()
+    if suffix in {".txt", ".md", ".json", ".tsv", ".csv", ".swift", ".dart", ".kt", ".kts", ".java",
+                  ".m", ".mm", ".py", ".js", ".tsx", ".ts", ".css", ".jsx", ".vue", ".svelte",
+                  ".scss", ".mjs", ".glsl", ".frag", ".vert"}:
         return None
     if moving and suffix in {".jpg", ".jpeg", ".bmp", ".png", ".svg", ".pdf"}:
         return None
-    if parsed.scheme in ("https", "http") and parsed.hostname:
-        return (parsed.hostname, parsed.port, parsed.path.rstrip("/"), parsed.query)
-    if address.startswith("attachment:") and text(address[11:]):
-        return address
+    if web_location(parsed):
+        return (parsed.hostname.rstrip("."), parsed.port, parsed.path.rstrip("/"), parsed.query)
+    if address.startswith("attachment:"):
+        identifier = text(address.removeprefix("attachment:"))
+        return address if identifier and not re.search(r"[\x00-\x1f\x7f]", address) else None
     return local_file(address, base)
 
 
@@ -75,7 +84,7 @@ def skill_name(value, base):
 def verify_source(spec, base, gaps, limits):
     """Check the selected variant locally. A remote hash is a record, not a network request."""
     if spec.get("aligned") is False:
-        gaps.append("fidelity: resolve the conflicting source and playback versions")
+        gaps.append("fidelity: resolve the conflict between the requested and observed versions")
     elif spec.get("aligned") is not True:
         gaps.append("fidelity.aligned must confirm which version was observed")
     if spec.get("basis") == "estimated":
@@ -154,20 +163,38 @@ def check(record, stage="design", base=None, mode=None):
     if mode != "strict" and not any(p != q and a != b for p, a in cases["cn"] for q, b in cases["global"]):
         gaps.append("visual requires distinct cn and global products and sources")
 
-    candidates, observed = set(), []
+    candidates, observed, used = [], set(), set()
+    if mode == "original":
+        require(record, "motion", "innovation")
     for i, item in enumerate(rows("motion")):
         key = f"motion[{i}]"
-        ref = source(item.get("source"), base, moving="seen" in item)
+        address = text(item.get("source"))
+        ref = source(address, base, moving=True)
+        origin = text(item.get("origin"))
+        upstream = urlsplit(origin)
+        if "origin" in item and not (upstream.scheme == "https" and web_location(upstream)):
+            gaps.append(f"{key}.origin needs the upstream project's HTTPS URL")
+            origin = ""
         if not ref or not text(item.get("fit")):
             gaps.append(f"{key} needs a source and fit")
         else:
-            candidates.add(ref)
+            candidates.append((ref, address, origin))
+        if mode != "strict":
+            if item.get("decision") == "use":
+                if "seen" not in item:
+                    gaps.append(f"{key} needs seen observations before use")
+                elif ref:
+                    used.add(ref)
+            elif item.get("decision") != "skip":
+                gaps.append(f"{key}.decision must be use or skip")
         if "seen" in item:
             sequence(item["seen"], key + ".seen")
             if ref:
-                observed.append(ref)
-    if mode != "strict" and len(candidates) < 3:
-        gaps.append("motion needs at least three distinct relevant candidates")
+                observed.add(ref)
+    source_count = count_sources(candidates)
+    if mode != "strict" and source_count < 3:
+        gaps.append(f"motion needs three independent sources (found {source_count}). "
+                    "Compare another project or document the specific limitation")
     if not observed:
         gaps.append("motion needs a selected candidate with seen observations")
 
@@ -192,6 +219,8 @@ def check(record, stage="design", base=None, mode=None):
         selected = source(spec.get("reference"), base, moving=True)
         if not selected or selected not in observed:
             gaps.append("fidelity.reference must identify the observed motion")
+        if mode == "adapt" and selected not in used:
+            gaps.append("fidelity.reference must identify an observed motion marked use")
         require(spec, "fidelity", "platform target version alignment mechanism deviations acceptance")
         verify_source(spec, base, gaps, limits)
         mismatch = spec.get("aligned") is False
@@ -206,38 +235,40 @@ def check(record, stage="design", base=None, mode=None):
         result = record.get("review", {})
         sequence(result, "review")
         require(result, "review", "target comparison replay reduced")
-        if len(observed) > 1 and source(result.get("reference"), base) not in observed:
+        if (len(observed) > 1 or "reference" in result) and source(result.get("reference"), base) not in observed:
             gaps.append("review.reference must identify one observed motion source")
         mismatch |= result.get("matches") is False
         if mode != "original":
             if source(result.get("reference"), base, moving=True) != selected:
                 gaps.append("review.reference differs from the selected motion")
             require(result, "review", "parameter_check performance")
-            if "measurements" in result:
-                raw = local_file(text(result["measurements"]), base)
-                if not raw or raw.suffix.lower() != ".json":
-                    gaps.append("review.measurements needs a local JSON with both sampled tracks")
-                else:
-                    delta = compare_file(raw)
-                    if not delta["matches"]:
-                        mismatch = True
-                        gaps.append("Measured motion mismatch. Inspect compare_motion.py output")
-            if "checkpoints" in result or "measurements" not in result:
-                frames = result.get("checkpoints", [])
-                if not isinstance(frames, list) or not all(isinstance(p, dict) for p in frames):
-                    raise ValueError("review.checkpoints must be an array of objects")
-                if len({text(p.get("at")) for p in frames}) < 3:
-                    gaps.append("review needs measurements or three distinct observed checkpoints")
-                for i, frame in enumerate(frames):
-                    require(frame, f"review.checkpoints[{i}]", "at expected actual")
-                    if frame.get("matches") is not True:
-                        gaps.append(f"review.checkpoints[{i}] lacks a verified match")
-                    mismatch |= frame.get("matches") is False
+        # An original can be measured against an approved prototype too. Honor all supplied failures.
+        if "measurements" in result:
+            raw = local_file(text(result["measurements"]), base)
+            if not raw or raw.suffix.lower() != ".json":
+                gaps.append("review.measurements needs a local JSON with both sampled tracks")
+            else:
+                delta = compare_file(raw)
+                if not delta["matches"]:
+                    mismatch = True
+                    gaps.append("Measured motion mismatch: " + ", ".join(delta["issues"]))
+        if "checkpoints" in result or (mode != "original" and "measurements" not in result):
+            frames = result.get("checkpoints", [])
+            if not isinstance(frames, list) or not all(isinstance(p, dict) for p in frames):
+                raise ValueError("review.checkpoints must be an array of objects")
+            if len({text(p.get("at")) for p in frames}) < 3:
+                gaps.append("review needs measurements or three distinct observed checkpoints")
+            for i, frame in enumerate(frames):
+                require(frame, f"review.checkpoints[{i}]", "at expected actual")
+                if frame.get("matches") is not True:
+                    gaps.append(f"review.checkpoints[{i}] lacks a verified match")
+                mismatch |= frame.get("matches") is False
         if result.get("matches") is not True:
             gaps.append("review needs a verified match after comparing motion with its reference")
 
     status = "mismatch" if mismatch else "limited" if limits else "incomplete" if gaps else "complete"
     return {"stage": stage, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
+            "motion_sources": source_count,
             "scope": "Checks records and supplied measurements. Does not prove observation, fidelity or approval."}
 
 

@@ -12,6 +12,8 @@ Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Star
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
+**[New in v2.4.0](#multi-source-research-and-platform-design-in-v240)** · Vue Bits, Flutter, Electron and mobile app flows · 46 research entry points · Source tracing and velocity checks
+
 ## What you can ask for
 
 | Try asking | What you get |
@@ -97,12 +99,57 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 
 </details>
 
+## Multi-source research and platform design in v2.4.0
+
+A list-to-detail transition raises different questions on a phone and a desktop. Can someone cancel a swipe halfway through? Does keyboard focus survive a window resize? The agent checks the actual entry point and runtime before selecting references.
+
+| Try asking | Design and acceptance checks |
+| --- | --- |
+| “Redesign mobile search, filters and details.” | Compare real app flows from China and abroad, including entry, results, empty states, retry and return. Check thumb reach, safe areas, keyboard, large type, dark mode, iOS back gestures and Android predictive back. |
+| “In Flutter, let me drag a detail card back or cancel halfway.” | Trace Dart examples and check Hero pairing, routes, release velocity and reversal. Consider custom painting or shaders when appropriate. Verify frame times and the return position on a device. |
+| “Let me reverse an Electron sidebar collapse instantly.” | Detect Vue or React in the renderer. Separate page motion from native window behavior. Check drag regions, zoom, focus, shortcuts, window changes and reduced motion. |
+| “Give my Vue homepage pointer particles that also work on touchscreens.” | Compare Vue Bits with other implementations. Check input, drawing, cleanup and touch alternatives. Preserve text contrast and click targets. |
+
+The [platform guide](skills/product-ui-design/references/platform-design.md) also covers React Native and Expo. A browser-only prototype explicitly identifies simulated interactions and outstanding device checks.
+
+**Choose a distinctive direction.** Original designs and adaptations compare at least three independent sources. Vue Bits and React Bits share an upstream and count once. The agent explains what to use or skip and replays every selected effect. For original work it explores two or three different approaches and tests the intended benefit in the preview. Strict reproduction follows only the specified variant.
+
+**Find differences you can feel.** Trace input through the caller, component, styles and animation controller. A static index locates dependencies and lines related to timing, springs, rendering and cleanup. Confirm effective values against playback. Measured tracks report time-weighted mean absolute error, peak interval velocity error and its time range. Use `velocity_tolerance` for a per-track threshold. There is no invented similarity percentage.
+
+<details>
+<summary>Explore the 46 reference entry points and example commands</summary>
+
+The agent selects relevant sources from 18 publicly readable indexes and 28 browser research destinations. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
+
+| Task | Public index available | Browser research |
+| --- | --- | --- |
+| App screens and flows | — | [UI Notes](https://uinotes.com/), [美叶](https://meiye.art/app/library), [Gummble](https://gummble.com/), [Mobbin](https://mobbin.com/), [Page Flows](https://pageflows.com/), [Refero](https://refero.design/) |
+| Chinese products and design | [优设](https://www.uisdc.com/), [MasterGo](https://mastergo.com/community/), [Ant Design](https://ant.design/components/overview-cn) | [站酷](https://www.zcool.com.cn/), [UI 中国](https://www.ui.cn/), [即时设计](https://js.design/community), [Arco Design](https://arco.design/), [TDesign](https://tdesign.tencent.com/) |
+| Components and feedback | [Vue Bits](https://vue-bits.dev/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/), [Aceternity UI](https://ui.aceternity.com/components), [Motion Primitives](https://motion-primitives.com/), [Stringers Motion](https://stringers.io/motion/), [Motion](https://motion.dev/examples), [Transitions.dev](https://transitions.dev/) | — |
+| Sequences, scroll and state | [Framer](https://www.framer.com/marketplace/components/), [GSAP](https://gsap.com/showcase/), [Codrops](https://tympanus.net/codrops/hub/all/) | [Rive](https://rive.app/marketplace/), [LottieFiles](https://lottiefiles.com/featured-free-animations), [CodePen](https://codepen.io/) |
+| Materials and depth | [Three.js](https://threejs.org/examples/) | [Shadertoy](https://www.shadertoy.com/), [ShaderGradient](https://shadergradient.co/) |
+| Brand and layouts | [Awwwards](https://www.awwwards.com/) | [Land-book](https://land-book.com/), [Siteinspire](https://www.siteinspire.com/), [Minimal Gallery](https://minimal.gallery/), [Godly](https://godly.website/), [Behance](https://www.behance.net/) |
+| Native and cross-platform | [Flutter Cookbook](https://docs.flutter.dev/cookbook/animation), [Flutter Samples](https://github.com/flutter/samples/tree/main/animations) | [Flutter animations](https://pub.dev/packages/animations), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/motion), [Android Design](https://developer.android.com/design/ui/mobile), [Material Design](https://m3.material.io/foundations/interaction/gestures), [Electron](https://www.electronjs.org/docs/latest/api/browser-window), [Chrome View Transitions](https://developer.chrome.com/docs/web-platform/view-transitions/), [GitHub](https://github.com/) |
+
+Run from the lead skill directory. Windows can use `python` or `py -3`. The research script fetches selected public indexes only with `--online` and ranks terms locally. `--project` reads only the nominated app's manifests. Use `--file` to search saved candidates. `browser_tasks` lists pending checks and `observed: false` marks unviewed results. See the [discovery guide](skills/product-ui-design/references/motion-discovery.md).
+
+```sh
+python3 -B scripts/research_design.py --list
+python3 -B scripts/research_design.py "点击 火花 click spark" --target vue --online
+python3 -B scripts/research_design.py "卡片 拖动 回弹 card drag spring" --target flutter --online
+python3 -B scripts/research_design.py "侧栏 折叠 sidebar collapse" --project ./app --target electron --online
+python3 -B scripts/research_design.py "列表 详情 list detail" --target mobile --focus navigation
+python3 -B scripts/motion_reference.py --source ./Card.vue --related ./timing.ts --related ./card.css --platform Vue --target Electron
+```
+
+</details>
+
 ## Creative design at any scale
 
 “Polish this area,” “The transition feels abrupt,” and “What effects would work here?” all start the workflow. You can describe the problem in your own words and leave reference discovery to the agent.
 
 1. **Start from intent.** New products, rebuilds, individual pages, local visual changes and single-component effects qualify. Typo corrections, known defects and straightforward reuse can stay small. Offline, static-only, approved-design and review-only requests retain their scope.
-2. **Separate the task, the visuals and the motion.** Look for comparable products by goal and device. Search across industries by visible object, trigger and state change. Search in Chinese and English, inspect at least one actual interface from China and one international counterpart, compare at least three relevant motion candidates and play or operate at least one. Copy, indexes, source code and stills cannot establish how an interaction moves.
+2. **Separate the task, the visuals and the motion.** Look for comparable products by goal and device. Search across industries by visible object, trigger and state change. Search in Chinese and English, inspect at least one actual interface from China and one international counterpart, compare motion from at least three independent sources and replay at least one example and every selected effect. Copy, indexes, source code and stills cannot establish how an interaction moves.
 3. **Apply specialist guidance.** Use at least one visual and one motion specialist selected for the platform, stage and problem. When the host exposes only files, read each selected guide in full and apply the relevant steps. Explain what each changed.
 4. **Check before drawing.** Check the [evidence record](skills/product-ui-design/references/design-evidence.md), share useful links and describe observed details and trade-offs. Fill gaps and disclose restrictions. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before development. Local changes keep the requested scope.
 5. **Replay and refine.** Test the preview and implementation separately. Compare start, middle, end, occlusion, timing, settling, rapid reversals and reduced motion. Check the approved design decisions and real task outcomes, then fix and retest.
@@ -135,7 +182,7 @@ Pass JSON on standard input or keep the record outside the project. Exit codes a
 
 </details>
 
-## Reproducing motion in v2.3.0
+## Reproducing motion in v2.4.0
 
 Try “Match the way this dialog opens, settles and reverses on the web.” Supply a demo, a source file or a recording. A single screenshot establishes the visible state only.
 
@@ -289,7 +336,7 @@ The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a no
 
 ## Updates, duplicate cleanup and recovery
 
-**Updates are manual.** No scheduled jobs, background checks or automatic replacements. From the extracted release run `python3 -B tools/manage.py update --agent codex --verify`. The installer preserves existing personal instructions. If they exempt local creative work from research, merge the [updated example](examples/AGENTS.ui.md).
+**Updates are manual.** No scheduled jobs, background checks or automatic replacements. From the extracted release run `python3 -B tools/manage.py update --agent codex --verify`. The installer preserves existing personal instructions. For custom Codex rules, compare the [updated example](examples/AGENTS.ui.md) and merge the research and platform checks into your UI guidance.
 
 - **Inspect.** `python3 tools/manage.py doctor --agent all` checks skill directories, the six external integrations and Pillow. Preview changes with `--dry-run`.
 - **Update.** `python3 tools/manage.py update --agent codex` fetches the latest stable suite. Use `--local` to apply a downloaded copy offline. Specify the original target when using another host. Download a fresh ZIP to update launchers and management code.

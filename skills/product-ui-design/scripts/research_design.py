@@ -1,0 +1,287 @@
+"""Plan bilingual research and rank candidates from independent upstream projects.
+
+Only --online retrieves the fixed catalogs. A query never leaves this process.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPException
+import json
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+
+from find_motion import OBJECTS, PATTERNS, features, words
+from reference_sites import SITES
+import search_catalogs
+import site_indexes
+from source_identity import source_key
+
+DIRECT = (*search_catalogs.PROVIDERS, *site_indexes.PROVIDERS)
+TARGETS = {
+    "web": "motion vue-bits react-bits transitions aceternity",
+    "vue": "vue-bits motion transitions aceternity",
+    "react": "react-bits magic-ui motion-primitives motion aceternity",
+    "electron": "electron view-transitions transitions motion gsap",
+    "flutter": "flutter-samples flutter flutter-animations material",
+    "ios": "apple-hig page-flows mobbin motion transitions",
+    "android": "android material page-flows mobbin motion transitions",
+    "mobile": "page-flows mobbin android apple-hig motion transitions",
+    "expo": "page-flows mobbin android apple-hig motion transitions",
+}
+MOBILE = {"mobile", "flutter", "android", "ios", "expo"}
+# Use the product task to find screens and the input / state to find interactions.
+FOCUS = {
+    "component": "ant-design tdesign magic-ui motion-primitives framer codepen",
+    "product": "ant-design arco mastergo mobbin refero ui-cn",
+    "navigation": "page-flows transitions mobbin js-design ant-design",
+    "brand": "awwwards land-book siteinspire minimal godly behance framer zcool",
+    "scroll": "gsap codrops framer awwwards codepen",
+    "shader": "three codrops shadertoy shadergradient codepen aceternity",
+    "state": "rive lottiefiles motion ant-design",
+}
+CONCEPTS = {
+    "shader": r"粒子|光效|着色|材质|流体|三维|光影|极光|渐变|3d|webgl|shader|particles?|gradient|aurora",
+    "scroll": r"滚动|视差|scroll|parallax",
+    "navigation": r"页面|转场|导航|返回|路由|共享|详情|标签页|page|route|hero|navigation|shared|detail|tabs",
+    "state": r"反馈|失败|加载|进度|成功|loading|success|feedback|progress",
+    "brand": r"首屏|品牌|官网|落地页|landing|brand|marketing",
+    "product": r"工作台|表格|后台|图表|仪表盘|列表|dashboard|chart|table|list",
+}
+GROUPS = (*OBJECTS, *PATTERNS,
+    "页面 路由 页面切换 导航页 page pages route screen", "返回 back dismiss",
+    "共享元素 英雄 hero shared", "转场 transition transitions switcher", "详情 detail details",
+    "底部导航 底栏 bottom tabbar", "折叠 收起 collapse collapsible",
+    "首页 home", "结果 results", "预订 预定 booking",
+    "设置 settings", "登录 login signin", "购物车 cart", "结算 checkout", "订单 order",
+    "表单 form forms", "消息 messages", "工作台 dashboard", "编辑器 editor",
+    "手势 跟手 拖动 gesture drag draggable dragging", "切页 侧滑 滑动 swipe swiping",
+    "交错 错峰 stagger staggered sequence", "弹簧 弹性 spring springs physics",
+    "渐变 gradient gradients", "光标 鼠标 指针 cursor pointer mouse",
+    "波浪 波纹 水波 wave waves ripple ripples", "光线 光束 beam beams lights rays",
+    "火花 星光 spark sparks sparkles", "极光 aurora", "三维 空间 3d",
+    "着色器 着色 shader shaders", "流体 液态 liquid fluid", "扭曲 distort distortion",
+    "视差 parallax", "淡入 淡出 渐隐 fade opacity", "侧边栏 侧栏 sidebar",
+    "图标 icon icons", "点击 轻触 click tap", "提示 通知 notification toast",
+    "展开 折叠 accordion collapse expand", "遮罩 揭示 reveal mask clip",
+    "数字 计数 count counter number numbers", "文字 文本 text typography letters",
+    "桌面 desktop", "窗口 窗体 window", "轮播 carousel slider",
+    "相册 画廊 gallery", "路径 path motionpath", "变形 形变 morph morphing",
+)
+STOP = set("the an a for with of and to animation animations animated ui ux motion effect effects "
+           "demo design vue react electron flutter ios android expo web css js svg tsx mobile app native rn".split())
+
+
+def unique(items):
+    return list(dict.fromkeys(items))
+
+
+def manifest(path):
+    """Only read a manifest in the nominated app. Return capability names, never its contents."""
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > 512 * 1024:
+        return set()
+    raw = path.read_text(encoding="utf-8-sig")
+    if path.name == "pubspec.yaml":
+        return {"flutter"} if re.search(r"(?m)^\s*sdk:\s*['\"]?flutter\b", raw) else set()
+    data = json.loads(raw)
+    return {n for k in ("dependencies", "devDependencies", "peerDependencies")
+            if isinstance(data, dict) and isinstance(data.get(k), dict) for n in data[k]}
+
+
+def environment(folder, target, query):
+    deps, notes = set(), []
+    if folder:
+        if not folder.is_dir():
+            raise ValueError("--project must be an application directory")
+        for name in ("pubspec.yaml", "package.json"):
+            try:
+                deps.update(manifest(folder / name))
+            except (OSError, ValueError, RecursionError):
+                notes.append("Inspect " + name + " manually")
+    stacks = [stack for stack, aliases in (
+        ("flutter", {"flutter"}), ("electron", {"electron", "electron-vite"}),
+        ("expo", {"expo"}), ("mobile", {"react-native"}),
+        ("vue", {"vue", "nuxt"}), ("react", {"react", "next"})) if deps & aliases]
+    if target == "auto":
+        target = next(iter(stacks), None) or next((t for t in ("electron", "flutter", "expo",
+                       "ios", "android") if t in words(query)), None)
+        if not target and re.search(r"\b(react[ -]?native|rn)\b", query, re.I):
+            target = "mobile"
+        target = target or next((t for t in ("vue", "react") if t in words(query)), None)
+        target = target or ("mobile" if re.search(r"手机|移动端|\b(app|mobile)\b", query, re.I) else "web")
+    if "flutter" in stacks and "electron" in stacks:
+        notes.append("Multiple targets detected. Check the active app and choose --target.")
+    return target, stacks, notes
+
+
+def plan(target, stacks, focuses):
+    core = TARGETS[target].split()
+    if target == "electron":
+        core += [n + "-bits" for n in ("vue", "react") if n in stacks]
+    if target in MOBILE:
+        core = "uinotes meiye mobbin page-flows gummble".split() + core
+        core += "mastergo js-design tdesign ui-cn".split()
+    specialist = [k for focus in focuses for k in FOCUS[focus].split()]
+    origins = unique(core + specialist + ["stringers", "ant-design", "uisdc", "github"])
+    regional = [k for k in origins if SITES[k]["region"] == "cn"]
+    global_sites = [k for k in origins if SITES[k]["region"] != "cn"]
+    return unique(regional + ["zcool", "mastergo", "ui-cn"]), unique(global_sites + ["refero", "awwwards"])
+
+
+def queries(query):
+    terms = features(query, GROUPS)
+    cn = " ".join(re.findall(r"[一-鿿]+", query))
+    en = " ".join(re.findall("[a-zA-Z0-9-]+", query))
+    translated = [g.split() for g in GROUPS if g in terms]
+    return {"cn": " ".join(unique(cn.split() + [a[0] for a in translated])).strip(),
+            "global": " ".join(unique(en.lower().split() + [
+                next(k for k in a if k.isascii()) for a in translated])).strip()}
+
+
+def indexes(keys):
+    """Read in parallel, preserving deterministic priority and isolating source failures."""
+    def pull(key):
+        try:
+            rows = (search_catalogs if key in search_catalogs.PROVIDERS else site_indexes).fetch(key)
+            return (rows, "ok" if rows else "empty")
+        except (ValueError, OSError, HTTPException, RecursionError, OverflowError) as e:
+            return [], type(e).__name__
+    report, data = {}, []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for key, (rows, status) in zip(keys, pool.map(pull, keys)):
+            report[key] = {"status": status, "entries": len(rows)}
+            data.extend(rows)
+    return data, report
+
+
+def saved(file):
+    if file.stat().st_size > 12 * 1024 * 1024:
+        raise ValueError("Local index exceeds 12 MiB")
+    data = json.loads(file.read_text(encoding="utf-8-sig"))
+    if isinstance(data, dict):
+        data = data.get("candidates")
+    if not isinstance(data, list) or not all(isinstance(i, dict) for i in data):
+        raise ValueError("Expected a list of candidate objects or a saved report")
+    return data
+
+
+def rank(rows, query, target, stacks, limit):
+    terms = features(query, GROUPS)
+    direct = words(query) - STOP
+    objects = features(query, OBJECTS)
+    primary = {g for g in terms if g.startswith(("共享元素 ", "侧边栏 ", "标签页 ", "详情 ", "底部导航 "))}
+    primary |= objects
+    cn = {s[i:i+2] for s in re.findall("[一-鿿]+", query) for i in range(len(s)-1)}
+    preferred = set(TARGETS[target].split())
+    if target == "electron":
+        preferred.update(n + "-bits" for n in ("vue", "react") if n in stacks)
+    ranked = []
+    for row in rows:
+        title, url, key = (row.get(k) for k in ("title", "url", "provider"))
+        if not all(isinstance(s, str) and s.strip() for s in (title, url, key)):
+            continue
+        try:
+            parts = urlsplit(url)
+            if parts.scheme != "https" or not parts.hostname or parts.username is not None:
+                continue
+            origin = source_key(url)
+        except ValueError:
+            continue
+        tags = row.get("tags", [])
+        labels = title + (" " + " ".join(t for t in tags if isinstance(t, str)) if isinstance(tags, list) else "")
+        common = terms & features(labels, GROUPS)
+        exact = direct & words(labels)
+        score = 5 * len(common) + 3 * len(exact) + 2 * sum(s in title for s in cn)
+        description = row.get("description")
+        if isinstance(description, str):
+            score += min(3, len((features(description, GROUPS) & terms) - common))
+        if not score:
+            continue
+        score += 5 * len(primary & common)
+        if any(g.startswith("共享元素 ") for g in common):
+            score += 6
+        if key in preferred:
+            score += 3
+        if target in words(labels):
+            score += 2
+        hit = {k: row[k] for k in ("provider", "title", "url", "source", "stylesheet", "source_status",
+               "demo", "video", "slug", "codes", "videos") if k in row}
+        if isinstance(tags, list):
+            hit["tags"] = [v for v in tags if isinstance(v, str)]
+        if isinstance(description, str):
+            hit["description"] = description
+        hit.update(upstream=origin, observed=False)
+        ranked.append((-score, hit))
+    ordered, more, seen, links = [], [], set(), set()
+    for _, row in sorted(ranked, key=lambda pair: pair[0]):
+        if row["url"] in links:
+            continue
+        links.add(row["url"])
+        (more if row["upstream"] in seen else ordered).append(row)
+        seen.add(row["upstream"])
+    return (ordered + more)[:limit]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query", nargs="*", help="generic, public tasks and objects only")
+    parser.add_argument("--target", choices=["auto", *TARGETS], default="auto")
+    parser.add_argument("--project", type=Path, help="directory of the target application")
+    parser.add_argument("--focus", choices=sorted(FOCUS), action="append")
+    parser.add_argument("--mode", choices=("original", "adapt", "strict"), default="original")
+    parser.add_argument("--limit", type=int, default=9)
+    parser.add_argument("--site", choices=sorted(SITES), action="append")
+    parser.add_argument("--list", action="store_true", help="list public entry points and access methods")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--online", action="store_true")
+    group.add_argument("--file", type=Path, action="append", help="local JSON indexes or reports")
+    args = parser.parse_args()
+    if args.list:
+        return {k: dict(v, access="index" if k in DIRECT else "browser") for k, v in SITES.items()}
+    query = " ".join(args.query).strip()
+    if not query or not 1 <= args.limit <= 40:
+        parser.error("Provide a query and --limit 1..40")
+    target, stacks, notes = environment(args.project, args.target, query)
+    result = dict(target=target, detected=stacks, mode=args.mode, observed=False, notes=notes)
+    if args.mode == "strict":
+        notes.append("Use motion_reference.py for the specified variant. Skip candidate discovery.")
+        return result
+    focus = args.focus or [k for k, pattern in CONCEPTS.items() if re.search(pattern, query, re.I)] or ["component"]
+    cn, global_sites = plan(target, stacks, focus)
+    sites = unique(args.site or cn + global_sites)
+    tasks = []
+    terms = queries(query)
+    for key in sites:
+        info = SITES[key]
+        region = info["region"]
+        prompt = terms[region] or query
+        if target in MOBILE and "product" in info["topics"]:
+            prompt += " App 页面流程" if region == "cn" else " mobile app flow"
+        elif target == "electron" and "product" in info["topics"]:
+            prompt += " 桌面客户端" if region == "cn" else " desktop app"
+        tasks.append(dict(site=key, region=region, url=info["url"], focus=info["focus"],
+                          query="site:" + urlsplit(info["url"]).hostname + " " + prompt,
+                          access="index" if key in DIRECT else "browser"))
+    rows, stats = [], {}
+    if args.online:
+        rows, stats = indexes([k for k in sites if k in DIRECT])
+    if args.file:
+        rows = [r for file in args.file for r in saved(file)
+                if not args.site or r.get("provider") in sites]
+    hits = rank(rows, query, target, stacks, args.limit)
+    n = len({hit["upstream"] for hit in hits})
+    if n < 3:
+        notes.append("Search other terms or inspect relevant demos via browser. Do not fill gaps with unrelated effects.")
+    notes.append("Inspect actual product screens and replay selected effects. A hit is not evidence.")
+    result.update(focus=focus, catalogs=stats, candidates=hits, candidate_sources=n,
+                  browser_tasks=tasks)
+    return result
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        print(json.dumps(main(), ensure_ascii=False, indent=2))
+    except (OSError, ValueError, RecursionError) as exc:
+        sys.exit("Research input error: " + str(exc))

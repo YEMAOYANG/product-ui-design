@@ -1,0 +1,57 @@
+"""Public starting points. A directory or generated search is never an observation."""
+
+
+def site(name, url, focus, topics, *, cn=False, repo=None):
+    return {"name": name, "url": "https://" + url, "focus": focus,
+            "topics": topics.split(), "region": "cn" if cn else "global", "repo": repo}
+
+
+# Topics are routing hints. Use the same canonical website and repository for attribution.
+SITES = {
+    "zcool": site("站酷", "www.zcool.com.cn/", "品牌、案例与动效作品", "brand visual motion", cn=True),
+    "ui-cn": site("UI 中国", "www.ui.cn/", "产品流程与界面重构", "product visual mobile", cn=True),
+    "uisdc": site("优设", "www.uisdc.com/", "设计复盘、交互与动效教程", "visual motion product", cn=True),
+    "js-design": site("即时设计", "js.design/community", "设计系统与原型资源", "product visual mobile", cn=True),
+    "mastergo": site("MasterGo", "mastergo.com/community/", "组件变体和协作模板", "product component visual", cn=True),
+    "ant-design": site("Ant Design", "ant.design/components/overview-cn", "数据、组件状态与真实交互", "component product motion", cn=True, repo="ant-design/ant-design"),
+    "arco": site("Arco Design", "arco.design/", "管理界面和数据密度", "product component", cn=True),
+    "tdesign": site("TDesign", "tdesign.tencent.com/", "多端交互规范", "component mobile vue", cn=True),
+    "uinotes": site("UI Notes", "uinotes.com/", "国内 App 真实页面与任务步骤", "product mobile navigation", cn=True),
+    "meiye": site("美叶", "meiye.art/app/library", "移动应用与页面细节", "product mobile visual", cn=True),
+    "gummble": site("Gummble", "gummble.com/", "按应用和任务追踪页面流", "mobile product navigation"),
+    "vue-bits": site("Vue Bits", "vue-bits.dev/", "Vue 组件、文字与背景特效", "vue component motion shader", repo="DavidHDev/vue-bits"),
+    "react-bits": site("React Bits", "reactbits.dev/", "React 组件、文字与背景特效", "react component motion shader", repo="DavidHDev/react-bits"),
+    "magic-ui": site("Magic UI", "magicui.design/", "微交互与展示组件", "react component motion", repo="magicuidesign/magicui"),
+    "aceternity": site("Aceternity UI", "ui.aceternity.com/components", "空间、光影、滚动与交互组件", "react component scroll shader"),
+    "motion-primitives": site("Motion Primitives", "motion-primitives.com/", "反馈、列表与布局过渡", "react component motion", repo="ibelick/motion-primitives"),
+    "stringers": site("Stringers Motion", "stringers.io/motion/", "原生手势、实现与实录", "mobile component motion"),
+    "motion": site("Motion", "motion.dev/examples", "布局过渡、物理与手势", "motion vue react component", repo="motiondivision/motion"),
+    "rive": site("Rive", "rive.app/marketplace/", "交互状态机", "state motion mobile"),
+    "lottiefiles": site("LottieFiles", "lottiefiles.com/featured-free-animations", "矢量时间线与状态反馈", "state mobile motion"),
+    "framer": site("Framer", "www.framer.com/marketplace/components/", "响应式演示与滚动编排", "brand scroll component"),
+    "transitions": site("Transitions.dev", "transitions.dev/", "跨视图对象连续性", "motion navigation"),
+    "codepen": site("CodePen", "codepen.io/", "可操作的独立实验", "motion shader scroll"),
+    "gsap": site("GSAP", "gsap.com/showcase/", "滚动驱动、错峰与时间线", "scroll motion brand", repo="greensock/GSAP"),
+    "codrops": site("Codrops", "tympanus.net/codrops/hub/all/", "创意交互、WebGL 和分解教程", "scroll shader brand motion"),
+    "three": site("Three.js", "threejs.org/examples/", "镜头、几何、粒子与材质", "shader space", repo="mrdoob/three.js"),
+    "shadertoy": site("Shadertoy", "www.shadertoy.com/", "着色器、噪声和着色公式", "shader space"),
+    "shadergradient": site("ShaderGradient", "shadergradient.co/", "渐变、光照与材质参数", "shader brand"),
+    "awwwards": site("Awwwards", "www.awwwards.com/", "品牌首屏与空间叙事", "brand visual scroll"),
+    "land-book": site("Land-book", "land-book.com/", "落地页层级与转化", "brand visual"),
+    "siteinspire": site("Siteinspire", "www.siteinspire.com/", "版式与编辑节奏", "brand visual"),
+    "minimal": site("Minimal Gallery", "minimal.gallery/", "留白、字号与克制动效", "visual brand"),
+    "godly": site("Godly", "godly.website/", "网站视觉与趋势", "brand visual"),
+    "behance": site("Behance", "www.behance.net/", "设计过程与品牌案例", "brand visual"),
+    "mobbin": site("Mobbin", "mobbin.com/", "真实产品状态和导航路径", "product mobile navigation"),
+    "refero": site("Refero", "refero.design/", "屏幕与任务流程", "product visual"),
+    "github": site("GitHub", "github.com/", "固定提交、调用方与许可", "source"),
+    "flutter": site("Flutter Cookbook", "docs.flutter.dev/cookbook/animation", "路由、Hero、隐式过渡和动画控制器", "flutter mobile motion", repo="flutter/website"),
+    "flutter-samples": site("Flutter Samples", "github.com/flutter/samples/tree/main/animations", "Dart 状态、交错动画和转场示例", "flutter motion", repo="flutter/samples"),
+    "flutter-animations": site("Flutter animations", "pub.dev/packages/animations", "容器变换、共享轴和淡入淡出", "flutter navigation"),
+    "electron": site("Electron", "www.electronjs.org/docs/latest/api/browser-window", "原生窗口的显示、缩放与平台差异", "electron desktop", repo="electron/electron"),
+    "view-transitions": site("Chrome View Transitions", "developer.chrome.com/docs/web-platform/view-transitions/", "渲染进程页面转场与兼容检测", "electron desktop navigation"),
+    "apple-hig": site("Apple HIG", "developer.apple.com/design/human-interface-guidelines/motion", "iOS 动效、空间层级和辅助使用", "mobile ios motion"),
+    "android": site("Android Design", "developer.android.com/design/ui/mobile", "Android 移动界面与系统操作", "mobile android navigation"),
+    "material": site("Material Design", "m3.material.io/foundations/interaction/gestures", "手势、组件与反馈", "mobile android flutter"),
+    "page-flows": site("Page Flows", "pageflows.com/", "连续页面、返回与任务完成路径", "mobile product navigation"),
+}

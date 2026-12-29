@@ -11,6 +11,10 @@ SURFACES = {
     "site": ("design-taste-frontend", "web-design-guidelines"),
     "product": ("interface-design", "baseline-ui"),
     "mobile": ("mobile-native", "adapt"),
+    "flutter": ("mobile-native", "adapt"),
+    "electron": ("interface-design", "harden"),
+    "ios": ("apple-design", "mobile-native"),
+    "android": ("mobile-native", "adapt"),
     "desktop": ("interface-design", "harden"),
     "stitch": ("enhance-prompt", "site-md"),
 }
@@ -56,6 +60,11 @@ def choose(surface, stage, needs):
     if surface == "stitch":
         base = [review if stage == "build" else visual]
     selected = base + list(TRANSITIONS[stage])
+    if surface in {"flutter", "electron", "ios", "android"}:
+        if stage == "build":
+            selected.append("motion-design")
+        if stage == "review":
+            selected.append("fixing-accessibility")
     for gap in needs:
         selected.extend(NEEDS[gap])
     return list(dict.fromkeys(selected))

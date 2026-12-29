@@ -69,6 +69,30 @@ def excursion(samples, key):
     return [lo - min(values), max(values) - hi]
 
 
+def interval_errors(ticks, deltas):
+    """Integrate absolute position error and compare signed slopes on the common grid."""
+    weighted = []
+    peak_speed = -1
+    for i in range(1, len(ticks)):
+        start, end = ticks[i - 1], ticks[i]
+        dt = end - start
+        left, right = deltas[i - 1], deltas[i]
+        # When trajectories cross, |delta| is two triangles, not a trapezoid.
+        # Scale by the larger endpoint to avoid squaring large measurements.
+        if left < 0 < right or right < 0 < left:
+            lo, hi = sorted((abs(left), abs(right)))
+            ratio = lo / hi
+            mean = (hi / 2) * (1 + ratio * ratio) / (1 + ratio)
+        else:
+            mean = abs(left) / 2 + abs(right) / 2
+        weighted.append(mean * (dt / ticks[-1]))
+        speed = abs((right - left) / dt) * 1000
+        if speed > peak_speed:
+            peak_speed, interval = speed, [start, end]
+    return {"mean_abs_error": math.fsum(weighted), "max_velocity_error": peak_speed,
+            "velocity_interval_ms": interval}
+
+
 def compare(record):
     mapping(record, "measurement")
     tracks = mapping(record.get("tracks"), "tracks")
@@ -103,10 +127,18 @@ def compare(record):
         unit = mapping(spec, key).get("unit")
         require(isinstance(unit, str) and unit.strip(), f"Missing unit for {key}")
         limit = number(spec.get("tolerance"), key + ".tolerance", 0)
-        errors = []
+        deltas = []
         for t in ticks:
-            delta = abs(at(ref_times, ref, key, t) - at(times, actual, key, t))
-            errors.append(number(delta, key + ".error"))
+            delta = at(ref_times, ref, key, t) - at(times, actual, key, t)
+            deltas.append(number(delta, key + ".error"))
+        errors = [abs(d) for d in deltas]
+        metrics = interval_errors(ticks, deltas)
+        speed = number(metrics["max_velocity_error"], key + ".max_velocity_error")
+        if "velocity_tolerance" in spec:
+            budget = number(spec["velocity_tolerance"], key + ".velocity_tolerance", 0)
+            metrics["velocity_tolerance"] = budget
+            if speed > budget and not math.isclose(speed, budget, rel_tol=1e-12):
+                issues.append(f"velocity: {key}")
         peak = max(errors)
         a, b = excursion(ref, key), excursion(actual, key)
         for label, delta in (("trajectory", peak), ("undershoot", abs(a[0] - b[0])),
@@ -117,6 +149,7 @@ def compare(record):
             "unit": unit, "tolerance": limit, "max_error": peak, "at_ms": ticks[errors.index(peak)],
             "start_error": errors[0], "end_error": errors[-1],
             "reference_excursion": a, "actual_excursion": b,
+            **metrics,
         }
     return {"status": "mismatch" if issues else "matched", "matches": not issues,
             "trigger": trigger, "window_ms": times[-1], "timing_tolerance_ms": tolerance,

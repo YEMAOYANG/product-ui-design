@@ -2,6 +2,8 @@
 
 本技能负责最终的产品取舍。依据任务缺口从当前技能目录选用能补足能力的专项技能，实际读取其说明后再用。只加载与本次工作相关的部分。外部项目提供方法、案例或格式参考，不能假定本机已安装。工具缺失时直接用可用能力完成相同目标。
 
+先用[多源检索](motion-discovery.md)按应用和交互选择入口。`python3 -B scripts/research_design.py --list` 返回全部来源、用途与访问方式。库只能提供线索，补查同类产品本身。在[平台设计](platform-design.md)核实项目运行环境。
+
 ## 看什么
 
 | 问题 | 优先来源与使用方式 |
@@ -10,6 +12,8 @@
 | 中文排版和专业工具 | 从 [站酷](https://www.zcool.com.cn/)、[UI 中国](https://www.ui.cn/)、[优设](https://www.uisdc.com/) 找具体作品与复盘。对照 [Ant Design](https://ant.design/)、[Arco](https://arco.design/) 或 [TDesign](https://tdesign.tencent.com/) 的真实组件状态。 |
 | 海外产品与品牌创意 | [Mobbin](https://mobbin.com/) 和 [Refero](https://refero.design/) 公开流程适合界面比较。[Awwwards](https://www.awwwards.com/)、[Godly](https://godly.website/)、[Behance](https://www.behance.net/) 适合视觉方向，[Codrops](https://tympanus.net/codrops/) 适合创意交互。 |
 | 已知品牌、页面风格 | Web 从 [Awesome Design MD 目录](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md) 找实际目录名，只读选中条目的 `DESIGN.md`，留意未覆盖的状态。移动端或跨品类探索看 [Stringers](stringers.md)。两库的品牌标识和目标界面可能不同。 |
+| 手机端和桌面端 | UI Notes、美叶、Mobbin、Page Flows、Gummble 查实际任务流。Flutter 先看官方 Cookbook 和 Samples 对应 Dart 实现。Electron 分开对照 Chromium 页面转场和原生窗口 API。 |
+| 组件、反馈和材质 | Vue Bits、React Bits、Magic UI、Aceternity、Motion Primitives 查同类对象。Motion、Transitions.dev 查跨状态连续性。Rive、LottieFiles 看状态和时间线。用 Shadertoy、CodePen 拆材质和输入响应，核实授权。 |
 | 特效与交互 | Web、桌面和原生分别按[动效设计](motion.md)选素材。复杂滚动可看 [GSAP 案例](https://gsap.com/showcase/)，空间场景可看 [Three.js 示例](https://threejs.org/examples/)。按实际设备和现有技术选实现。 |
 
 ## 何时组合技能
