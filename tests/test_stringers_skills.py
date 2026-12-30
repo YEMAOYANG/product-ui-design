@@ -45,7 +45,7 @@ class StringersTests(unittest.TestCase):
 
     def test_bundled_repositories_match_catalog(self):
         catalog = json.loads((ROOT / "tools/catalog.json").read_bytes())
-        expected = {name: info["repo"].lower() for name, info in catalog.items() if "bundle" in info}
+        expected = {name: info["repo"].lower() for name, info in catalog.items() if "guide" in info}
         actual = {name: repo for repo, names in finder.BUNDLED.items() for name in names}
         self.assertEqual(expected, actual)
 

@@ -18,6 +18,10 @@ with tempfile.TemporaryDirectory() as tmp:
         else:
             command = ["/bin/sh", action + ".command"]
         subprocess.run(command, cwd=ROOT, env=env, check=True, timeout=30)
-        for file in (home / ".agents/skills/product-ui-design/SKILL.md", config / "AGENTS.md"):
+        core = home / ".agents/skills/product-ui-design"
+        for file in (core / "SKILL.md", core / "specialists/animate/GUIDE.md", config / "AGENTS.md"):
             if file.is_file() != (action == "install"):
                 raise RuntimeError(f"Unexpected output after {action}: {file}")
+        entries = list(core.parent.rglob("SKILL.md"))
+        if entries != ([core / "SKILL.md"] if action == "install" else []):
+            raise RuntimeError(f"Unexpected global entry points: {entries}")

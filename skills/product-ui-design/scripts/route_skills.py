@@ -47,10 +47,10 @@ NEEDS = {
     "api": ("backend-contracts",),
 }
 TRANSITIONS = {
-    "research": ("ui-ux-pro-max", "motion-design"),
-    "preview": ("motion-design",),
+    "research": (),
+    "preview": (),
     "build": (),
-    "review": ("improve-ui", "improve-animations"),
+    "review": ("improve-ui",),
 }
 
 
@@ -61,10 +61,10 @@ def choose(surface, stage, needs):
         base = [review if stage == "build" else visual]
     selected = base + list(TRANSITIONS[stage])
     if surface in {"flutter", "electron", "ios", "android"}:
-        if stage == "build":
-            selected.append("motion-design")
         if stage == "review":
             selected.append("fixing-accessibility")
+    if stage != "review" and any(k in needs for k in ("sequence", "terms", "motion")):
+        selected.append("motion-design")
     for gap in needs:
         selected.extend(NEEDS[gap])
     return list(dict.fromkeys(selected))
@@ -96,8 +96,12 @@ def resolve(names, roots, disabled=()):
     for root in roots:
         if not root.is_dir():
             continue
-        for file in sorted(root.glob("*/SKILL.md")):
-            if not any(file.parent.name == n or file.parent.name.startswith(n + "-") for n in names):
+        if all(result.values()):
+            break
+        files = sorted(root.glob("*/SKILL.md")) + sorted(root.glob("*/GUIDE.md"))
+        for file in files:
+            if not any(not result[n] and (file.parent.name == n or file.parent.name.startswith(n + "-"))
+                       for n in names):
                 continue
             try:
                 if file.resolve() in disabled:
@@ -112,7 +116,35 @@ def resolve(names, roots, disabled=()):
     return result
 
 
-def read_guides(paths):
+def sections(body, query=None):
+    """List headings or return one matching section without adjacent guidance."""
+    headings = []
+    fence = None
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        start = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if start:
+            marker = start.group(1)
+            if not fence:
+                fence = marker
+            elif marker.startswith(fence) and line.strip() == marker:
+                fence = None
+            continue
+        heading = None if fence else re.match(r"^(#{1,6})\s+(.+)", line)
+        if heading:
+            headings.append((i, len(heading[1]), heading[2].strip()))
+    if query is None:
+        return [lines[i] for i, _, _ in headings]
+    matches = [(i, depth, title) for i, depth, title in headings if query.casefold() in title.casefold()]
+    matches = [row for row in matches if row[2].casefold() == query.casefold()] or matches
+    if not query.strip() or len(matches) != 1:
+        raise ValueError("Choose one unambiguous heading using --outline")
+    first, level, _ = matches[0]
+    end = next((i for i, depth, _ in headings if i > first and depth <= level), len(lines))
+    return "\n".join(lines[first:end]).rstrip()
+
+
+def read_guides(paths, outline=False, section=None):
     guides = {}
     for name, location in paths.items():
         if not location:
@@ -121,7 +153,12 @@ def read_guides(paths):
         file = Path(location)
         if file.stat().st_size > 512 * 1024:
             raise ValueError(f"Guide too large, review directly: {file}")
-        guides[name] = {"path": str(file.resolve()), "text": file.read_text(encoding="utf-8-sig")}
+        body = file.read_text(encoding="utf-8-sig")
+        guides[name] = {"path": str(file.resolve())}
+        if outline:
+            guides[name]["headings"] = sections(body)
+        else:
+            guides[name]["text"] = sections(body, section) if section is not None else body
     return guides
 
 
@@ -131,7 +168,11 @@ def main():
     parser.add_argument("stage", choices=TRANSITIONS)
     parser.add_argument("needs", nargs="*", help=", ".join(NEEDS))
     parser.add_argument("--root", type=Path, action="append", help="restrict lookup to these skills directories")
-    parser.add_argument("--read", action="store_true", help="include selected SKILL.md text for task-specific use")
+    parser.add_argument("--only", help="select one known specialist by ID")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--read", action="store_true", help="include full text for selected guides")
+    output.add_argument("--outline", action="store_true", help="list section titles only")
+    output.add_argument("--section", help="one heading or a unique fragment, requires --only")
     args = parser.parse_args()
     for need in args.needs:
         if need not in NEEDS:
@@ -139,11 +180,24 @@ def main():
     home = Path.home()
     config = Path(os.environ.get("CODEX_HOME") or home / ".codex").expanduser()
     here = Path(__file__).resolve().parents[2]
-    roots = args.root or [here, home / ".agents/skills", config / "skills", config / "skills/.system"]
+    skill = Path(__file__).resolve().parents[1]
+    roots = args.root or [here, home / ".agents/skills", config / "skills", config / "skills/.system",
+                          skill / "specialists"]
+    if not args.root and (here.parent / "tools/catalog.json").is_file():
+        roots.append(here.parent / "companions")
     names = choose(args.surface, args.stage, args.needs)
+    if args.only is not None:
+        known = {n for table in (SURFACES, NEEDS, TRANSITIONS) for group in table.values() for n in group}
+        if args.only not in known:
+            parser.error("Unknown specialist ID")
+        names = [args.only]
+    elif args.section is not None:
+        parser.error("--section requires --only")
     try:
         paths = resolve(names, roots, disabled_paths(config))
-        print(json.dumps(read_guides(paths) if args.read else paths, ensure_ascii=False, indent=2))
+        if args.read or args.outline or args.section is not None:
+            paths = read_guides(paths, args.outline, args.section)
+        print(json.dumps(paths, ensure_ascii=False, indent=2))
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

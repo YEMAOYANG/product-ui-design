@@ -1,6 +1,12 @@
-# 设计前和复验时如何查漏
+# 可选的记录检查
 
-创意设计、局部美化、单组件特效都要在**定方向及制作预览之前**核对调研。普通修补不走此流程。用户指定照稿实现时直接对稿，尊重禁联网、只读和仅提供方案的限制。
+日常设计直接看实图、试操作、修正再复测，无需写清单。需离线复盘、量化还原或交接已有记录时，可选用 `scripts/check_design_evidence.py`。它只检查记录结构和给定测量值，无法核实实际观看、审美或批准。不要为了通过检查而补写未观察的行为或引用。示例域名会被识别为占位符，其他地址仍需人工核实。
+
+- 纯静态选 `"profile":"static"`。提供 `task`、`business`、`direction`。复验加 `review`，包含 `target`、`comparison`、`matches` 与记录目录内真实 PNG/JPEG 相对路径 `image`。无动效、地域或专项配额。静态不能代替动态复验。
+- 动作对照可选 `"profile":"focused"`，按实际观察填写。保留所选动作的观察、原创建议或还原参数与复验要求，不要求其他候选、视觉来源数量或双专项。复验可附 `review.image`，单张图不能证明动作。
+- 下面是兼容 v2 的专项对照格式，省略 `profile` 或填 `comparative` 时才执行原有对照数量和专项要求。仅适用于特意做该类对照的任务。独立专项路径用 `SKILL.md`，安装后的内置指导用 `specialists/<id>/GUIDE.md`。
+
+## 旧版对照记录
 
 1. 写清用户要完成的任务和业务判断。记录实际看过的国内和海外产品，写出影响构图的细节和取舍。文案和搜索摘要只能支持业务判断。两个语言版本的同一产品只算一个。
 2. 原创与机制迁移按同一交互目标比较至少三个**独立来源**的动效。至少实际操作一个演示，或观看视频或连续帧。采纳的每个动作都要实看，记录关键动作、前后遮挡、节奏与回弹、如何中断或返回。视频未展示的行为要明确标注，并在原型验证。指定版本的严格复现直接研究该版本并核对源码及实录。
@@ -15,7 +21,7 @@
 
 ## 原创方向的补充检查
 
-新一轮完整创作按[选作品与打磨画面](selection.md)在现有艺术指导记录内追加 `selection`。设计运行 `python3 -B scripts/check_design_evidence.py --stage design --curate A.json`，复验用 `--stage review --curate`，完整连续操作再加 `--flow`。含 `art_direction.selection` 的记录自动检查。旧清单和只需原版艺术指导检查的任务仍可使用下列命令。
+需要检查选材记录时可按[选作品与打磨画面](selection.md)在现有艺术指导记录内追加 `selection`。设计运行 `python3 -B scripts/check_design_evidence.py --stage design --curate A.json`，复验用 `--stage review --curate`，完整连续操作再加 `--flow`。含 `art_direction.selection` 的记录自动检查。旧清单和只需原版艺术指导检查的任务仍可使用下列命令。
 
 每个入选方向在原清单内放一个 `art_direction`，无需第二份文档。局部创新保留原来的轻量记录，按需启用扩展。旧清单仍可检查。出现 `art_direction` 时自动核对，严格复现无需该块。
 
@@ -58,7 +64,7 @@
 
 从本技能目录运行。可省略文件名或传 `-`，从标准输入读取 UTF-8 JSON。相对路径以清单所在目录为准，标准输入时以工作目录为准。Windows 可把 `python3` 换成 `py -3`，路径可用正斜杠。命令行文件名含空格时加双引号。清单仅保留在当前会话或独立预览目录，不写进业务项目。脚本只读本地文件，不请求网页。没有 Python 时按同一清单逐项人工检查，说明限制。
 
-**禁联网**时只整理已有本地材料和附件。**明确只要静态设计**时，单独核对构图、关键状态、内容与可达性，省略不适用的动效字段和动态复验。在 `limitations` 写清限制与适用范围，工具仍会列出未检查项并返回受限。交付时区分哪些静态目标已核实、哪些动态表现未涉及。减少动态模式属于实际交互的一种状态，仍应检查它能否传达结果。
+**禁联网**时只整理已有本地材料和附件。只核对构图、关键状态、内容与可达性时用上面的静态格式。旧版动态对照若缺少播放条件，用 `limitations` 说明。交付时区分哪些静态目标已核实、哪些动态表现未涉及。减少动态模式属于实际交互的一种状态，仍应检查它能否传达结果。
 
 ```sh
 python3 -B scripts/check_design_evidence.py --stage design /path/to/brief.json
@@ -67,7 +73,7 @@ python3 -B scripts/check_design_evidence.py --art-direction --stage design /path
 python3 -B scripts/check_design_evidence.py --art-direction --stage review /path/to/full.json
 ```
 
-下例是格式演示，`.example` 地址与观察均为虚构，技能路径按仓库根目录示意。实际使用须替换为真实证据。`source` 用公开页面地址、本地文件或 `attachment:附件标识`。`visual.kind` 支持 `page`、`screenshot`、`demo`、`video`。`seen.kind` 和 `review.kind` 支持 `interactive`、`video`、`frames`。
+下例是格式演示，`.example` 地址与观察均为虚构，原样运行会返回缺项，技能路径按仓库根目录示意。实际使用须替换为真实证据。`source` 用公开页面地址、本地文件或 `attachment:附件标识`。`visual.kind` 支持 `page`、`screenshot`、`demo`、`video`。`seen.kind` 和 `review.kind` 支持 `interactive`、`video`、`frames`。
 
 ```json
 {

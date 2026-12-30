@@ -12,6 +12,10 @@ Install https://github.com/YEMAOYANG/product-ui-design
 
 Use these steps when the user asks for installation, including a link supplied after a request to install. If a bare link has no clear purpose, clarify intent before making changes. Keep review and explanation requests read-only.
 
+**v1 / v2 → v3**　使用新版解压包的 `install`，先预览再就地迁移。保留旧安装及备份，勿先卸载。v2.8 更新器显示 `Missing companion catalog` 时，请换用 v3 安装器。已有 v3 后可使用手动更新命令。
+
+For the first migration, use `install` from the new v3 archive. Leave the old installation and backups in place. The v2.8 updater stops with `Missing companion catalog` before writing. Subsequent updates use the v3 updater.
+
 ## 1. 确定目标 · Choose one client
 
 在目标电脑上操作。用户点名的客户端优先，否则选当前正在运行的客户端。多个客户端可以共用技能目录，不能只凭目录推断。无法判断时再问用户。远程沙箱中的安装只影响沙箱。没有目标电脑的终端或写入权限时，请提供[手动安装方法](README.zh-CN.md)，如实说明进度。
@@ -54,17 +58,17 @@ python3 -B tools/manage.py install --agent claude --verify
 python3 -B tools/manage.py install --agent antigravity --verify
 ```
 
-Claude Code 和 Antigravity 只安装个人技能，不改写 `CLAUDE.md` 或 `GEMINI.md`。同名技能先备份再覆盖，多余匹配副本移出扫描目录。备份保存在 `~/.product-ui-design/backups/`，批次目录里的 `paths.json` 记录原路径。
+Claude Code 和 Antigravity 只安装个人技能，不改写 `CLAUDE.md` 或 `GEMINI.md`。默认只注册主技能，把 30 份指南放在主目录内的 `specialists/`。原有个人专项保持原样。迁移只处理旧套件托管且未改动的专项，有原件则恢复。遇到托管内容的本地修改时暂停。备份保存在 `~/.product-ui-design/backups/`，批次目录里的 `paths.json` 记录原路径。
 
-Claude Code and Antigravity keep their existing instruction files. Matching personal skills are backed up before replacement. Extra matching copies remain archived. Keep the backup and its path map for recovery.
+Claude Code and Antigravity keep their existing instruction files. Register one skill with 30 internal guides. Preserve personal specialists. Retire unmodified v2 managed copies and restore previous originals. Reconcile edited managed files before continuing. Keep the backup and its path map for recovery.
 
 ## 4. 检查结果 · Check the result
 
-- **成功条件**　进程退出码为 0，所选客户端报告 `Verified 31/31 skills on disk.`。这说明本机文件与该发行包一致。另 6 个外部协作项与 Pillow 按需检测，不计入 31 个。
+- **成功条件**　进程退出码为 0，所选客户端报告 `Verified 1/1 skill and 30/30 internal guides on disk.`。这说明本机文件与该发行包一致。另 6 个外部协作项与 Pillow 按需检测，不计入校验总数。
 - **异常处理**　校验失败时，安装可能已经写入。保留备份，按错误定位，先只读复查。勿反复覆盖或自行启用用户禁用的技能。`doctor` 用于列出路径与可选能力，单看它的退出码无法确认完整安装。
 - **交付**　说明版本、客户端、实际路径、核验结果、全局规则与备份情况。若当前会话未刷新，提示新开会话或重启客户端。可请它「只读说明新建应用时在哪一步等我确认」。预期是在展示同版高保真稿与可交互原型后暂停。没有实际测试客户端时，只报告文件验证结果。
 
-Require exit code 0 and `Verified 31/31 skills on disk.` for the chosen client. Optional integrations and Pillow do not count toward the total. Verification failures can occur after installation. Inspect the reported problem before making further changes. Preserve disabled settings. Report version, target, paths, rule changes and backup location. Distinguish on-disk results from activation in a fresh client session.
+Require exit code 0 and `Verified 1/1 skill and 30/30 internal guides on disk.` for the chosen client. Optional integrations and Pillow do not count toward the total. Verification failures can occur after installation. Inspect the reported problem before making further changes. Preserve disabled settings. Report version, target, paths, rule changes and backup location. Distinguish on-disk results from activation in a fresh client session.
 
 ### 只读复查与维护 · Recheck and maintain
 

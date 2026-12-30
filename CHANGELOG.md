@@ -1,5 +1,13 @@
 # Changelog · 更新记录
 
+## 3.0.0
+
+- 安装后只注册一个入口。保留 30 份内置指南和 74 个参考入口，支持按标题加载章节。精简全局规则、按任务调研，保留先审稿、明确批准后实施、实图复验和手动更新。
+- 对照清单改为可选。支持静态实图与聚焦动效，拒绝示例域名。新增[三组匿名原型对照](docs/benchmark-v3.md)。
+- **迁移**　从 v3 发行包执行 [install](INSTALL.md)，保留旧备份。v2.8 的更新器会在写入前停止。托管内容有本地修改时暂停。
+- One registered skill, 30 internal guides and 74 destinations. Read relevant sections on demand. Research follows the task. Keep approval, rendered review and manual updates. Optional records support static screens and focused motion. Placeholder sources no longer qualify.
+- **Migration** · Use [install](INSTALL.md) from the extracted v3 archive. Keep v2 backups. The v2.8 updater stops before writing. Managed edits pause replacement. See the [blind prototype comparison](docs/benchmark-v3.md).
+
 ## 2.8.0
 
 - 从同一任务的两件实际作品中比较构图，记录借鉴和舍弃的依据。原尺寸精修最弱细节，对照静帧、特效峰值和落定结果。新增 [`--curate` 检查](skills/product-ui-design/references/selection.md)，兼容原有记录。

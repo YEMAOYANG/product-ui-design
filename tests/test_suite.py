@@ -39,7 +39,7 @@ class SuiteTests(unittest.TestCase):
 
     def test_every_bundled_guide_has_a_role_and_is_discoverable(self):
         catalog = manage.bundle(ROOT)
-        shipped = {n for n, info in catalog.items() if "bundle" in info}
+        shipped = {n for n, info in catalog.items() if "guide" in info}
         possible = set()
         for surface in routes.SURFACES:
             for stage in routes.TRANSITIONS:
@@ -88,7 +88,8 @@ class SuiteTests(unittest.TestCase):
         for surface, needs, expected in examples:
             with self.subTest(surface=surface, needs=needs):
                 names = routes.choose(surface, "preview", needs)
-                self.assertTrue(expected.union({"motion-design"}).issubset(names))
+                self.assertTrue(expected.issubset(names))
+                self.assertEqual("motion-design" in names, bool({"motion", "sequence"}.intersection(needs)))
                 self.assertEqual("gsap-scrolltrigger" in names, "scroll" in needs)
                 guides = routes.read_guides(routes.resolve(names, [ROOT / "companions"]))
                 external = {"awesome-design-md"} if surface == "site" else set()

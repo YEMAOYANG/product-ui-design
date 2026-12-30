@@ -19,12 +19,14 @@ from source_identity import source_key
 
 
 def example():
-    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8")
+    # Exercise structural checks offline with non-reserved fixture hosts.
+    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8").replace(".example/", "-fixture.dev/")
     return json.loads(re.search(r"```json\n(.*?)\n```", guide, re.S)[1])
 
 
 def strict_example():
-    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8")
+    # Exercise structural checks offline with non-reserved fixture hosts.
+    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8").replace(".example/", "-fixture.dev/")
     return json.loads(re.findall(r"```json\n(.*?)\n```", guide, re.S)[1])
 
 
@@ -70,7 +72,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_copy_does_not_replace_visual_research(self):
         for change in ({"kind": "text"}, {"layout": ""}, {"take": "TODO"}, {"region": "cn"},
-                       {"product": "甲"}, {"source": "https://cn.example/a#navigation"},
+                       {"product": "甲"}, {"source": "https://cn-fixture.dev/a#navigation"},
                        {"source": "https://global.example/headings.txt"}):
             with self.subTest(change=change):
                 self.data = example()
@@ -224,7 +226,7 @@ class EvidenceTests(unittest.TestCase):
         spec = self.data["fidelity"]
         trace = spec.pop("trace")
         self.assertEqual(self.classify(), "complete")  # Legacy single-file HTML demo.
-        spec["source"] = "https://example.org/Panel.tsx"
+        spec["source"] = "https://fixture.dev/Panel.tsx"
         self.assertEqual(self.classify(), "incomplete")
         spec["trace"] = trace
         self.assertEqual(self.classify(), "complete")
@@ -349,7 +351,7 @@ class EvidenceTests(unittest.TestCase):
             row["source"] = f"attachment:clip-{i}.mp4"
         self.assertEqual(check(self.data, base=ROOT)["motion_sources"], 1)
         for i, row in enumerate(items):
-            row["origin"] = f"https://library{i}.example/demos"
+            row["origin"] = f"https://library{i}-fixture.dev/demos"
         self.assertEqual(self.classify(), "complete")
         items[0]["source"] = items[1]["source"]
         self.assertEqual(self.classify(), "incomplete")

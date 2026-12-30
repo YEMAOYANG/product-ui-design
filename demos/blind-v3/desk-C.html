@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>泊位调度</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102e42;--muted:#657988;--sea:#007f73;--gold:#ffc658;--red:#c4432d;--rule:#d8e2e5;--move:.48s cubic-bezier(.2,.72,.21,1)}
+body{font:15px "Microsoft YaHei",system-ui,sans-serif;margin:0;background:#edf2f4;color:var(--ink);font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;transition:background .2s,color .2s,box-shadow .2s}
+button:focus-visible{outline:3px solid #1381ff;outline-offset:3px}
+button:active{translate:0 1px}svg{vertical-align:middle}
+header,header>div,.flex,.key,.key span,.meta,.radio,.flag,.stat,.action{display:flex;align-items:center}
+header{height:84px;padding:0 3%;background:white;border-bottom:1px solid var(--rule);justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;letter-spacing:.06em;margin-left:15px}
+header>div+div{gap:24px;font-size:14px;color:var(--muted)}
+.stat{gap:10px}
+.stat b{font:700 25px Arial;color:var(--ink)}
+.stat:last-child{border-left:1px solid var(--rule);padding-left:24px}
+main{margin:32px auto;width:94%;max-width:1660px;display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,24vw,362px);gap:24px;min-height:674px;height:calc(100vh - 152px);max-height:865px}
+article,aside{background:white;border:1px solid #d4dfe4;border-radius:15px;box-shadow:0 4px 10px #142c3a05,0 1px 2px #142c3a06;overflow:hidden}
+article{--pier:122px;--margin:32px;display:grid;grid-template-rows:78px 56px minmax(0,1fr) 56px}
+.flex{justify-content:space-between;padding:0 27px;gap:8px}
+h2{font-size:20px}
+.flex time{margin-left:12px;font:16px monospace;color:var(--muted)}
+.key{gap:20px;font-size:13px;color:#516975}.key span{gap:8px}
+.key i{height:11px;width:19px;border-radius:3px;background:var(--ink)}
+.key span:nth-child(2) i{background:var(--gold)}
+.key span:last-child i,.collision{background:repeating-linear-gradient(126deg,#f0745a 0 3px,#ffe0d5 3px 7px)}
+.scale{background:#f8fafb;position:relative;border-block:1px solid var(--rule);display:flex;align-items:center;padding:0 var(--margin) 0 var(--pier)}
+.scale div{width:100%;display:flex;justify-content:space-between;font:600 14px 'Consolas',monospace;color:#49606f;align-items:center}
+.scale div span{position:relative;display:grid;place-content:center;width:0}
+.scale div span em{position:absolute;top:18px;width:1px;height:9px;background:#97aab6}
+.scale:last-child div span em{top:auto;bottom:18px}
+.zone{position:absolute;left:27px;color:#647884;font-size:13px}
+.scale:last-child{border-bottom:none}
+.scale div span.on{color:#995811}
+.scale div span.on em{background:#d59731}
+#port{position:relative;display:grid;grid-template-rows:repeat(3,1fr);background:#f3f9fa}
+#port:before,.water{position:absolute;left:var(--pier);right:var(--margin);inset-block:0;pointer-events:none}
+#port:before{content:"";background-image:linear-gradient(to right,#d6e4e8 1px,transparent 1px),radial-gradient(#d9e6ea .7px,transparent 1px);background-size:calc(100% / 12) 100%,calc(100% / 72) 12px;border-right:1px solid #d6e4e8}
+.lane{padding:0;position:relative;text-align:left}
+.lane+.lane{border-top:1px solid #cfdde1}
+.lane:hover{background:#017c7610}
+.lane:focus-visible{outline-offset:-3px}
+.pier{width:calc(var(--pier) - 18px);display:grid;place-content:center;justify-items:center;background:#fff;height:100%;border-right:1px solid #cbd8dd;color:#546a78}
+.pier b{font:700 30px Arial;letter-spacing:-.04em;color:var(--ink)}
+.pier small{font-size:13px;margin-top:4px}
+.pier:before,.pier:after{content:"";position:absolute;width:6px;height:26%;top:14%;left:calc(var(--pier) - 21px);border-radius:2px;background:#b6c7ce}
+.pier:after{top:60%}
+.lane[aria-pressed=true]{background:#fff0c746;box-shadow:inset 0 0 0 2px #e7ac46}
+.lane[aria-pressed=true] .pier{background:#ffefcb;color:#805014;border-color:#e7ac46;box-shadow:inset 4px 0 #eca11f}
+.lane[aria-pressed=true] .pier b{color:#75450e}
+.lane[aria-pressed=true] .pier:after,.lane[aria-pressed=true] .pier:before{background:#dd9b28}
+.water{--u:calc(100% / 12)}
+.slot{position:absolute;inset-block:0;left:calc(4 * var(--u));width:calc(2 * var(--u));border-inline:1px dashed #c88c2aa3;background:#ffc76114}
+.boat{position:absolute;left:calc(var(--h) * var(--u));top:calc(var(--y) * 100% / 3);width:calc(3 * var(--u));height:68px;display:flex;justify-content:center;flex-direction:column;transform:translateY(-50%);transition:top var(--move),transform var(--move);color:white;background:var(--ink);border-radius:7px 24% 24% 7px / 7px 50% 50% 7px;box-shadow:0 4px 0 #0c405220;padding-left:clamp(28px,2.5vw,45px)}
+.boat.raised{transform:translateY(calc(-50% - 40px))}
+.boat b{font-size:17px;letter-spacing:.04em;margin-bottom:3px}
+.boat time{font:14px Consolas,monospace;white-space:nowrap}
+.boat:before{content:"";position:absolute;inset:6px;border:1px solid #fff3;border-radius:inherit}
+.boat:after{content:"";height:36px;width:7px;background:repeating-linear-gradient(#b9d1d7 0 2px,transparent 2px 5px);position:absolute;left:14px;opacity:.55}
+.boat svg{position:absolute;right:9%;width:15px;opacity:.6}
+.collision{position:absolute;height:100%;top:0;left:calc(var(--a) * var(--u));width:calc(var(--span) * var(--u));height:calc(100% / 3 - 80px);top:calc(var(--lane) * 100% / 3 + 40px);opacity:.8;transition:opacity .25s}
+#new{z-index:1;color:#57390a;background:var(--gold);border:1.5px solid #df9921;width:calc(var(--u)*2);padding:0 0 0 13px;box-shadow:0 4px 0 #e19b2126}
+#new:before{border-color:#663d001f}
+#new:after{display:none}
+#new time{font-size:13px;letter-spacing:-.02em}
+#new.low{transform:translateY(calc(-50% + 40px))}
+#new b{display:flex;gap:8px;align-items:center}
+#new b:after{content:"";border:1px solid currentColor;display:block;height:6px;width:6px;border-radius:50%}
+[data-state=blocked] .collision{opacity:1;background:repeating-linear-gradient(126deg,#c33923 0 3px,#ffad93 3px 7px)}
+[data-state=blocked] #new{background:#ffd2c4;color:#952f1b;border-color:#cf4b32}
+[data-state=blocked] .lane[aria-pressed=true]{box-shadow:inset 0 0 0 2px #d96552}
+[data-state=done] #new{background:var(--sea);color:white;border-color:#086e66;box-shadow:0 4px 0 #087b6c21}
+[data-state=done] #new:before{border-color:#fff4}
+[data-state=done] #new b:after{height:5px;width:10px;border-width:0 0 2px 2px;border-radius:0;transform:rotate(-45deg) translateY(-2px)}
+[data-state=done] .slot{opacity:0}
+[data-state=done] .lane[aria-pressed=true]{box-shadow:none;background:#ddf5ef55}
+[data-state=done] .lane[aria-pressed=true] .pier{box-shadow:inset 4px 0 var(--sea);background:#def5ef;color:var(--sea);border-color:#9cd6cc}
+[data-state=done] .lane[aria-pressed=true] .pier b{color:#11544f}
+[data-state=done] .lane[aria-pressed=true] .pier:before,[data-state=done] .lane[aria-pressed=true] .pier:after{background:var(--sea)}
+button:disabled{cursor:default}
+aside{display:flex;flex-direction:column}
+.vessel{background:radial-gradient(ellipse at 85% 70%,#24566b,transparent 80%),#102e42;color:white;flex:1;min-height:204px;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:24px 24px 0;overflow:hidden}
+.vessel:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#e3fcff0a 1px,transparent 1px),linear-gradient(90deg,#e3fcff0a 1px,transparent 1px);background-size:22px 22px}
+.flag{justify-content:space-between;font-size:14px;position:relative}
+.flag h2{font-size:28px;letter-spacing:.07em}
+.flag span{color:#ffcc68;display:flex;gap:8px;align-items:center}
+.flag span:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+[data-state=done] .flag span{color:#8cecd4}
+#art{width:calc(100% + 48px);margin:0 -24px;height:auto;position:relative}
+.form{padding:0 24px 24px}
+.meta{height:96px;border-bottom:1px dashed #c7d6dd;justify-content:space-between}
+.meta div{display:grid;gap:6px}
+.meta label{color:#5d7381;font-size:13px}
+.meta b{font:700 20px Arial}
+.meta b small{font:15px "Microsoft YaHei"}
+h3{font-size:16px;margin:22px 0 14px}
+.radio{gap:9px}
+.radio button{border:1px solid #c9d7dd;border-radius:8px;flex:1;padding:10px 0;font-weight:600}
+.radio button:hover{background:#f2f7f9}
+.radio button[aria-pressed=true]{background:#edf6f7;box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.radio button[disabled]:not([aria-pressed=true]){opacity:.45}
+#notice{margin:20px 0;border-radius:9px;height:103px;background:#fff7e3;color:#815311;padding:14px;display:flex;gap:9px;font-size:13px;line-height:1.65}
+#notice svg{width:19px;height:19px;flex:none;margin-top:2px}
+#notice p{white-space:pre-line}#notice strong{font-size:15px;display:block;margin-bottom:3px}
+[data-state=blocked] #notice{color:#ab3628;background:#ffede8}
+:is([data-state=free],[data-state=done]) #notice{background:#e1f5ef;color:#00695d}
+.action{background:var(--ink);color:white;justify-content:center;width:100%;border-radius:9px;gap:12px;font-weight:600;letter-spacing:.04em;font-size:16px;height:52px}
+.action:hover{background:#1e475e}
+.action svg{width:20px}
+[data-state=free] .action{background:var(--sea)}
+[data-state=free] .action:hover{background:#016e63}
+[data-state=done] .action{background:white;border:1px solid #adc3cc;color:var(--ink)}
+[data-state=done] .action:hover{background:#eff5f7}
+[hidden]{display:none!important}
+@media(max-width:1250px){main{width:97%;gap:14px}article{--pier:98px}.boat svg{display:none}.boat time,#new time{font-size:11px}#new{padding-left:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#conflict{display:none;color:#a53727;position:absolute;top:calc((var(--lane) + .5) * 100% / 3);left:calc(50% + 20px);transform:translateY(-50%);background:#ffede7;padding:9px 12px;border:1px solid #e5b1a5;border-radius:6px;font-size:14px;font-weight:bold;white-space:pre}
+#conflict:before{position:absolute;content:"";width:calc(var(--connector,0%) + 20px);height:1px;background:#dd725b;top:50%;right:100%}
+[data-state=blocked] #conflict{display:block}
+.lane{border-top:1px solid transparent}
+.boat b{font-size:18px}
+#new b:after{display:none}
+[data-state=done] #new b:after{display:block}
+#new time{font-size:14px}
+@media(max-width:1250px){#new time{font-size:11px}}
+</style>
+<header>
+<div><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path fill="#112f43" d="M2 15 21 7l19 8-5 14-14 6-14-6z"/><path fill="#f4af3b" d="M7 10V4l14-4 14 4v6L21 5Z"/><path fill="#fff" d="M20 13h2v20h-2zM0 25q4 0 9 3t12 3q7 0 12-3t9-3v17H0Z"/><path stroke="#018477" stroke-width="5" fill="none" d="M2 34q4 0 9 2.5t10 2q5 0 10-2t9-2.5"/></svg><h1>泊位调度</h1></div>
+<div><div class="stat">已排 <b id="count">3</b> 艘</div><div class="stat">待排 <b id="left">1</b> 艘</div></div>
+</header>
+<main>
+<article>
+<div class="flex"><div><h2>今日排期 <time>06:00 – 18:00</time></h2></div>
+<div class="key"><span><i></i>已排</span><span><i id="legend"></i><label id="pending">待排</label></span><span><i></i>时间冲突</span></div></div>
+<div class="scale"><span class="zone">泊位</span><div></div></div>
+<div id="port">
+<div class="water">
+<div class="slot"></div>
+<div class="collision"></div><div id="conflict"></div>
+<div class="boat" id="new" style="--h:4"><b>岚桥</b><time>10:00–12:00</time></div>
+</div></div>
+<div class="scale" aria-hidden="true"><span class="zone">时刻</span><div></div></div>
+</article>
+<aside>
+<div class="vessel"><div class="flag"><h2>岚桥</h2><span id="badge">待排</span></div>
+<svg id="art" viewBox="0 0 330 138" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<pattern id="rib" patternUnits="userSpaceOnUse" width="4" height="6"><path stroke="#142a3a" stroke-width="1.2" d="M2 0v6" opacity=".27"/></pattern>
+<g id="box"><rect width="47" height="20" rx="1"/><path fill="url(#rib)" d="M2 2h43v16H2z"/><path d="M1 19.5h45M1 1v18" stroke="#0003" fill="none"/><path d="M0 .5h47" stroke="#fff5"/></g>
+<g id="wave"><path d="M0 0h48m5 0h4m32 0h39m3 0h19m8 0h62m36 0h30m6 0h5m6 0h30M14 7h13m7 0h57m26 0h1m4 0h52m29 0h9m7 0h43m7 0h6m30 0h17" fill="none" stroke="#86cacc" stroke-width="1.1"/></g>
+</defs>
+<g opacity=".55" fill="none" stroke="#cde7e8" stroke-width=".85"><path d="M17 34h20m-10-10v20m242-28h16m-8-8v16m29 27h11m-5-6v12"/><path d="M10 106h310" stroke-dasharray="2 4"/></g>
+<path d="M200 31q5-1 10 4 4-6 10-7m6-7q3-1 6 2 3-4 7-4" fill="none" stroke="#d6eded" stroke-linecap="round" stroke-width="1.6"/>
+<g id="carrier">
+<path d="M57 81V35h10v46M75 36V8m-5 13h12M54 51V36m229 44V42m-6 12h6m-17 22 17-28" fill="none" stroke="#c6dfe6" stroke-width="1.6"/>
+<path fill="#fa8053" d="M75 9h13l-4 3 4 3H75zM283 42h-12v6h12zM45 58h11v17H45z"/>
+<path fill="#132c40" d="M45 57h11v5H45z"/>
+<path fill="#e4eee5" d="M41 85V71h14V52h-4V38h10v-8h25v8h9v14h-5v17h6v18z"/>
+<path fill="#8caab2" d="M54 52h36v4H54zM89 69h7v15h-7zM41 71h12v13H41z"/>
+<path fill="#173547" d="M55 42h6v6h-6zm9 0h6v6h-6zm9 0h6v6h-6zm9 0h9v6h-9zM60 61h5v5h-5zm9 0h5v5h-5zm9 0h6v5h-6z"/>
+<use href="#box" x="98" y="39" fill="#f2b64e"/><use href="#box" x="147" y="39" fill="#58b1a9"/>
+<use href="#box" x="98" y="61" fill="#54a1a4"/><use href="#box" x="147" y="61" fill="#eb744b"/><use href="#box" x="196" y="61" fill="#f6bd53"/>
+<path fill="#081e30" d="M25 81h226l12-11h43l-31 36H48L31 95Z"/><path fill="#ff8754" d="M36 98h246l-7 8H48z"/>
+<path stroke="#d9eee9" stroke-width="1.6" fill="none" d="M25 81h226l12-11h43M32 80v-5h9m221-5v-6h32v6"/>
+<path fill="#c2dedf" d="M49 88h5v2h-5zm8 0h5v2h-5zm8 0h5v2h-5zM270 80h12v2h-12z"/><path d="M122 90h110" stroke="#48788a" stroke-dasharray="2 4"/>
+</g><use href="#wave" y="106"/><use href="#wave" y="119" opacity=".44" x="-6"/>
+</svg>
+</div>
+<div class="form">
+<div class="meta"><div><label>靠泊时段</label><b>10:00 – 12:00</b></div><div><label>吨位</label><b>320 <small>吨</small></b></div></div>
+<h3 id="pick">选择泊位</h3>
+<div class="radio" role="group" aria-labelledby="pick"><button>1 号</button><button>2 号</button><button data-act="third">3 号</button></div>
+<div id="notice" role="status" aria-atomic="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="8.5"/><path id="sign" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong id="msg"></strong><p id="info"></p></div></div>
+<button class="action" aria-describedby="notice" data-act="assign"><span>确认排入</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+<button class="action" data-act="undo" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 2 2 7l5 5M3 7h9a5 5 0 0 1 0 10H8"/></svg>撤销排入</button>
+</div>
+</aside>
+</main>
+<script>
+const el=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),port=el('#port'),water=el('.water'),fresh=el('#new'),hatched=el('.collision'),assign=el('[data-act=assign]'),undo=el('[data-act=undo]'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const ships=[['北辰',8,11],['白鹭',9,12],['飞鱼',13,16]];
+const stamp=n=>String(n).padStart(2,'0');
+all('.scale div').forEach(e=>{for(let n=6;n<=18;n++)e.insertAdjacentHTML('beforeend','<span class="'+([10,12].includes(n)?'on':'')+'">'+stamp(n)+'<em></em></span>')});
+ships.forEach(([name,start,end],i)=>{
+const time=stamp(start)+':00–'+stamp(end)+':00';
+el('.water').insertAdjacentHTML('beforebegin','<button class="lane" aria-label="选择 '+(i+1)+' 号泊位，'+name+' '+time+'"><span class="pier"><b>0'+(i+1)+'</b><small>号泊位</small></span></button>');
+water.insertAdjacentHTML('beforeend','<div class="boat fixed" style="--h:'+(start-6)+';--y:'+(i+.5)+'"><b>'+name+'</b><time>'+time+'</time><svg viewBox="0 0 16 28" fill="none" stroke="white" stroke-width="1.5"><circle cx="7" cy="14" r="6"/><circle cx="7" cy="14" r="2.4"/><path d="M7 8v4m0 4v4m-6-6h4m4 0h4"/></svg></div>');
+});
+let at=0;
+function draw(i,state=i===2?'free':'pending'){
+at=i;document.body.dataset.state=state;
+let [name,start,end]=ships[i],done=state==='done',blocked=state==='blocked',has=start<12&&end>10;
+all('.lane,.radio button').forEach((b,k)=>{b.setAttribute('aria-pressed',k%3===at);b.disabled=done});
+all('.fixed').forEach((s,k)=>s.classList.toggle('raised',k===i&&has));
+fresh.style.setProperty('--y',i+.5);
+fresh.classList.toggle('low',has);
+hatched.style.setProperty('--lane',i);
+hatched.style.setProperty('--a',4);
+hatched.style.setProperty('--span',Math.max(0,end-10));
+hatched.hidden=!has;el('#conflict').style.setProperty('--lane',i);el('#conflict').style.setProperty('--connector',i===0?water.clientWidth/12+'px':'0px');el('#conflict').textContent='冲突  10:00–'+end+':00';
+el('#sign').setAttribute('d',has?'M10 5.5v5M10 14v.3':'M6 10l3 3 5-6');
+el('#msg').textContent=done?'已排入 3 号泊位':blocked?'无法排入 '+(i+1)+' 号泊位':has?'与'+name+'重叠 '+(end-10)+' 小时':'3 号泊位可用';
+el('#info').textContent=blocked?name+'占用 10:00–'+end+':00\n可改选 3 号泊位。':has?'岚桥 10:00 到港，'+name+' '+end+':00 离泊。':done?'岚桥 10:00 靠泊，12:00 离泊。':'13:00 飞鱼靠泊，间隔 1 小时。';
+el('#badge').textContent=done?'已排入':'待排';
+el('#count').textContent=done?4:3;
+el('#left').textContent=done?0:1;
+el('#legend').style.background=done?'var(--sea)':'';
+el('#pending').textContent=done?'新排入':'待排';
+el('#pick').textContent=done?'已选泊位':'选择泊位';
+assign.hidden=done;undo.hidden=!done;
+}
+function move(node,keys,time){node.getAnimations().filter(a=>!a.transitionProperty).forEach(a=>a.cancel());if(!reduced.matches)node.animate(keys,{duration:time,easing:'cubic-bezier(.2,.8,.24,1)'})}
+all('.lane,.radio button').forEach((b,k)=>b.onclick=()=>{draw(k%3);move(el('#notice'),[{opacity:.5,translate:'0 4px'},{opacity:1,translate:'0'}],290)});
+assign.onclick=()=>{
+if(at!==2){
+draw(at,'blocked');
+move(hatched,[{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0 0 0)'}],420);
+move(fresh,[{translate:'0 0'},{translate:'0 8px',offset:.3},{translate:'0 -3px',offset:.62},{translate:'0 0'}],410);
+move(el('#notice'),[{translate:'0 0'},{translate:'5px 0'},{translate:'-4px 0'},{translate:'0 0'}],360)
+}else{
+draw(2,'done');undo.focus({preventScroll:true});
+move(fresh,[{translate:'-15px 0',scale:'.94',boxShadow:'0 0 0 0 #007f7377'},{translate:'2px 0',scale:'1.015',boxShadow:'0 0 0 9px #007f7322',offset:.56},{translate:'0 0',scale:'1',boxShadow:'0 0 0 23px #007f7300'}],620);
+move(el('#carrier'),[{translate:'-8px 0'},{translate:'4px -3px'},{translate:'0 0'}],620)
+}};
+undo.onclick=()=>{draw(0);assign.focus({preventScroll:true})};
+draw(0);
+</script></html>

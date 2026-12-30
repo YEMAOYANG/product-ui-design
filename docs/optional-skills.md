@@ -1,8 +1,8 @@
 # 完整安装和专项维护 / Managing the suite
 
-从 2.0 开始，`install` 从发行包安装主技能和 30 个专项，`update` 从 GitHub 最新正式版更新整套内容。升级 1.x 时先解压 2.x 并重新运行安装。这里沿用旧文档路径，便于从旧版链接进入。完整用途见[中文清单](../README.zh-CN.md)，版本、许可和改动见[来源表](../THIRD_PARTY_NOTICES.md)及[机器可读目录](../tools/catalog.json)。
+v3 一次注册一个主技能。安装器核对 [30 份专项来源](../THIRD_PARTY_NOTICES.md)与[目录摘要](../tools/catalog.json)，将资料及许可安装到主技能 `specialists/<id>/`，入口正文改名为 `GUIDE.md`。升级请先从 v3 解压包运行 `install`。v2.8 更新器遇到新目录会在写入前停止。原先套件托管且未改动的副本会归档，有最初原件时予以恢复。v2 的单项安装与整套安装收据格式相同，若同时列在旧主技能清单中会按套件处理。操作前查看预览。
 
-Starting with 2.0, `install` uses the core and all 30 specialists in the extracted package. `update` refreshes the suite from the latest GitHub release. To migrate from 1.x, extract 2.x and run the new installer. This page keeps the old URL. See the [English guide](../README.md), [licenses and revisions](../THIRD_PARTY_NOTICES.md) and [catalog](../tools/catalog.json).
+Version 3 registers one skill and keeps all 30 guides and licenses under `specialists/<id>/`. Guide entry files become `GUIDE.md`. Migrate with `install` from the extracted v3 release. The v2.8 updater stops before writing. Retirement requires both the old suite list and a matching management receipt. A v2 standalone copy listed in that suite has the same receipt as a suite-managed copy. Check the preview. Restore preexisting originals from verified backups. Reconcile edits before continuing.
 
 ## 先检查再操作 / Inspect before applying
 
@@ -24,11 +24,11 @@ python3 tools/manage.py remove animate
 python3 tools/manage.py uninstall --dry-run
 ```
 
-- `doctor` 只读检查文件位置、托管版本和辅助能力。客户端是否允许加载仍需在新会话里核实。用 `--dry-run` 预查改动，确认目标正确后去掉该参数。`--local` 使用解压包离线更新。`add` 从本地包修复指定专项，`remove` 只移除该托管项。下次整套安装或更新会补齐。
+- `doctor` 只读检查文件位置、托管版本和辅助能力。客户端是否允许加载仍需在新会话里核实。用 `--dry-run` 预查改动，确认目标正确后去掉该参数。`--local` 使用解压包离线更新。仅需要全局独立入口时使用 `add`。显式安装会备份替换同名项，`remove` 恢复。v3 单独注册的专项单独维护，主技能的安装、更新和卸载都不会同步这些独立项。
 - 旧副本保留在 `~/.product-ui-design/backups/`。每批的 `paths.json` 记录原位置。同名覆盖会保留最初的原件，卸载时可恢复。额外重复项留在备份中。若要找回中间修改，请先核对路径，比较后单独取回需要的文件。删除备份会妨碍恢复。
 - 只有需要这些技能的阶段才读取相应说明。查看[任务分工](../skills/product-ui-design/references/design-orchestration.md)。安装器不运行第三方脚本，也不把它们的依赖写入业务项目。
 
-`doctor` reports file locations, managed versions and integrations. Verify actual activation in a fresh host session. Review `--dry-run` before applying. Use `--local` for offline updates. `add` repairs one specialist from the current package. `remove` removes its managed copy. The next complete install or update brings it back.
+`doctor` reports file locations, managed versions and integrations. Verify actual activation in a fresh host session. Review `--dry-run` before applying. Use `--local` for offline updates. Use `add` only for a separate global entry. It backs up and replaces matching copies. Use `remove` to restore. v3 standalone entries are maintained separately from the main install, update and uninstall.
 
 Each backup under `~/.product-ui-design/backups/` maps copies to their previous paths in `paths.json`. Keep the originals until uninstall, which restores the first replaced copy. Extra duplicates remain archived. Compare archived copies before recovering intermediate edits. The installer never executes third-party scripts or installs dependencies in product code. The [routing guide](../skills/product-ui-design/references/design-orchestration.md) explains when to consult each specialist.
 

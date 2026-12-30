@@ -1,3 +1,5 @@
+[三组原型盲测 · Nine interactive prototypes](../docs/benchmark-v3.md) · [离线对比画布 · Offline viewer](blind-v3/index.html)
+
 # 林间 · Linjian
 
 ![悬停切换白鹭与蕨叶，从手记进入地点再返回。Hover to switch illustrations, open a field site and return to the notes.](linjian/preview.gif)

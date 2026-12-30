@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导出分轨</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#262b2c;--coal:#121818;--orange:#fc6b32}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 45% -20%,#42464b,#282b30 65%,#21242a);color:var(--ink);font:15px 'Microsoft YaHei',system-ui,sans-serif}
+body:before,main:before{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.055;pointer-events:none;border-radius:inherit}
+main{width:min(740px,96vw);position:relative;isolation:isolate;border-radius:26px;background:linear-gradient(150deg,#f4f3ef,#deddd7 48%,#c6c5bf);padding:0 31px;box-shadow:inset 0 1px 1px 1px #ffffffe6,inset -2px -2px 3px #5b5c58a1,inset 0 0 0 4px #f6f6ef52,0 2px #aaaaa5,0 5px #858785,0 6px #555655,0 8px #1a1d20,0 13px 14px #0008,0 29px 50px #0004;translate:0 -5px}
+main:before{opacity:.05}
+header,.brand,.types,.spec,.track,.label,.reading,.controls,.key,button,.status{display:flex;align-items:center}
+header{height:85px;justify-content:space-between;padding:2px 24px 0 11px}
+h1{margin:0;font-size:24px;letter-spacing:.06em;line-height:1.2;text-shadow:0 1px 1px white}
+.brand{gap:14px}
+.logo{filter:drop-shadow(0 1px 0 #fff)}
+.status{font-size:14px;color:#3c4141;font-weight:600;line-height:1;letter-spacing:.03em;text-shadow:0 1px 1px #fff;gap:10px}
+.lamp{width:10px;height:10px;position:relative;background:radial-gradient(circle at 34% 25%,#fff,#c1caaf 24%,#6d836b 65%,#3e4e3f);border-radius:100%;box-shadow:0 0 0 1px #2c302a,0 1px 0 2px #fff7,0 -1px 1px 2px #999a95}
+.screw{position:absolute;display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:linear-gradient(145deg,#b1b3ad,#e6e6e1 80%);box-shadow:0 -1px 2px 1px #4a4b4880,0 1px 1px 1px #fff8,inset 0 0 3px #6567637a}
+.screw:before{content:"";width:6px;height:6px;clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%);background:linear-gradient(0deg,#858782,#343736)}
+.screw:nth-child(1){left:19px;top:19px}.screw:nth-child(2){right:19px;top:19px}.screw:nth-child(3){left:19px;bottom:20px;rotate:13deg}.screw:nth-child(4){right:19px;bottom:20px}
+.screen{padding:6px;background:linear-gradient(#303233,#636566 85%,#878883);border:1px solid #989995;box-shadow:0 1px 1px 1px #fff,0 -1px 1px 1px #808380,inset 0 1px 3px 1px #151a19;border-radius:18px;position:relative}
+.glass{background:linear-gradient(113deg,#1d2728,#101819 58%,#121a1c);padding:11px 20px;border-radius:13px;box-shadow:inset 0 2px 8px #0009,inset 0 0 0 1px #0c1112,0 1px 2px #151616;position:relative;isolation:isolate;color:#f1f6f6;overflow:hidden}
+.glass:before,.glass:after{content:"";position:absolute;inset:0;pointer-events:none}
+.glass:before{background:linear-gradient(122deg,#f8ffff09 12%,#e3f4fa03 38%,transparent 38.2%);z-index:2}
+.glass:after{background:repeating-linear-gradient(#030e1021 0 1px,transparent 1px 3px);opacity:.6}
+.track{height:73px;position:relative;gap:18px}
+.track+.track{border-top:1px solid #acc4c828}
+.label{width:94px;gap:12px;flex:none;font-weight:600;letter-spacing:.08em;font-size:16px}
+.label svg{height:28px;width:30px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 17%,transparent))}
+.plot{flex:1;height:100%;min-width:0;position:relative;background-image:linear-gradient(to right,#aac3c511 1px,transparent 1px);background-size:6.25% 100%;border-inline:1px solid #cfecf418}
+.plot:before,.plot:after{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#cbe6f22e 1px,transparent 1px);background-size:1.5625% 100%}
+.plot:after{top:auto;bottom:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.reading{width:68px;justify-content:center;color:#b9cacb;font-size:14px;gap:7px;white-space:nowrap;font-variant-numeric:tabular-nums;position:relative;flex:none}
+.reading:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px color-mix(in srgb,var(--accent) 50%,transparent)}
+.active .reading{font:600 18px Consolas,monospace;color:var(--accent);text-shadow:0 0 12px color-mix(in srgb,var(--accent) 34%,transparent)}
+.active .reading:before{display:none}
+.complete .reading{color:var(--accent);font-weight:600}
+.complete .reading:before{width:12px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);background:none;box-shadow:none;border-radius:0}
+.controls{height:112px;justify-content:space-between;padding:0 11px 3px 23px;gap:34px;position:relative}
+.types{gap:24px;text-shadow:0 1px 1px white}
+.spec{align-items:flex-start;flex-direction:column;gap:5px;font-size:12px;color:#565c5a}
+.spec+.spec{border-left:1px solid #0002;box-shadow:inset 1px 0 #fff9;padding-left:24px}
+.spec b{font:700 21px Arial;color:var(--ink);letter-spacing:.01em}
+.spec small{font:600 16px Arial}
+.grille{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:2px}
+.grille i{height:35px;width:4px;border-radius:5px;background:#474947;box-shadow:0 1.5px 0 #fff9,inset 1px 2px 2px #101314}
+.grille i:nth-child(1),.grille i:last-child{height:16px}
+.grille i:nth-child(2),.grille i:nth-last-child(2){height:27px}
+.key{padding:4px;background:linear-gradient(#4e4e49,#71695e);border-radius:14px;box-shadow:0 1px 1px 1px #fff9,inset 0 0 0 2px #2c2a25,inset 0 2px 2px 3px #252221}
+button{position:relative;justify-content:center;gap:13px;font:700 18px "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.055em;border:0;background:linear-gradient(#ff8652,#ff6f32 85%);border-radius:10px;padding:0 18px;width:215px;height:55px;color:#271c18;cursor:pointer;text-shadow:0 1px #ffab74;box-shadow:inset 0 1px 2px #ffd8a5,inset 0 -2px 2px #d04e20,0 4px #aa3a16,0 5px 4px #140a05ab;translate:0 -3px;transition:filter .2s,translate .11s,box-shadow .12s}
+button:hover{filter:brightness(1.065)}
+button:focus-visible{outline:3px solid #0777eb;outline-offset:7px}
+button:active,button[aria-disabled=true]{translate:0 0;box-shadow:inset 0 1px 2px #ffd8a5,inset 0 -1px 2px #be451c,0 1px #9a3717;filter:brightness(.95)}
+button[aria-disabled=true]{cursor:progress}
+button svg{width:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-state=working] .lamp{background:radial-gradient(circle at 38% 28%,#ffeed8,#ff9c4e 38%,#ea461b);box-shadow:0 0 0 1px #644c3b,0 0 9px #ff8742}
+[data-state=done] .lamp{background:radial-gradient(circle at 38% 28%,#fff,#82eda0 26%,#068968);box-shadow:0 0 0 1px #293934,0 0 8px #2cee87}
+@media(max-width:720px){main{width:96vw;padding-inline:14px}.track{gap:5px}.label{width:72px;gap:3px}.glass{padding-inline:8px}.grille{display:none}.key button{width:145px;padding:0 8px}.types{gap:8px}.spec+.spec{padding-left:8px}.controls{gap:10px;padding-inline:11px}header{padding:5px 18px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><main>
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<header><div class="brand">
+<svg class="logo" width="37" height="33" viewBox="0 0 37 33" aria-hidden="true"><path stroke="currentColor" stroke-width="3.2" fill="none" d="M0 16.5h20M6 16.5c10 0 7-12 15-12h1M6 16.5c10 0 7 12 15 12h1"/><path fill="#ee622e" d="M24 1h12v7H24zM24 13h12v7H24zM24 25h12v7H24z"/></svg><h1>导出分轨</h1></div>
+<div class="status" role="status" aria-atomic="true"><div class="lamp"></div><span id="state">3 轨就绪</span></div></header>
+<div class="screen"><div class="glass">
+<div class="track" style="--accent:#81edce"><div class="label"><svg viewBox="0 0 28 28"><rect x="9" y="2" width="10" height="16" rx="5"/><path d="M5 12v1a9 9 0 0 0 18 0v-1M14 22v4m-5 0h10M9 8h3m4 0h3M9 11h3m4 0h3"/></svg>人声</div><div class="plot"><canvas></canvas></div><div class="reading">就绪</div></div>
+<div class="track" style="--accent:#ffb86d"><div class="label"><svg viewBox="0 0 28 28"><path d="M17 9C14 6 11 7 10 10q0 2-3 2c-5 .5-6 6-3 10s9 5 11 0q0-4 3-4c3-1 4-4 1-7L25 5l-2-2z"/><circle cx="12" cy="15.5" r="2.2"/><path d="M15.5 12 20 7.7m-13 10 3 3m12-16-1.3-1.4m3 3 1.4 1.4"/></svg>吉他</div><div class="plot"><canvas></canvas></div><div class="reading">就绪</div></div>
+<div class="track" style="--accent:#b29aff"><div class="label"><svg viewBox="0 0 28 28"><path d="M3 12v9c0 5 22 5 22 0v-9M4 12l6 12 4-9 5 9 6-12M6 2l9 9m7-9-5 8"/><ellipse cx="14" cy="12" rx="11" ry="3" /></svg>鼓组</div><div class="plot"><canvas></canvas></div><div class="reading">就绪</div></div>
+</div></div>
+<div class="controls">
+<div class="types"><div class="spec">格式<b>WAV</b></div><div class="spec">采样率<b>48 <small>kHz</small></b></div></div>
+<div class="grille" aria-hidden="true"></div>
+<div class="key"><button data-act="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg><span id="text">开始导出</span></button></div>
+</div>
+</main>
+<script>
+const q=s=>document.querySelector(s),button=q('button'),state=q('#state'),label=q('#text'),icon=q('#icon'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let seed=284;
+const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+function texture(){
+const n=document.createElement('canvas');n.width=n.height=112;
+const ctx=n.getContext('2d'),d=ctx.createImageData(112,112);
+for(let j=0;j<d.data.length;j+=4){
+const z=rand()*255;
+d.data[j]=d.data[j+1]=d.data[j+2]=z;d.data[j+3]=255
+}
+ctx.putImageData(d,0,0);
+document.documentElement.style.setProperty('--grain','url('+n.toDataURL()+')')
+}
+texture();q('.grille').innerHTML='<i></i>'.repeat(14);
+let phase='ready',start=0,job=0,deadline;
+function waveform(k){
+return Array.from({length:214},(_,i)=>{
+let t=i/214,v;
+if(k===0){
+let a=Math.sin(20*t+Math.cos(t*24)*.5-.46);
+v=.04+.93*Math.pow(Math.abs(a),1.7)*(.52+.48*Math.abs(Math.cos(t*27+.18)))*(.39+.61*rand());
+}else if(k===1){
+let a=(i+3)%27;
+v=.075+.85*Math.exp(-a/16)*(.45+.55*rand())*(.71+.31*Math.sin(t*15+.3))+.13*rand();
+}else{
+let a=(i+10)%27,b=(i+3)%13,c=(i+18)%27;
+v=.035+(.8+.2*rand())*(.93*Math.exp(-a/2.7)+.32*Math.exp(-b/1.9)+.58*Math.exp(-c/1.72))+.055*rand()
+}
+return Math.min(1,v)*Math.min(1,(214-i)/5,(i+1)/4)
+})
+}
+const tracks=[...document.querySelectorAll('.track')].map((el,k)=>{
+const canvas=el.querySelector('canvas'),read=el.querySelector('.reading');
+canvas.width=1000;canvas.height=152;
+return {el,read,g:canvas.getContext('2d'),accent:el.style.getPropertyValue('--accent'),amp:waveform(k),delay:[0,95,190][k],time:[995,1140,1260][k],sparks:Array.from({length:17},()=>[rand(),rand()*2-1,rand()])}
+});
+function meter(track,p,t){
+const {g,accent,amp,sparks}=track,head=1000*p,running=phase==='working'&&p<1,fx=running&&!reduce.matches&&p>0;
+g.clearRect(0,0,1000,152);
+g.fillStyle=accent+'50';g.fillRect(0,75,1000,2);
+if(fx){
+let light=g.createLinearGradient(head-185,0,head+12,0);
+light.addColorStop(0,accent+'00');light.addColorStop(.92,accent+'55');light.addColorStop(1,accent+'00');g.fillStyle=light;g.fillRect(head-185,0,197,152)
+}
+g.fillStyle=accent;
+for(let i=0;i<amp.length;i++){
+const x=(i+.5)*1000/amp.length,d=head-x;
+let h=amp[i]*62,bend=fx?Math.exp(-d*d/3400):0;
+h=Math.min(68,2+h*(1+.5*bend)+6*bend);
+g.globalAlpha=running?(d>=0?1:.35):.92;
+g.fillRect(x-1.55,76-h,3.1,h*2)
+}
+g.globalAlpha=1;
+if(fx){
+g.save();g.fillStyle='#f6fffc';g.shadowBlur=14;g.shadowColor=accent;g.fillRect(head-1.8,4,3.6,144);
+for(let y of [0,152]){g.beginPath();g.moveTo(head-12,y);g.lineTo(head+12,y);g.lineTo(head,y===0?14:138);g.fill()}
+for(let [a,b,c] of sparks){
+let m=(t*.003+a)%1;
+g.globalAlpha=Math.sin(m*Math.PI);g.fillStyle=c>.75?'#ffffff':accent;g.fillRect(head-m*(110+c*68),76+b*(18+55*m),4+c*8,2+c*2)
+}g.restore()}
+}
+function mark(track,mode,text){
+track.el.classList.toggle('active',mode==='active');track.el.classList.toggle('complete',mode==='complete');
+if(track.read.textContent!==text)track.read.textContent=text
+}
+function finishTrack(track){
+if(track.el.classList.contains('complete'))return;
+mark(track,'complete','完成');meter(track,1,0);
+if(!reduce.matches)track.read.animate([{opacity:.25,translate:'-6px 0',scale:.83},{opacity:1,translate:'1px 0',scale:1.09,offset:.55},{scale:1,translate:'0 0'}],{duration:245})
+}
+function done(){
+if(phase!=='working')return;
+clearTimeout(deadline);cancelAnimationFrame(job);
+phase='done';document.body.dataset.state=phase;
+tracks.forEach(finishTrack);state.textContent='3 轨已导出';
+icon.setAttribute('d','M4 10a8 8 0 1 1 2 8M4 4v6h6');label.textContent='重新导出';button.setAttribute('aria-disabled','false');button.setAttribute('aria-busy','false');
+if(!reduce.matches)q('.lamp').animate([{scale:1.0},{scale:1.4},{scale:1}],{duration:265})
+}
+function tick(now){
+let elapsed=now-start,finished=0;
+for(const track of tracks){
+let u=Math.min(1,Math.max(0,(elapsed-track.delay)/track.time));
+if(u===1){finished++;finishTrack(track);continue}
+let p=u+.022*Math.sin(u*4*Math.PI);
+if(!reduce.matches){mark(track,'active',Math.floor(p*100)+'%');meter(track,p,elapsed)}
+else {let step=Math.floor(p*4)*25,text=step+'%';if(text!==track.read.textContent){mark(track,'active',text);meter(track,p,elapsed)}}
+}
+if(finished===3){done();return}
+let info=finished+' / 3 轨完成';if(state.textContent!==info)state.textContent=info;
+job=requestAnimationFrame(tick)
+}
+button.onclick=()=>{
+if(phase==='working')return;
+phase='working';document.body.dataset.state=phase;start=performance.now();
+button.setAttribute('aria-disabled','true');button.setAttribute('aria-busy','true');label.textContent='导出中';
+icon.setAttribute('d','M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4');
+tracks.forEach(track=>{for(const a of track.read.getAnimations())a.cancel();mark(track,'active','0%');meter(track,0,0)});
+tick(start);deadline=setTimeout(done,1500)
+};
+document.body.dataset.state=phase;
+tracks.forEach(t=>meter(t,0,0));
+</script></html>

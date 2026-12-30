@@ -8,11 +8,20 @@
 
 **先看高保真设计稿，亲手试用原型，再让 AI 按确认的版本开发。**
 
-Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品界面设计技能。你可以从一句需求开始，也可以给它现有项目、设计稿或一段录屏。主技能负责理解任务、找参考、定方向和验收，按需选用随包的 **30 个专项技能**。
+Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个入口负责设计、动效与验收，随包提供 **30 份内置专项指南**。日常精修可以直接看图解决，复杂任务再展开需要的资料。
 
-[让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
+[让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#内置的-30-份专项指南)
 
-**[v2.8.0 作品筛选与视觉创新](#v280-作品筛选与视觉创新)** · 74 个参考入口 · 原创布局与标志性特效 · [跨项目测试](docs/cross-project.md)
+**v3.0.0** · [三组盲测与九个可操作原型](docs/benchmark-v3.md) · [74 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
+
+**从 v1 或 v2 升级**　请先解压 [v3 发行包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)，使用其中的安装器执行一次 [安装与核验](INSTALL.md)。v2.8 的更新器会在写入前提示 `Missing companion catalog`。无需先卸载。
+
+## v3.0.0 如何减少工作量
+
+- **按需要投入。** 已有规范能解决的细节直接修。重新定方向时主动看国内外同类产品，用真实内容比较构图。探索新特效时主动看实播，复现指定效果时只追踪该版本。依据足够就停止检索。
+- **一次安装，一个入口。** 30 份专项及配套文件随主技能安装，按需读到具体章节。现有独立专项优先，默认不覆盖。详见[专项选择](skills/product-ui-design/references/design-orchestration.md)。
+- **把时间花在画面和操作上。** 无需凑参考数、双专项或填写 JSON。实图、原型、连续操作和必要的动效对照仍要检查。需要留存验证记录时可选 `static` 或 `focused`，旧版对照格式仍可用。示例网址不能充当真实来源。
+- **审稿节点不变。** 新建与重建先试用再确认，实施后对照同版设计稿和原型，复查最弱细节与关键操作。更新仍由用户发起。
 
 ## 能做什么
 
@@ -30,7 +39,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 ## 核心优势
 
-- **不用先替 AI 找灵感。** 即使只改一个控件，创意设计也会先看国内外同类产品的真实界面，再按交互方式找动效。AI 会附上参考链接，说明借鉴了什么、为什么适合当前任务。
+- **不用先替 AI 找灵感。** 涉及新方向时主动看国内外真实产品。即使只做一个独特效果，也会按动作找参考，说明哪些细节值得借鉴。纯静态任务不需要动效调研。
 - **从用户要完成的事决定布局。** 比较多条记录时对齐关键字段，排查单个故障时把状态、证据和操作放在一起。品牌站可以突出主视觉，高频后台优先让人看清变化、少走弯路。
 - **可以把动效带到另一套技术栈。** 从 Stringers、公开源码、演示或录屏核对具体版本，区分真实手势与演示脚本，保留跟手、回弹、遮挡和中断行为。你无需手抄站点的 AI 提示词。
 - **能查出开始和结束之间的偏差。** 用相同视口和数据对照定稿，按原型重走关键操作，检查动画中段、快速反向和失败恢复。修正后重测，说明剩余差异和未验证项。
@@ -44,7 +53,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 安装 https://github.com/YEMAOYANG/product-ui-design
 ```
 
-**给执行安装的 AI**　按 [INSTALL.md](INSTALL.md) 选择当前客户端，获取最新正式版，安装并核验 31 个技能。先备份再替换已有同名技能。仅 Codex 完整配置合并全局 UI 规则。
+**给执行安装的 AI**　按 [INSTALL.md](INSTALL.md) 选择目标客户端，使用新版安装包，核验 1 个主技能和 30 份内置指南。仅 Codex 完整配置合并全局 UI 规则。
 
 已有明确安装请求时，也可以只发仓库网址。安装需要目标电脑的终端和文件写入权限。安装后新开会话，直接试上面的例子，或在 Codex 里用 `$product-ui-design` 点名调用。更新由你手动发起。[Windows 和 macOS 安装步骤](#快速开始) · [更新与恢复](#维护去重与恢复)
 
@@ -97,6 +106,9 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 </details>
 
+<details>
+<summary>原有能力详解 · 作品筛选、跨页设计、艺术指导和偏好</summary>
+
 ## v2.8.0 作品筛选与视觉创新
 
 **把同一份内容排出不同的构图，再判断哪一版最有吸引力。** 比如为织物选样做对比，固定光线和比例，让拖动只改变两块布的可见面积。为雕塑做展示时，移动视角才能看到轮廓转折。选择特效的依据随产品改变。
@@ -106,7 +118,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 - **让特效表达产品特点。** 用真实对象、手势或数据驱动变化。比较去掉效果和强化关键一帧的表现，实测触发、中断、落点与减少动态。工作室成片可以启发节奏，跟手和恢复要在可操作版本核验。
 - **按需扩展。** 新增 7 个设计入口和 10 个创意特效入口，其中 8 个支持检索公开目录。Screenlane 已跳转至 [Page Flows](https://pageflows.com/)，旧名称仍可用于 `--site screenlane`，不重复计数。快速检索仍最多追加两个专项入口。
 
-完整原创与需要自主定方向的改版，用 [`--curate`](skills/product-ui-design/references/selection.md) 在已有记录里检查选材依据，跨页复验叠加 `--flow`。脚本能查缺项，审美需要看实图和操作。保留 30 个随包专项、先审稿再开发、按需维护 `DESIGN.md` 和手动更新。局部任务不扩展为整站审稿。
+需要结构化比较时，可选 [`--curate`](skills/product-ui-design/references/selection.md) 核对选材，跨页复盘可加 `--flow`。脚本只查缺项，质量需要看实图与实际操作。
 
 ## v2.7.0 布局与跨页设计
 
@@ -187,6 +199,8 @@ python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元
 
 </details>
 
+</details>
+
 ## 多源调研与跨端设计
 
 同样是“从列表进详情”，手机要考虑手指返回到一半松开，桌面要处理窗口变窄和键盘焦点。智能体先看真实入口与运行环境，再按任务选取参考。下面是可以直接交给它的需求。
@@ -200,7 +214,7 @@ python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元
 
 [平台设计指南](skills/product-ui-design/references/platform-design.md)还涵盖 React Native 和 Expo。只具备浏览器预览条件时，明确标出模拟范围和未做的真机检查。
 
-**如何选出有辨识度的方案。** 原创与机制迁移比较至少三个独立来源。Vue Bits 和 React Bits 同源，跨平台移植只计一次。每个选项说明借鉴或放弃的原因，选用的效果逐一实看。原创比较两三个不同构思，说明想改善的具体操作并在预览中复验。严格复现只追踪指定版本。
+**如何选出有辨识度的方案。** 比较有实质差异的解法。Vue Bits 和 React Bits 同源，移植只算一个来源。解释关键取舍，选用的效果逐一实看。原创方向未定时比较不同构思，严格复现只追踪指定版本。
 
 **如何发现“看起来差不多，操作起来不对”。** 从触发处追到组件、调用方、样式和动画控制器。静态分析标记依赖、关键行、时长、弹簧、渲染和清理逻辑，再核对实际参数和回放。实测轨迹增加按时长加权的平均绝对误差、最大区间速度误差和发生时段，可按属性设置 `velocity_tolerance`。没有样本时不报告还原率。
 
@@ -240,14 +254,14 @@ python3 -B scripts/motion_reference.py --source ./Card.vue --related ./timing.ts
 
 </details>
 
-## 任何规模的创意设计都先调研
+## 按任务选择设计深度
 
-“让这里好看一点”“切换有点生硬”“能做什么特效”都能启动下面的流程。你无需先找到一个案例，也无需知道动画名称。
+说出问题就可以开始，无需先找到一个案例或知道动画名称。下面按需要选择。
 
 1. **根据意图启动。** 新产品、整体重建、页面、局部美化和单组件特效都适用。单纯改错字、修已知缺陷或按现成规范补内容可直接处理。用户要求离线、只做静态、按定稿还原或仅评审时遵守范围。
-2. **分开调研业务、界面与动作。** 按用户目的和目标端找同类产品，按可见对象、触发方式和状态变化跨行业找交互。用中英文检索，实际看国内和海外各至少一个同类界面，比较至少三个独立来源的相关动效，实看至少一个，逐个播放或操作采用项。文案、目录、源码与单张截图不能证明看过动作。
-3. **应用专项技能。** 根据终端、阶段和问题实际调用至少一个设计专项与一个动效专项。如果宿主只提供技能文件，读取选中的完整指南并落实适用步骤。说明各自改变了哪项决定。
-4. **出图前检查。** 用[证据清单](skills/product-ui-design/references/design-evidence.md)查漏，简述参考链接、看到的细节和取舍。缺项先补，受限时明确说明。新建与整套重建仍须交付同版高保真稿和可交互原型，得到明确确认后才开发。局部任务按原委托交付。
+2. **针对问题调研。** 需要独立定方向时查看国内外产品的实际界面。特效探索可按对象、触发与状态变化跨行业找例子，逐个播放或操作采用项。目录、源码与单张截图不能证明看过动作。
+3. **补足具体判断。** 优先用项目材料与已有技能。按需从 `specialists/<id>/GUIDE.md` 取相关段落，避免重复读取。多元素编排、滚动性能、移动手势可以分别查。
+4. **看实图、说取舍。** 讲清影响决策的观察和限制。复杂复盘可选[检查记录](skills/product-ui-design/references/design-evidence.md)。新建与重建仍须交付同版高保真稿和原型，得到明确确认后才开发。
 5. **逐段复验和精修。** 预览与正式实现分别核对开始、中段、终点、层级遮挡、节奏、回弹、反向操作、连续触发和减少动态模式。以确认稿中的取舍和真实业务结果为准，修正后再测。
 
 | 你说 | 会先研究什么 | 怎样判断做对了 |
@@ -269,7 +283,7 @@ python3 -B scripts/motion_reference.py --source ./Card.vue --related ./timing.ts
 ```sh
 python3 -B scripts/find_stringers_skills.py chart data --category ui --online
 python3 -B scripts/find_motion.py "search morph" --online
-python3 -B scripts/route_skills.py component preview sequence --read
+python3 -B scripts/route_skills.py component preview --only interface-design --outline
 python3 -B scripts/check_design_evidence.py --stage design /path/to/brief.json
 python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 ```
@@ -339,15 +353,16 @@ python3 skills/product-ui-design/scripts/compare_screens.py demos/fidelity/appro
 <details>
 <summary>查看只读的专项选择示例</summary>
 
-可执行以下只读示例，查看“产品工作台、做原型、需要数据展示与编排动效”会推荐哪些专项。去掉 `--root companions` 时检查默认技能目录。返回的路径代表候选文件，是否启用以宿主为准。
+可执行以下只读示例，查看“产品工作台、做原型、需要数据展示与编排动效”会推荐哪些专项。去掉 `--root companions` 时检查默认技能目录与内置指南。返回的路径代表候选文件，是否启用以宿主为准。
 
 ```sh
 python3 skills/product-ui-design/scripts/route_skills.py product preview data motion sequence --root companions
+python3 skills/product-ui-design/scripts/route_skills.py component preview --only interface-design --section "One focal point per view" --root companions
 ```
 
 </details>
 
-## 随包的 30 个技能
+## 内置的 30 份专项指南
 
 这是选定并固定版本的专项集合。[查看每一项的提交号、出处与许可证](THIRD_PARTY_NOTICES.md)。主项目使用 [MIT](LICENSE)，每个上游目录保留自己的许可。GSAP 和 LottieFiles 条目提供设计与工程指导，运行时、付费插件或第三方服务仍需按项目情况配置。
 
@@ -402,7 +417,7 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 
 ## 快速开始
 
-**首次使用、从 1.x 迁移都请先下载并解压新版。** 保留整个目录。桌面启动器使用 Python 3.9+ 标准库，无需管理员权限。首次安装用本地文件，不联网下载其他技能，不运行附带的第三方脚本。安装器不会给业务项目添加 npm 包、图形引擎或在线服务。
+**首次安装与从 v1、v2 迁移都请先下载并解压 v3。** 保留整个目录。启动器使用 Python 3.9+ 标准库，离线安装无需管理员权限，不执行第三方脚本，不给项目添加依赖。
 
 | 在解压目录操作 | Windows | macOS |
 | --- | --- | --- |
@@ -410,9 +425,9 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 | 从 GitHub 最新正式版更新主技能和 30 个专项 | `update.cmd` | `update.command` |
 | 移走本套件的托管副本，恢复覆盖前的技能 | `uninstall.cmd` | `uninstall.command` |
 
-使用 Mac 时若无法直接打开，检查脚本后在解压目录运行 `sh install.command`。可将解压目录交给 Codex，要求它先检查安装脚本、执行安装并验证。旧版更新器只认识主技能，迁移时请使用 **2.0 或之后的启动器**。
+Mac 无法直接打开时，检查脚本后在解压目录运行 `sh install.command`。从 v2 迁移请用新版安装器，之后使用新版更新器。
 
-**已有同名技能会先备份再覆盖。** 适配旧版与版本号目录。先看清单可执行 `python3 tools/manage.py install --with-rules --dry-run`。Windows 下把 `python3` 换成 `py -3` 或 `python`。手动复制单独的 `SKILL.md` 不会装齐专项。请使用发行包里的安装器。
+安装前可运行 `python3 tools/manage.py install --with-rules --dry-run`。Windows 下把 `python3` 换成 `py -3` 或 `python`。只复制仓库主技能目录会缺少内置指南。
 
 ### 另外两个客户端
 
@@ -434,12 +449,12 @@ python3 tools/manage.py install --agent all --with-rules
 
 ## 维护、去重与恢复
 
-**手动更新。** 不创建计划任务，也不在后台检测或替换技能。解压新版后可运行 `python3 -B tools/manage.py update --agent codex --verify`。安装器保留已有个人规则。自行维护 Codex 规则时，对照[规则示例](examples/AGENTS.ui.md)合并多源调研与平台检查。
+**仅手动更新。** 不创建计划任务。用 v3 安装器运行 `python3 -B tools/manage.py update --agent codex --verify`。已有独立个人规则保持原样，若以前手写过旧流程，请对照[精简示例](examples/AGENTS.ui.md)核对。
 
 - **检查**　`python3 tools/manage.py doctor --agent all` 会检查核心与专项、六项外部能力、Pillow 和实际目录。安装前加 `--dry-run` 查看计划。
 - **更新**　`python3 tools/manage.py update --agent codex` 更新已安装套件。用 `--local` 从当前解压包离线更新。客户端选项同安装。要换管理器和启动器本身，请重新下载发行包。
-- **同名处理**　在用户目录核对名称与文件夹，兼容旧位置和版本号后缀。先把现有文件移到 `~/.product-ui-design/backups/`，再用固定版本覆盖。重复副本移出扫描范围，备份中的 `paths.json` 标示原位置。手动定制的同名文件也会备份替换，请先看预览。目录不匹配、链接、来源冲突或规则段被手改时会停止。不会触碰系统技能或无关目录。
+- **迁移与备份**　旧版托管且未修改的专项会移出全局目录，有旧原件就恢复。已独立安装的个人专项不受默认安装影响。同名主技能备份后替换。托管文件有本地修改时暂停。备份保存在 `~/.product-ui-design/backups/`，路径见批次中的 `paths.json`。
 - **卸载**　`python3 tools/manage.py uninstall --agent codex` 会移除受管版本并恢复最初接管的原件。重复项和中间备份保留在备份目录。卸载前发现用户改过技能会停止。规则段外的内容保留，已有个人规则不重复追加。
-- **修复单项**　`python3 tools/manage.py add animate` 或 `python3 tools/manage.py remove animate`。下一次完整安装或更新会补齐缺失项。更多细节请看[安装器说明](docs/optional-skills.md)。
+- **可选独立入口**　只有需要单独调用时才执行 `python3 tools/manage.py add animate`，用 `remove animate` 恢复。独立副本单独维护，不影响内置指南。详见[安装器说明](docs/optional-skills.md)。
 
 [开发验证](.github/workflows/test.yml) · 在仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。复现问题时请提供操作步骤、视口和脱敏截图。

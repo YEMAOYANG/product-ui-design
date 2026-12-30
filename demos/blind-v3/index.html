@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三组原型盲测 · Product UI Design</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeefec;color:#212622;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+header,section,footer,nav,.bar,.label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,section,footer{justify-content:space-between;padding:14px 2vw}header{background:#fff;border-bottom:1px solid #dadeda}
+strong{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.2px}
+strong svg{width:23px;fill:#254c3d}i{display:block;width:1px;background:#cdd3cd;height:16px}small{color:#606a62}
+nav,.bar{gap:4px}button,a{color:inherit;font:inherit;padding:7px 12px;border:0;background:transparent;border-radius:6px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{background:#e0e5e0}button[aria-pressed=true]{color:#fff;background:#244638}
+button:focus-visible,a:focus-visible{outline:3px solid #c47a15;outline-offset:2px}
+section{padding-bottom:4px}.note{color:#4a534c}main{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2vw;padding:0 2vw;justify-content:center}
+main.single{grid-template-columns:minmax(0,1fr)}
+article{width:100%;min-width:0;margin:auto;margin-top:0}.label{justify-content:space-between;height:46px}
+b{font-size:17px;font-variant-numeric:tabular-nums}b span{margin-left:10px;color:#3b624f;font-size:14px}
+.label button,.label a{font-size:13px;padding:4px 7px}a{text-decoration:underline;text-underline-offset:3px}
+.window{overflow:hidden;background:#fff;box-shadow:0 3px 18px #22362b12,0 0 0 1px #25342f20}
+iframe{display:block;border:0;transform-origin:0 0}footer{color:#536055;font-size:13px}
+@media(max-width:950px){main{grid-template-columns:minmax(0,1fr)}header,section,footer{padding-inline:4vw}main{padding-inline:4vw}header{gap:6px}button{font-size:13px;padding:6px 9px}}
+</style>
+<header>
+<strong><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M0 1h7v20H0zm10 0h6v20h-6zm9 0h7v20h-7z"/></svg>原型盲测 <small>Product UI Design</small></strong>
+<nav aria-label="选择题目"><button data-task="desk">01　泊位调度</button><button data-task="mobile">02　听野</button><button data-task="part">03　导出分轨</button></nav>
+<div class="bar"><button id="again">重置当前题</button><button id="show" aria-pressed="false">揭晓分组</button></div>
+</header>
+<section><div class="note" id="hint"></div><div class="bar" id="sizes"><button data-view="all">并排</button><i></i><button data-view="A">A</button><button data-view="B">B</button><button data-view="C">C</button></div></section>
+<main></main>
+<footer><span id="status" aria-live="polite"></span><a id="follow" hidden target="_blank" rel="noopener">打开精修复测 ↗</a><span>每题顺序独立 · 模拟数据与静音交互 · 请选择后再揭晓</span></footer>
+<script>
+const tasks={
+ desk:[1360,850,'先尝试排入 1 号泊位，查看冲突。改选 3 号，确认后再撤销。'],
+ mobile:[390,844,'播放「雨后竹林」，观察进度。收藏后暂停，再取消收藏。'],
+ part:[900,560,'导出三条分轨，观察处理过程和结束反馈，再导出一次。']
+};
+const key={desk:['v3.0.0','v2.8.0','原生 AI'],mobile:['原生 AI','v3.0.0','v2.8.0'],part:['v2.8.0','原生 AI','v3.0.0']};
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+let task='desk',mode='all',revealed=false;
+function layout(){
+ let [w,h]=tasks[task];
+ all('article').forEach((article,i)=>{
+   article.hidden=mode!=='all'&&article.dataset.name!==mode;
+   article.style.maxWidth=w+'px';
+   article.querySelector('b span').textContent=revealed?key[task][i]:'';
+   const k=Math.min(1,article.getBoundingClientRect().width/w);
+   if(k>0){
+     article.querySelector('.window').style.height=(h*k)+'px';
+     article.querySelector('iframe').style.transform='scale('+k+')';
+   }
+ });
+ for(let btn of all('[data-view]'))btn.setAttribute('aria-pressed',btn.dataset.view===mode);
+ for(let btn of all('[data-task]'))btn.setAttribute('aria-pressed',btn.dataset.task===task);
+ $('#show').setAttribute('aria-pressed',revealed);
+ $('#follow').hidden=!revealed||task==='part';
+ if(task!=='part')$('#follow').href='./refined-'+task+'.html';
+ $('#show').textContent=revealed?'隐藏分组':'揭晓分组';
+ $('#status').textContent=w+' × '+h+' px　·　点 A / B / C 放大，操作进度保留。';
+}
+function display(){
+ let [w,h,tip]=tasks[task];
+ $('#hint').textContent=tip;
+ $('main').innerHTML=[...'ABC'].map(letter=>{
+ const src='./'+task+'-'+letter+'.html';
+ return '<article data-name="'+letter+'"><div class="label"><b>'+letter+'<span></span></b><div><button data-reset="'+letter+'">重试</button><a target="_blank" rel="noopener" href="'+src+'">单独打开 ↗</a></div></div><div class="window"><iframe title="'+task+' '+letter+'" sandbox="allow-scripts" width="'+w+'" height="'+h+'" src="'+src+'"></iframe></div></article>';
+ }).join('');
+ layout();
+}
+function view(v){mode=v;$('main').classList.toggle('single',mode!=='all');layout()}
+document.addEventListener('click',e=>{
+ const {task:t,view:v,reset:r}=e.target.dataset;
+ if(t&&task!==t){task=t;mode='all';revealed=false;$('main').classList.remove('single');display()}
+ if(v)view(v);
+ if(r){const f=e.target.closest('article').querySelector('iframe');f.src=f.src}
+});
+$('#again').onclick=display;
+$('#show').onclick=()=>{revealed=!revealed;layout()};
+window.addEventListener('resize',layout);display();
+</script>
+</html>

@@ -1,5 +1,7 @@
 # 跨项目设计复验 / Cross-project review
 
+[v3 三组盲测、实图与交互原型 · Blind prototype comparison](benchmark-v3.md)
+
 [八组模拟任务](../tests/fixtures/art-direction/)用于检验不同产品的设计取舍。每份记录都含一套可行构思和一个换皮反例。其他解法只要符合任务，也可以通过。样例本身不提供实测结果。
 
 These eight simulated briefs exercise design decisions across products. Each file includes one possible direction and a counterexample. Judge alternative designs by the task outcomes. The fixtures contain no results from real devices or users.

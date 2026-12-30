@@ -16,7 +16,8 @@ from compare_directions import compare
 
 
 def sample():
-    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8")
+    # Exercise structural checks offline with non-reserved fixture hosts.
+    guide = (CORE / "references/design-evidence.md").read_text(encoding="utf-8").replace(".example/", "-fixture.dev/")
     base = json.loads(re.search(r"```json\n(.*?)\n```", guide, re.S)[1])
     extension = json.loads(re.search(r"```jsonc\n(.*?)\n```", guide, re.S)[1])
     base["review"].update(extension.pop("review"))

@@ -8,11 +8,20 @@ No installation required. Scrub the shared timeline or interact with the Web ver
 
 **Review the screens and try a working prototype before your agent changes the app.**
 
-Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Start with a product idea, an existing codebase, a design or a recording. The lead skill researches comparable products, chooses a design direction and checks the result. It draws on **30 bundled specialists** as needed.
+Product UI Design works with Codex, Claude Code and Google Antigravity. A single skill handles interface design, motion and review. It draws on **30 internal guides** when a decision needs specialist knowledge.
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**[New in v2.8.0](#v280-reference-selection-and-visual-direction)** · 74 reference destinations · Original layouts and signature effects · [Cross-project tests](docs/cross-project.md)
+**v3.0.0** · [Blind comparison and nine interactive prototypes](docs/benchmark-v3.md) · [74 reference destinations](#multi-source-research-and-platform-design) · [Cross-project checks](docs/cross-project.md)
+
+**Upgrading from v1 or v2?** Extract the [v3 release](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) and [install and verify](INSTALL.md) once with its installer. The v2.8 updater stops before writing with `Missing companion catalog`. Keep your current installation in place for migration.
+
+## How v3.0.0 reduces overhead
+
+- **Match effort to the decision.** Fix clear issues directly. Study products from China and other markets when choosing a direction. Watch relevant demos for new effects. For exact reproduction, follow the specified version. Stop searching once the choice is clear.
+- **One entry point.** The installer includes all 30 guides and their assets inside the skill. Existing standalone guides take priority. [Look up a single section](skills/product-ui-design/references/design-orchestration.md) when needed.
+- **Judge the rendered work.** Routine work has no research quotas, specialist minimum or JSON requirement. Review actual screens, interactions and relevant motion. Optional records support `static`, `focused` and legacy comparisons. Placeholder URLs no longer qualify as sources.
+- **Keep the approval boundary.** Try the preview before development. Compare the build to the approved version, refine its weakest detail and replay key actions. Updates remain manual.
 
 ## What you can ask for
 
@@ -30,7 +39,7 @@ Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Star
 
 ## Why use it
 
-- **Start without a mood board.** Even a creative change to one control starts with real interfaces from China and other markets. The agent looks for motion by interaction pattern, links to useful examples and explains which ideas fit the task.
+- **Start without a mood board.** For new directions, study comparable products in China and other markets. Even a single original effect warrants playback of relevant examples. Static tasks skip motion research.
 - **Design around decisions.** Align key fields when people compare records. Put status, evidence and actions together when they investigate a failure. A landing page can lead with a signature visual, while a busy dashboard makes changes easy to spot.
 - **Carry motion across platforms.** The agent checks the relevant version against available Stringers entries, public source, demos or recordings. It distinguishes gestures from scripted playback and tracks how the motion follows input, settles, overlaps and reverses. There’s no need to copy prompts from a gallery.
 - **Check what happens between frames.** The agent compares the build with the approved screens using the same viewport and data, then repeats the prototype flow. It tests transitions, rapid reversals and recovery, fixes discrepancies, retests and reports remaining differences and gaps.
@@ -46,7 +55,7 @@ Send this line to your agent on the computer where you want to install the skill
 Install https://github.com/YEMAOYANG/product-ui-design
 ```
 
-**For agents handling installation requests** · Follow [INSTALL.md](INSTALL.md) to select the current client, get the latest stable release and verify all 31 skills on disk. Back up matching skills before replacement. Only the full Codex setup merges global UI instructions.
+**For installation agents** · Follow [INSTALL.md](INSTALL.md) for the chosen client. Verify one skill and 30 internal guides. Only the full Codex setup merges global UI instructions.
 
 If you already asked for installation, the repository URL alone can be enough. The agent needs terminal and file access on the target computer. Start a fresh session and try a request above, or invoke `$product-ui-design` in Codex. You decide when to update. [Windows and macOS setup](#install) · [Updates and recovery](#updates-duplicate-cleanup-and-recovery)
 
@@ -99,6 +108,9 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 
 </details>
 
+<details>
+<summary>Reference selection, cross-screen design, art direction and preferences</summary>
+
 ## v2.8.0 Reference selection and visual direction
 
 **Try different compositions with the same material.** For a fabric comparison, hold scale and lighting steady and drag a divider to reveal the weave. For sculpture, moving the viewpoint reveals a change in silhouette. The right effect depends on what the viewer needs to see.
@@ -108,7 +120,7 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 - **Make the effect specific.** Drive a change with the actual object, gesture or data. Compare the still version against a more expressive peak. Replay interruptions, the final state and reduced motion. Study films for timing and use interactive examples to verify input behavior.
 - **Keep research focused.** Seven design and ten creative motion destinations join the catalog. Eight expose public listings that the script can search. Screenlane redirects to [Page Flows](https://pageflows.com/) and remains available as `--site screenlane`. Both count once. A quick pass still adds at most two specialty leads.
 
-For full creative work, [`--curate`](skills/product-ui-design/references/selection.md) checks the selection rationale in the existing record. Combine it with `--flow` for multi-state review. Inspect the rendered result to judge quality. The 30 bundled specialists, approval before development, project-level `DESIGN.md` and manual updates remain in place. Local tasks stay scoped.
+For structured comparisons, [`--curate`](skills/product-ui-design/references/selection.md) optionally checks the selection rationale. Add `--flow` for continuous review. Judge quality by inspecting and using the result.
 
 ## v2.7.0 Layout and cross-screen design
 
@@ -189,6 +201,8 @@ From the lead skill folder, use `python3 -B scripts/motion_reference.py --prompt
 
 </details>
 
+</details>
+
 ## Multi-source research and platform design
 
 A list-to-detail transition raises different questions on a phone and a desktop. Can someone cancel a swipe halfway through? Does keyboard focus survive a window resize? The agent checks the actual entry point and runtime before selecting references.
@@ -202,7 +216,7 @@ A list-to-detail transition raises different questions on a phone and a desktop.
 
 The [platform guide](skills/product-ui-design/references/platform-design.md) also covers React Native and Expo. A browser-only prototype explicitly identifies simulated interactions and outstanding device checks.
 
-**Choose a distinctive direction.** Original designs and adaptations compare at least three independent sources. Vue Bits and React Bits share an upstream and count once. The agent explains what to use or skip and replays every selected effect. For original work it explores two or three different approaches and tests the intended benefit in the preview. Strict reproduction follows only the specified variant.
+**Choose a distinctive direction.** Compare substantially different approaches. Vue Bits and React Bits share an upstream and count once. Replay each selected effect and explain key choices. For exact reproduction, follow the requested version.
 
 **Find differences you can feel.** Trace input through the caller, component, styles and animation controller. A static index locates dependencies and lines related to timing, springs, rendering and cleanup. Confirm effective values against playback. Measured tracks report time-weighted mean absolute error, peak interval velocity error and its time range. Use `velocity_tolerance` for a per-track threshold. There is no invented similarity percentage.
 
@@ -244,12 +258,12 @@ python3 -B scripts/motion_reference.py --source ./Card.vue --related ./timing.ts
 
 ## Creative design at any scale
 
-“Polish this area,” “The transition feels abrupt,” and “What effects would work here?” all start the workflow. You can describe the problem in your own words and leave reference discovery to the agent.
+Describe the problem in your own words. The agent picks the relevant steps and discovers examples as needed.
 
 1. **Start from intent.** New products, rebuilds, individual pages, local visual changes and single-component effects qualify. Typo corrections, known defects and straightforward reuse can stay small. Offline, static-only, approved-design and review-only requests retain their scope.
-2. **Separate the task, the visuals and the motion.** Look for comparable products by goal and device. Search across industries by visible object, trigger and state change. Search in Chinese and English, inspect at least one actual interface from China and one international counterpart, compare motion from at least three independent sources and replay at least one example and every selected effect. Copy, indexes, source code and stills cannot establish how an interaction moves.
-3. **Apply specialist guidance.** Use at least one visual and one motion specialist selected for the platform, stage and problem. When the host exposes only files, read each selected guide in full and apply the relevant steps. Explain what each changed.
-4. **Check before drawing.** Check the [evidence record](skills/product-ui-design/references/design-evidence.md), share useful links and describe observed details and trade-offs. Fill gaps and disclose restrictions. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before development. Local changes keep the requested scope.
+2. **Research with a purpose.** Review product screens from China and other markets when choosing a direction. For effects, search across industries by subject, trigger and change of state. Play every selected effect. A catalog, source file or still image cannot establish motion.
+3. **Resolve specific questions.** Start with project materials and suitable existing skills. Read the relevant part of `specialists/<id>/GUIDE.md` when needed. Choreography, performance and native gestures can each be studied independently.
+4. **Show what mattered.** Share key observations, links and limitations. A structured [record](skills/product-ui-design/references/design-evidence.md) is optional. New products and full rebuilds still require matching high-fidelity screens, a working prototype and explicit approval before development.
 5. **Replay and refine.** Test the preview and implementation separately. Compare start, middle, end, occlusion, timing, settling, rapid reversals and reduced motion. Check the approved design decisions and real task outcomes, then fix and retest.
 
 | Request | Research focus | What to verify |
@@ -271,7 +285,7 @@ Run these independent examples from the lead skill folder. On Windows use `py -3
 ```sh
 python3 -B scripts/find_stringers_skills.py chart data --category ui --online
 python3 -B scripts/find_motion.py "search morph" --online
-python3 -B scripts/route_skills.py component preview sequence --read
+python3 -B scripts/route_skills.py component preview --only interface-design --outline
 python3 -B scripts/check_design_evidence.py --stage design /path/to/brief.json
 python3 -B scripts/check_design_evidence.py --stage review /path/to/brief.json
 ```
@@ -345,6 +359,7 @@ This read-only example finds candidate files for a product preview with data, mo
 
 ```sh
 python3 skills/product-ui-design/scripts/route_skills.py product preview data motion sequence --root companions
+python3 skills/product-ui-design/scripts/route_skills.py component preview --only interface-design --section "One focal point per view" --root companions
 ```
 
 </details>
@@ -404,7 +419,7 @@ python3 skills/product-ui-design/scripts/route_skills.py product preview data mo
 
 ## Install
 
-Download and extract the [latest release](https://github.com/YEMAOYANG/product-ui-design/releases/latest). **Coming from 1.x? Use the new launchers once.** The old updater only knows about the lead skill. Keep the extracted folder for further updates. Launchers require **Python 3.9+** with the standard library. Installation works offline and needs no administrator privileges. It neither executes third-party scripts nor installs packages in your application.
+Download and extract the [latest release](https://github.com/YEMAOYANG/product-ui-design/releases/latest). Use the v3 installer for both fresh installs and migration from v1 or v2. Keep the extracted folder for future updates. Offline installation needs Python 3.9+ and the standard library. It runs no third-party scripts and installs no application dependencies.
 
 | In the extracted folder | Windows | macOS |
 | --- | --- | --- |
@@ -412,11 +427,11 @@ Download and extract the [latest release](https://github.com/YEMAOYANG/product-u
 | Refresh the managed set from the latest GitHub release | `update.cmd` | `update.command` |
 | Uninstall and restore previous copies | `uninstall.cmd` | `uninstall.command` |
 
-Double-click the relevant launcher. If macOS does not open the file, review the script and run `sh install.command` from Terminal. **Matching personal skills are backed up and replaced**, including custom versions. Preview with `python3 tools/manage.py install --with-rules --dry-run`. On Windows use `py -3` or `python` in place of `python3`.
+Double-click the relevant launcher. On macOS you can inspect and run `sh install.command` from Terminal. Preview with `python3 tools/manage.py install --with-rules --dry-run`. On Windows use `py -3` or `python`.
 
 ### Claude Code and Antigravity
 
-Choose one command. Every target gets the same 30 specialists and the lead skill. A standalone `SKILL.md` or a third-party installer that copies only the lead directory will not include the full collection.
+Choose the command for your client. Each receives one skill with 30 internal guides. Copying just the source skill directory omits the guides.
 
 ```sh
 python3 tools/manage.py install --agent claude
@@ -434,12 +449,12 @@ The CLI defaults to Codex. `--with-rules` is specific to Codex and respects a no
 
 ## Updates, duplicate cleanup and recovery
 
-**Updates are manual.** No scheduled jobs, background checks or automatic replacements. From the extracted release run `python3 -B tools/manage.py update --agent codex --verify`. The installer preserves existing personal instructions. For custom Codex rules, compare the [updated example](examples/AGENTS.ui.md) and merge the research and platform checks into your UI guidance.
+**Updates are manual.** No scheduled tasks or background checks. Use the v3 installer to run `python3 -B tools/manage.py update --agent codex --verify`. Personal instructions are preserved. If you previously pasted a custom workflow, compare it with the [shorter rules](examples/AGENTS.ui.md).
 
 - **Inspect.** `python3 tools/manage.py doctor --agent all` checks skill directories, the six external integrations and Pillow. Preview changes with `--dry-run`.
 - **Update.** `python3 tools/manage.py update --agent codex` fetches the latest stable suite. Use `--local` to apply a downloaded copy offline. Specify the original target when using another host. Download a fresh ZIP to update launchers and management code.
-- **Replace.** Recognized same-name folders in user skill roots are backed up before replacement. Versioned and legacy paths are supported. Redundant copies move outside discovery roots. Find their original locations in `paths.json` under `~/.product-ui-design/backups/`. Linked targets, name mismatches or edited managed instructions stop the operation. The installer does not update system skills.
+- **Migrate.** Unedited v2 managed specialists are retired and preexisting originals restored where available. Independent personal specialists are left alone. The installer backs up matching lead skills before replacing them and stops on local edits to managed files. See `paths.json` in each batch under `~/.product-ui-design/backups/`.
 - **Uninstall.** `python3 tools/manage.py uninstall --agent codex` restores the original copy if one existed before takeover. Redundant copies and intermediate backups stay archived. Edited skills stop uninstall. Existing personal rules and text outside the managed block are preserved.
-- **Repair an individual copy.** `python3 tools/manage.py add animate` and `python3 tools/manage.py remove animate` are available for maintenance. The next complete install or update restores missing companions. See [installer behavior](docs/optional-skills.md).
+- **Optional standalone entry.** Run `python3 tools/manage.py add animate` only when you need a separate entry. Use `remove animate` to restore it. Maintain standalone copies separately. See [installer behavior](docs/optional-skills.md).
 
 [CI](.github/workflows/test.yml) · Run `python3 -B -m unittest discover -s tests -v` from the repository root. Include reproduction steps and sanitized screenshots when reporting issues.

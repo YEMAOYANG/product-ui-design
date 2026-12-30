@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>听野 · 自然录音</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d2222;color:#fffcee;font:15px/1.4 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{background:var(--base);min-height:100dvh;max-width:520px;margin:auto;--base:#102f2d;--dim:#c2d5c9;--accent:#f6e7b4;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+header,.name,.controls,.time,.song,.place,.logo{display:flex;align-items:center}
+header{height:clamp(320px,calc(100dvh - 498px),510px);align-items:flex-start;position:relative;isolation:isolate;padding:max(23px,env(safe-area-inset-top)) 24px 0;justify-content:space-between}
+#scene{position:absolute;inset:0;width:100%;height:calc(100% + 106px);z-index:-2;pointer-events:none}
+.logo{font-size:21px;font-family:SimSun,serif;gap:8px;line-height:1.5;text-shadow:0 1px 5px #0007}
+.ind{font-size:13px;color:#e5e8d9;padding-top:5px;text-shadow:0 1px 3px black}.ind strong{font-size:16px;color:white}
+.name{position:relative;gap:12px;justify-content:space-between}.title{min-width:0}h1{font:600 35px/1.35 SimSun,"Songti SC",serif;margin:0 0 8px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.place{gap:6px;font-size:14px;color:var(--dim)}.place i{display:block;height:12px;border-right:1px solid #ffffff5c;margin:0 6px}
+button{display:grid;place-items:center;cursor:pointer;color:inherit;border:0;border-radius:50%;background:none;font:inherit;width:52px;height:52px;padding:0;transition:transform .14s ease-out;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.91)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section{padding:0 26px}.like{flex:none;border:1px solid #ffffff47;width:48px;height:48px}.like[aria-pressed=true]{color:#ffb39b;border-color:#ffb39b80}.like[aria-pressed=true] svg{fill:currentColor}.heart{position:relative}.heart small{position:absolute;top:54px;left:-8px;width:64px;text-align:center;font-size:12px;color:#ffc8b6}
+.wave{position:relative;margin-top:27px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.wave input{position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:pointer;margin:0;z-index:1}
+.wave:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}
+.wave i{width:2.5px;border-radius:3px;background:var(--dim);opacity:.64}.wave i.pulse{animation:signal .82s ease-in-out infinite alternate;animation-delay:var(--beat);opacity:.95}
+@keyframes signal{from{transform:scaleY(.85)}to{transform:scaleY(1.32);background:var(--accent)}}
+@media(prefers-reduced-motion: reduce){.wave i.pulse{animation:none}}
+.wave i.lit{background:var(--accent);opacity:1}
+#head{position:absolute;left:0;top:1px;height:54px;background:var(--accent);width:2px;box-shadow:0 0 0 1px var(--base);border-radius:2px}
+#head:before{content:'';position:absolute;left:-2px;top:-1px;width:6px;height:6px;border-radius:50%;background:inherit}
+.time{justify-content:space-between;color:var(--dim);margin-top:6px;font:14px/18px Consolas,monospace}.time span:first-child{color:var(--accent)}
+.controls{margin-top:18px;gap:31px;justify-content:center}.controls button:nth-child(2){background:#fcf6df;color:var(--base);width:78px;height:78px;box-shadow:0 3px 12px #0002}
+.more{margin:28px 26px 0;border-top:1px solid #ffffff30;padding:17px 0 0}.more h2{font-size:14px;font-weight:500;margin:0 0 7px;color:var(--dim)}
+.song{width:100%;height:66px;border-radius:8px;gap:14px;justify-content:flex-start;text-align:left}
+.song:active{transform:scale(.98)}.song:hover{background:#ffffff08}.song canvas{border-radius:9px;width:55px;height:48px}.song span{margin-left:auto;color:var(--dim);font:14px Consolas}.song b{font-weight:500;font-size:16px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song svg{color:var(--dim);margin-left:5px;margin-right:3px}
+#ripple{position:absolute;top:calc(66% + 70px);left:55%;height:1px;width:1px;transform:scaleY(.18);pointer-events:none;z-index:-1}
+#ripple i{position:absolute;left:-57px;top:-57px;width:114px;height:114px;border-radius:50%;border:2px solid #fff6bc;opacity:0;animation:spread 3.6s ease-out infinite;animation-play-state:paused}
+#drop{position:absolute;left:55%;height:8px;width:2px;border-radius:50%;background:#fff4c9;pointer-events:none;opacity:0;z-index:-1;top:calc(66% + 62px)}
+#drop{animation:drip 3.6s ease-in infinite paused}.running #drop{animation-play-state:running}
+@keyframes drip{0%,85%,100%{opacity:0;transform:translateY(-60px) scaleY(.65)}88%{opacity:.74}99%{opacity:.84;transform:translateY(0) scaleY(1)}}
+#ripple i:nth-child(2){animation-delay:.42s}#ripple i:nth-child(3){animation-delay:1.9s}
+.running #ripple i{animation-play-state:running}
+@keyframes spread{0%{transform:scale(.05);opacity:0}8%{opacity:.88}65%{opacity:.32}100%{transform:scale(1.55);opacity:0}}
+@media(prefers-reduced-motion:reduce){#ripple,#drop{display:none}button{transition:none!important;transform:none!important}}
+</style>
+<main>
+<header>
+<canvas id="scene" width="780" height="920"></canvas><span id="drop"></span><div id="ripple"><i></i><i></i><i></i></div>
+<strong class="logo"><svg viewBox="0 0 34 32" width="34" height="32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 15v6m5-10v14m5-19v24m5-17v13m5-9v5m5-6v3"/><path d="M17 12Q18 1 32 1Q29 13 17 12" fill="currentColor" stroke="none"/></svg>听野</strong>
+<div class="ind"><strong id="index">01</strong>　/　03</div>
+</header>
+<section>
+<div class="name">
+<div class="title"><h1 id="title">雨后竹林</h1><div class="place" id="place"></div></div>
+<div class="heart"><button class="like" aria-label="收藏" aria-pressed="false" data-act="save"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"><path d="M12 21C8 17.2 2 13.1 2 7.7C2 2.5 8.6 1.1 12 5.8C15.4 1.1 22 2.5 22 7.7C22 13.1 16 17.2 12 21Z"/></svg></button><small aria-live="polite"></small></div></div>
+<div class="wave"><input type="range" id="seek" min="0" value="0" aria-label="播放进度"><span id="head"></span></div>
+<div class="time"><span id="elapsed">00:00</span><span id="duration">04:38</span></div>
+<div class="controls"><button id="prev" aria-label="上一条"><svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M4 5Q4 4 5 4H6Q7 4 7 5V19Q7 20 6 20H5Q4 20 4 19ZM8 11L19 4Q21 3 21 5V19Q21 21 19 20L8 13Q7 12 8 11"/></svg></button>
+<button data-act="play" aria-label="播放"><svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor"><path id="symbol"/></svg></button>
+<button id="next" aria-label="下一条"><svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M20 5Q20 4 19 4H18Q17 4 17 5V19Q17 20 18 20H19Q20 20 20 19ZM16 11L5 4Q3 3 3 5V19Q3 21 5 20L16 13Q17 12 16 11"/></svg></button></div>
+</section>
+<div class="more"><h2>更多自然录音</h2><div id="list"></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),list=$('#list'),seek=$('#seek'),main=$('main'),save=$('.like'),play=$('[data-act=play]'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const tracks=[{name:'雨后竹林',length:278,base:'#102f2d',dim:'#bed4c8'},{name:'潮汐洞',length:134,base:'#122e3d',dim:'#bad2df'},{name:'风过芦荡',length:380,base:'#363025',dim:'#dfd7bf'}];
+const fmt=s=>[Math.floor(s/60),Math.floor(s)%60].map(n=>String(n).padStart(2,'0')).join(':');
+function rand(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296}
+function paint(canvas,index){
+const c=canvas.getContext('2d'),r=rand(3504+index),green=index===0,ocean=index===1,base=tracks[index].base,pi=Math.PI;
+c.setTransform(canvas.width/390,0,0,canvas.height/460,0,0);
+const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)},circle=(x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,2*pi);c.fill()},curve=(x,y,xx,yy,X,Y,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(xx,yy,X,Y);c.stroke()},
+grad=(top,bottom,stops)=>{let g=c.createLinearGradient(0,top,0,bottom);stops.forEach(([at,f])=>g.addColorStop(at,f));return g};
+rect(0,0,390,460,grad(0,260,[[0,green?'#275954':ocean?'#285679':'#845d48'],[.56,green?'#a9c7af':ocean?'#81bdce':'#f2be85'],[1,'#fff2c9']]));
+let light=c.createRadialGradient(213,156,15,213,156,181);light.addColorStop(0,'#ffde8ede');light.addColorStop(1,'#fff2cd00');rect(0,0,390,272,light);
+circle(215,150,39,39,'#fffcdd');
+for(let k=0;k<4;k++){
+let col=(green?['#a3b9a0','#7aa79a','#45847d','#27635c']:ocean?['#8bb1b5','#6595a4','#3c7e92','#234965']:['#d7a96e','#bd905e','#8d7455','#73573a'])[k];
+for(let x=0;x<=390;x++){let y=178+k*24+Math.sin(x/40+k*2.2)*10+Math.cos(x/16+k)*3+Math.sin(x/10)*2-(green?.30:.13)*Math.abs(x-220)+r()*3;
+if(ocean)y=205+13*k+Math.sin(x/37+k)*3-Math.max(0,Math.abs(x-200)-110)*.25;
+if(green&&k>0){let h=r()*12;rect(x,y-h,1,2+h,col);for(let l=0;l<4;l++)circle(x+r()*4,y-h+r()*4,1+r()*2,1+r()*3,col)}
+rect(x,y,1,280-y,col)}
+rect(0,180+k*19,390,52,grad(180+k*19,232+k*19,[[0,'#fbffdf00'],[1,'#fbffdf4e']]));
+}
+const water=green?'#629788':ocean?'#4ba0bb':'#c48e59';
+rect(0,258,390,202,grad(258,369,[[0,'#ecedcb'],[.11,water],[.43,green?'#366e65':ocean?'#236782':'#8a6743'],[1,base]]));
+c.save();c.beginPath();c.rect(0,258,390,202);c.clip();c.globalAlpha=.31;c.translate(0,516);c.scale(1,-1);c.drawImage(canvas,0,0,390,460);c.restore();
+for(let n=0;n<680;n++){
+let x=r()*390,y=258+r()*99;rect(x,y,2+Math.pow(r(),2)*40,.2+r()*.7,r()<.48?base+'38':'#fffcdd50')
+}
+for(let n=0;n<97;n++){let y=260+r()*78;rect(214+(r()-.5)*(y-240)-10,y,2+r()*22,.45+r()*.8,'#fff3ba99')}
+for(let n=0;n<4;n++){c.strokeStyle='#fff7b678';c.lineWidth=.65;c.beginPath();c.ellipse(215,303,11+n*10,2+n*1.75,0,0,2*pi);c.stroke()}
+function leaf(x,y,angle,L,w,f){c.save();c.translate(x,y);c.rotate(angle);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.48,-w,L,0);c.quadraticCurveTo(L*.36,w*.65,0,0);c.fillStyle=f;c.fill();c.restore()}
+function spray(x,y,side,size,col){
+let X=x+side*size,Y=y-size*(.12+r()*.58);curve(x,y,x+size*side*.69,Y-10,X,Y,col,.65+size/90);
+for(let i=0;i<6;i++){
+let u=.19+.81*i/5,xx=x+side*size*(u*1.38-.38*u*u),yy=y+(Y-y)*(2*u-u*u)-20*u*(1-u),dx=side*size*(.16+r()*.29),dy=size*(r()-.47)*.66;
+curve(xx,yy,xx+dx*.72,yy+dy,xx+dx,yy+dy+2,col,.8);
+for(let j=0;j<4;j++){
+let a=j*.18+.46;let angle=(j-1.2)*.51+dy/size+(r()-.5)*.4;
+leaf(xx+dx*a,yy+dy*a,side<0?pi-angle:angle,size*(.27+r()*.45),size*(.045+r()*.048),col)
+}
+}
+}
+function bamboo(x,y,W,tilt,col,branches){
+c.save();c.translate(x,y);c.rotate(tilt);
+let step=38+W*2;
+for(let start=0;start<450;start+=step){
+let w=W*(1-start*.00065);rect(-w/2,-start-step,w,step+1,col);
+rect(x<200?w*.27:-w*.48,-start-step,w*.19,step,'#cdf2ac22');rect(-w*.14,-start-step,w*.18,step,'#13332b26');
+rect(-w*.6,-start-step-1,w*1.2,3,col);rect(-w*.58,-start-step-1,w*1.15,1.1,'#d8efb459');
+if(branches&&r()>.33){let L=18+W*2.5+r()*20;let side=(x<200?1:-1)*(r()>.28?1:-1);if(start<110)L*=.48;spray(0,-start-step,side,L,col)}
+}c.restore()
+}
+if(green){
+for(let j=0;j<2;j++){
+let side=j?-1:1;
+for(let i=0;i<18;i++){
+let x=(j?390:0)+side*r()*142,tilt=side*(r()-.3)*.25;
+c.globalAlpha=.26+r()*.34;bamboo(x,264-15*r(),1+r()*4,tilt,'#1b5a4c',i%4===0)
+}
+c.globalAlpha=1;
+for(let i=0;i<8;i++){let x=(j?390:0)+side*r()*116;bamboo(x,295-r()*29,4+r()*8,side*(r()-.5)*.32,i%3?'#286051':'#194941',true)}
+for(let i=0;i<115;i++){
+let x=r()*160;circle((j?390:0)+side*x,296-x*.19+r()*8,2+r()*20,1+r()*6,r()<.6?'#1b4741':'#153d35')
+}
+}
+c.save();c.fillStyle=grad(91,304,[[0,'#fffac100'],[.34,'#fff8c81c'],[1,'#fff0cd00']]);for(let [x,w] of [[216,34],[260,14],[192,9]]){c.beginPath();c.moveTo(x,87);c.lineTo(x+w*.34,87);c.lineTo(x-150+w,304);c.lineTo(x-164,304);c.fill()}c.restore();
+bamboo(4,364,25,.19,'#0d312c',true);bamboo(69,301,14,.12,'#144038',true);bamboo(329,297,13,-.14,'#15473b',true);bamboo(380,369,24,-.127,'#0c2b2a',true);
+spray(67,100,1,60,'#11352e');spray(345,118,-1,63,'#153e36');spray(165,7,1,58,'#123c34');
+for(let n=0;n<42;n++){let x=r()*390,y=80+r()*226;circle(x,y,r()*1.15,.85,'#fff2b799')}
+}
+if(ocean){
+for(let x=0;x<390;x++){let y=25+Math.pow(Math.abs((x-188)/182),3)*220+8*Math.cos(x/14)+r()*7;rect(x,0,1,y,'#1b454f');rect(x,0,1,y*.8,'#193642')}
+for(let i=0;i<110;i++){let a=r();circle(r()<.5?18+a*108:380-a*77,256+65*(1-a)+r()*30,10+r()*32,20+r()*38,'#163644')}
+for(let i=0;i<4;i++){let y=271+i*20;curve(15,y-12,194,y+10,364,y-11,'#cce6e9b0',1.5)}
+}
+if(!green&&!ocean){
+for(let i=0;i<310;i++){let x=r()<.5?r()*170:300+r()*112,y=390,h=54+r()*(256-Math.min(x,390-x)*1.2),w=h*.24+24*r(),col=i%3?'#57432f':'#9a7943';curve(x,y,x+w*.22,y-h*.74,x+w,y-h,col,.7+r());leaf(x+w,y-h,-.8,18+r()*22,2+r()*6,r()<.44?'#eed29a':col)}
+}
+for(let j=0;j<2;j++){
+let s=j?-1:1,t=j?390:0;
+for(let i=0;i<44;i++){let x=r()*180;circle(t+x*s,370-.26*(180-x)+r()*32,19+r()*20,6+r()*22,base)}
+if(green)for(let i=0;i<19;i++){let x=r()*140;spray(t+x*s,360-.26*(155-x),s,16+r()*32,base)}
+}
+rect(0,0,390,460,grad(0,460,[[0,'#08252587'],[.20,'#08252500'],[.66,base+'00'],[.84,base+'f0'],[.94,base]]));
+const im=c.getImageData(0,0,canvas.width,canvas.height),d=im.data;
+for(let i=0;i<d.length;i+=4){let f=(r()-.5)*16*Math.min(1,Math.max(0,(.93-i/d.length)*7));for(let j=0;j<3;j++)d[i+j]+=f}c.putImageData(im,0,0)
+}
+let index=0,active=false,start=0,timer,current=tracks[0],bars=[];
+const icon='<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 18S3 12 3 8a7 7 0 0 1 14 0c0 4-7 10-7 10Z"/><circle cx="10" cy="8" r="2.4"/></svg>';
+function update(){
+let t=current.t||0,f=t/current.length;$('#elapsed').textContent=fmt(t);seek.value=t;seek.setAttribute('aria-valuetext',fmt(t)+' / '+fmt(current.length));$('#head').style.left=(100*f)+'%';bars.forEach((v,i)=>{v.classList.toggle('lit',i/bars.length<f);v.classList.toggle('pulse',active&&i/bars.length>=f&&i/bars.length<f+.066)})
+}
+function refresh(){
+main.classList.toggle('running',active);$('#drop').hidden=index!==0;play.setAttribute('aria-label',active?'暂停':'播放');$('#symbol').setAttribute('d',active?'M7 6Q7 4 9 4H11Q13 4 13 6V26Q13 28 11 28H9Q7 28 7 26ZM19 6Q19 4 21 4H23Q25 4 25 6V26Q25 28 23 28H21Q19 28 19 26Z':'M7 5Q7 2 10 3L28 14Q31 16 28 18L10 29Q7 30 7 27Z');
+save.setAttribute('aria-pressed',!!current.saved);save.setAttribute('aria-label',current.saved?'取消收藏':'收藏');$('.heart small').textContent=current.saved?'已收藏':'';
+}
+function tick(){
+if(!active)return;
+current.t=Math.min((performance.now()-start)/1000,current.length);
+if(current.t>=current.length){active=false;clearInterval(timer);refresh()}update()
+}
+function toggle(){
+if(active){tick();active=false;clearInterval(timer);update()}else{if(current.t>=current.length)current.t=0;start=performance.now()-1000*(current.t||0);active=true;timer=setInterval(tick,100);update()}refresh()
+}
+function select(n,listen){
+if(active)toggle();index=(n+3)%3;current=tracks[index];main.style.setProperty('--base',current.base);main.style.setProperty('--dim',current.dim);
+$('#index').textContent='0'+(index+1);$('#title').textContent=current.name;$('#title').title=current.name;$('#place').innerHTML=index?'自然录音　/　0'+(index+1):icon+'安吉<i></i>05:12 录制';
+paint($('#scene'),index);$('#duration').textContent=fmt(current.length);seek.max=current.length;
+bars.forEach(e=>e.remove());let r=rand(9876+index);bars=Array.from({length:78},(_,i)=>{let l=document.createElement('i');l.style.setProperty('--beat',-(i%4)*.29+'s');l.style.height=(4+(8+44*r())*(.24+.76*Math.abs(Math.sin(i*.155+index)*Math.cos(i*.068))))+'px';$('.wave').append(l);return l});
+list.replaceChildren();tracks.forEach((tr,i)=>{if(i===index)return;
+let el=document.createElement('button');el.className='song';el.innerHTML='<canvas width="165" height="144"></canvas><b>'+tr.name+'</b><span>'+fmt(tr.length)+'</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"><path d="M5 3v18l15-9z"/></svg>';el.setAttribute('aria-label','播放'+tr.name);el.onclick=()=>{select(i,true);play.focus({preventScroll:true});window.scrollTo(0,0)};list.append(el);paint(el.firstChild,i)});
+refresh();update();if(listen)toggle()
+}
+save.onclick=()=>{current.saved=!current.saved;refresh();const heart=save.firstChild;heart.getAnimations().forEach(a=>a.cancel());if(!reduce.matches)heart.animate([{scale:'.78'},{scale:current.saved?'1.23':'1.04'},{scale:'1'}],{duration:270,easing:'ease-out'})};
+seek.oninput=()=>{current.t=Number(seek.value);start=performance.now()-current.t*1000;update()};
+play.onclick=toggle;$('#prev').onclick=()=>select(index-1,active);$('#next').onclick=()=>select(index+1,active);select(0,false)
+</script></html>

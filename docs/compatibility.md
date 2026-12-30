@@ -1,8 +1,8 @@
 # 本地兼容性 / Local compatibility
 
-三种工具共用同一套技能。按[安装说明](../README.zh-CN.md)选择客户端，一次安装主技能和 30 个专项。下表以主技能为例列出个人目录和手动放置时的项目目录。只复制主技能会缺少专项。安装器只管理个人目录。客户端发现与实际运行仍需在对应环境验证。
+三种工具共用同一套技能。按[安装说明](../README.zh-CN.md)选择客户端，一次注册主技能，内含 30 份专项指南。下表以主技能为例列出个人目录和手动放置时的项目目录。只复制主技能会缺少专项。安装器只管理个人目录。客户端发现与实际运行仍需在对应环境验证。
 
-Use the [installer](../README.md) to deploy the core and all 30 specialists to the selected user profile. The table shows the core as an example. Project paths are for manual placement. Copying only the core omits the specialists. Verify discovery and execution in the intended host.
+Use the [installer](../README.md) to deploy one skill containing 30 guides to the selected user profile. The table shows the core as an example. Project paths are for manual placement. Copying only the core omits the specialists. Verify discovery and execution in the intended host.
 
 | 工具 / Host | 个人 / User | 项目 / Project | 手动使用 / Manual use |
 | --- | --- | --- | --- |

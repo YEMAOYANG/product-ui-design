@@ -44,8 +44,14 @@ def local_file(value, base):
     return None
 
 
+def placeholder(parsed):
+    host = (parsed.hostname or "").casefold().rstrip(".")
+    reserved = ("example", "test", "invalid", "example.org", "example.net", "example.com")
+    return any(host == domain or host.endswith("." + domain) for domain in reserved)
+
+
 def web_location(parsed):
-    return (parsed.scheme in ("https", "http") and parsed.hostname and parsed.username is None
+    return (parsed.scheme in ("https", "http") and parsed.hostname and parsed.username is None and not placeholder(parsed)
             and not re.search(r"[\s\\%]", parsed.netloc))
 
 
@@ -73,10 +79,10 @@ def source(value, base, *, moving=False):
 
 def skill_name(value, base):
     name = text(value)
-    if Path(name).name != "SKILL.md":
+    if Path(name).name not in ("SKILL.md", "GUIDE.md"):
         return ""
     path = local_file(name, base)
-    if not path or path.name != "SKILL.md":
+    if not path or path.name != Path(name).name:
         return ""
     with path.open(encoding="utf-8-sig") as f:
         header = re.match(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", f.read(16384), re.S)
@@ -284,6 +290,16 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
     if directed and mode == "strict":
         raise ValueError("Use the specified reference for strict recreation, without art direction")
 
+    # No profile means an explicitly requested legacy comparative audit.
+    profile = record.get("profile", "comparative")
+    if profile not in ("comparative", "static", "focused"):
+        raise ValueError("Use a comparative, static or focused profile")
+    comparative, static = profile == "comparative", profile == "static"
+    if static and (mode != "original" or flow or record.get("motion") or
+                   isinstance(review, dict) and any(k in review for k in
+                     ("checkpoints", "measurements", "reference", "replay", "interrupt", "timing"))):
+        raise ValueError("Do not use static records to audit motion or a flow")
+
     def rows(key):
         values = record.get(key, [])
         if not isinstance(values, list) or not all(isinstance(v, dict) for v in values):
@@ -317,11 +333,11 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
             gaps.append(f"{key} needs a cn/global visual source, not copy or search results")
         else:
             cases[region].add((text(case.get("product")).casefold(), ref))
-    if mode != "strict" and not any(p != q and a != b for p, a in cases["cn"] for q, b in cases["global"]):
+    if comparative and mode != "strict" and not any(p != q and a != b for p, a in cases["cn"] for q, b in cases["global"]):
         gaps.append("visual requires distinct cn and global products and sources")
 
     candidates, observed, used = [], set(), set()
-    if mode == "original":
+    if mode == "original" and not static:
         require(record, "motion", "innovation")
     for i, item in enumerate(rows("motion")):
         key = f"motion[{i}]"
@@ -349,10 +365,10 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
             if ref:
                 observed.add(ref)
     source_count = count_sources(candidates)
-    if mode != "strict" and source_count < 3:
+    if comparative and mode != "strict" and source_count < 3:
         gaps.append(f"motion needs three independent sources (found {source_count}). "
                     "Compare another project or document the specific limitation")
-    if not observed:
+    if not observed and not static:
         gaps.append("motion needs a selected candidate with seen observations")
 
     applied = set()
@@ -363,8 +379,8 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
                 name in ROLES[role] or (role == "motion" and name.startswith("gsap-"))):
             applied.add(role)
         else:
-            gaps.append(f"skills[{i}] needs a matching specialist SKILL.md and a concrete use")
-    for role in sorted(ROLES.keys() - applied):
+            gaps.append(f"skills[{i}] needs a matching SKILL.md or GUIDE.md and a concrete use")
+    for role in sorted(ROLES.keys() - applied) if comparative else ():
         gaps.append(f"skills missing applied {role} specialist")
 
     mismatch = False
@@ -390,8 +406,19 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
             require(param, f"fidelity.parameters[{i}]", "name reference target")
     if stage == "review":
         result = record.get("review", {})
-        sequence(result, "review")
-        require(result, "review", "target comparison replay reduced")
+        if not isinstance(result, dict):
+            raise ValueError("review must be an object")
+        if static or "image" in result:
+            from flow_board import screenshot
+            try:
+                screenshot(base, result.get("image"))
+            except (ValueError, OSError) as error:
+                gaps.append(f"review.image needs a local PNG/JPEG relative to the record: {error}")
+        if static:
+            require(result, "review", "target comparison")
+        else:
+            sequence(result, "review")
+            require(result, "review", "target comparison replay reduced")
         if (len(observed) > 1 or "reference" in result) and source(
                 result.get("reference"), base, moving=True) not in observed:
             gaps.append("review.reference must identify one observed motion source")
@@ -422,7 +449,7 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
                     gaps.append(f"review.checkpoints[{i}] lacks a verified match")
                 mismatch |= frame.get("matches") is False
         if result.get("matches") is not True:
-            gaps.append("review needs a verified match after comparing motion with its reference")
+            gaps.append("review needs a verified match after comparing the result with its target")
 
     if directed:
         mismatch |= check_direction(record, stage, base, observed, require, gaps)
@@ -438,7 +465,7 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
         status = "incomplete"
     else:
         status = "limited" if limits else "incomplete" if gaps else "complete"
-    return {"stage": stage, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
+    return {"stage": stage, "profile": profile, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
             "motion_sources": source_count, "art_direction_checked": directed, "flow_checked": flow,
             "selection_checked": curate,
             "scope": "Checks records and supplied measurements. Does not prove observation, fidelity or approval."}
