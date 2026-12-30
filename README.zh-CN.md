@@ -12,7 +12,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
 
-**[v2.7.0 布局与跨页设计](#v270-布局与跨页设计)** · 标志性特效 · 连续操作复验 · [跨项目测试](docs/cross-project.md)
+**[v2.8.0 作品筛选与视觉创新](#v280-作品筛选与视觉创新)** · 74 个参考入口 · 原创布局与标志性特效 · [跨项目测试](docs/cross-project.md)
 
 ## 能做什么
 
@@ -96,6 +96,17 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 5. **逐项[对稿与复验](skills/product-ui-design/references/design-scoring.md)。** 实施时按需增量维护 `DESIGN.md`。用相同数据、视口和主题对照画面，按原型重走流程，对照旧版核实业务结果。检查窄屏、键盘焦点、减少动态效果和性能。修正后重测原问题与相邻正常路径，分别说明通过、需精修、不通过和未验证项。
 
 </details>
+
+## v2.8.0 作品筛选与视觉创新
+
+**把同一份内容排出不同的构图，再判断哪一版最有吸引力。** 比如为织物选样做对比，固定光线和比例，让拖动只改变两块布的可见面积。为雕塑做展示时，移动视角才能看到轮廓转折。选择特效的依据随产品改变。
+
+- **挑作品。** 检索优先匹配操作对象和触发方式，同等相关性下轮换来源，合并常见跟踪链接。查看原作，去掉样机和宣传背景，比较两件解决同一问题的产品。说清借哪一点、舍弃哪一点。点赞和检索顺序不决定设计品质。
+- **看布局与细节。** 固定内容、屏幕尺寸和任务，比较不同的主体比例、阅读路径和疏密。缩小看重心，原尺寸看最弱的局部，精修后同尺寸对照。让第二屏、异常和完成状态也延续原有气质。
+- **让特效表达产品特点。** 用真实对象、手势或数据驱动变化。比较去掉效果和强化关键一帧的表现，实测触发、中断、落点与减少动态。工作室成片可以启发节奏，跟手和恢复要在可操作版本核验。
+- **按需扩展。** 新增 7 个设计入口和 10 个创意特效入口，其中 8 个支持检索公开目录。Screenlane 已跳转至 [Page Flows](https://pageflows.com/)，旧名称仍可用于 `--site screenlane`，不重复计数。快速检索仍最多追加两个专项入口。
+
+完整原创与需要自主定方向的改版，用 [`--curate`](skills/product-ui-design/references/selection.md) 在已有记录里检查选材依据，跨页复验叠加 `--flow`。脚本能查缺项，审美需要看实图和操作。保留 30 个随包专项、先审稿再开发、按需维护 `DESIGN.md` 和手动更新。局部任务不扩展为整站审稿。
 
 ## v2.7.0 布局与跨页设计
 
@@ -194,13 +205,18 @@ python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元
 **如何发现“看起来差不多，操作起来不对”。** 从触发处追到组件、调用方、样式和动画控制器。静态分析标记依赖、关键行、时长、弹簧、渲染和清理逻辑，再核对实际参数和回放。实测轨迹增加按时长加权的平均绝对误差、最大区间速度误差和发生时段，可按属性设置 `velocity_tolerance`。没有样本时不报告还原率。
 
 <details>
-<summary>查看 57 个参考入口和检索示例</summary>
+<summary>查看 74 个参考入口和检索示例</summary>
 
-按需检索 18 个公开索引、38 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
+按需检索 26 个公开索引、47 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
 
 | 任务 | 可读取公开索引 | 通过浏览工具查阅 |
 | --- | --- | --- |
 | 移动页面与流程 | — | [UI Notes](https://uinotes.com/)、[美叶](https://meiye.art/app/library)、[Gummble](https://gummble.com/)、[Mobbin](https://mobbin.com/)、[Page Flows](https://pageflows.com/)、[Refero](https://refero.design/) |
+| 作品与排版 | [Site of Sites](https://www.siteofsites.co/) | [Dribbble](https://dribbble.com/)、[Layers](https://layers.to/)、[SaaSFrame](https://www.saasframe.io/) |
+| 摄影、材质与艺术方向 | — | [Pinterest](https://www.pinterest.com/)、[Savee](https://savee.com/)、[Cosmos](https://www.cosmos.so/) |
+| 创意工作室与交互 | [Lusion](https://lusion.co/)、[Immersive Garden](https://immersive-g.com/)、[HOVERSTAT.ES](https://www.hoverstat.es/archive/) | [Active Theory](https://activetheory.net/)、[Unseen Studio](https://unseen.co/) |
+| 动态设计与片头 | [Motionographer](https://motionographer.com/)、[Art of the Title](https://www.artofthetitle.com/) | — |
+| 创意编程与着色器 | [Paper Shaders](https://shaders.paper.design/)、[p5.js](https://p5js.org/examples/) | [The Book of Shaders](https://thebookofshaders.com/examples/) |
 | 构图、创意与微交互 | — | [Devault](https://devault.design/)、[Inspora](https://www.inspora.design/)、[60fps](https://60fps.design/) |
 | 导航、行动区与图形 | — | [Navbar Gallery](https://www.navbar.gallery/)、[CTA Gallery](https://www.cta.gallery/)、[Icon Museum](https://icon.museum/)、[posts.design](https://posts.design/) |
 | 字符技法与作品展示 | — | [Devault ASCII](https://devault.design/ascii-art-generator/)、[Reelfolio](https://reelfolio.io/)、[Ultramock](https://www.ultramock.io/) |

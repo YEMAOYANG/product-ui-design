@@ -19,6 +19,7 @@ import site_indexes
 from source_identity import source_key
 
 DIRECT = (*search_catalogs.PROVIDERS, *site_indexes.PROVIDERS)
+ALIASES = {alias: key for key, info in SITES.items() for alias in info.get("aliases", ())}
 TARGETS = {
     "web": "motion vue-bits react-bits transitions aceternity",
     "vue": "vue-bits motion transitions aceternity",
@@ -63,6 +64,9 @@ GROUPS = (*OBJECTS, *PATTERNS,
     "交错 错峰 stagger staggered sequence", "弹簧 弹性 spring springs physics",
     "渐变 gradient gradients", "光标 鼠标 指针 cursor pointer mouse",
     "波浪 波纹 水波 wave waves ripple ripples", "光线 光束 beam beams lights rays",
+    "水面 水纹 water", "玻璃 玻璃折射 glass", "金属 金属光泽 metal metallic", "液态 液体 liquid",
+    "网点 半色调 halftone", "噪声 噪点 noise", "颗粒 grain", "纹理 texture", "烟雾 smoke",
+    "镜头 透镜 lens", "螺旋 spiral", "网格 grid mesh", "抖色 抖动着色 dithering", "边框 border",
     "火花 星光 spark sparks sparkles", "极光 aurora", "三维 空间 3d",
     "着色器 着色 shader shaders", "流体 液态 liquid fluid", "扭曲 distort distortion",
     "视差 parallax", "淡入 淡出 渐隐 fade opacity", "侧边栏 侧栏 sidebar",
@@ -173,6 +177,23 @@ def first_pass(target, stacks, focuses, sites):
 
 # Supplemental leads only. Never upload assets or treat a mockup as a product screen.
 SPECIALISTS = {
+    "saasframe": (r"企业工具|工作台|仪表盘|后台|定价页|\b(?:saas|dashboard|pricing|admin)\b", "SaaS UI", "screens"),
+    "art-of-the-title": (r"片头|动态字体|动态排版|\b(?:title sequence|kinetic type|kinetic typography)\b",
+                         "title sequence", "film"),
+    "motionographer": (r"动态设计|分镜|材质揭示|动态海报|\b(?:motion design|storyboard|motion graphics)\b",
+                       "motion design", "film"),
+    "hoverstates": (r"光标|悬停|鼠标跟随|实验性导航|\b(?:cursor|hover)\b", "interaction", "motion"),
+    "p5js": (r"生成艺术|创意编程|生成图形|粒子系统|\b(?:generative|creative coding|particle system|p5js)\b",
+             "interactive sketch", "technique"),
+    "book-of-shaders": (r"距离场|分形|噪声|\b(?:glsl|noise|sdf|fractal)\b", "shader", "technique"),
+    "paper-shaders": (r"着色器|纹理|噪声|半色调|抖色|水面|流体|液态|金属|玻璃|光影|\b(?:shaders?|noise|glass|liquid|dithering|iridescence)\b",
+                      "shader", "technique"),
+    "lusion": (r"三维|空间镜头|(?<![0-9a-z])3d(?![0-9a-z])|\bwebgl\b", "interactive 3D", "studio"),
+    "immersive-garden": (r"章节过渡|滚动叙事|沉浸式滚动|视差|\b(?:parallax|scrollytelling)\b",
+                         "scroll experience", "studio"),
+    "active-theory": (r"沉浸|空间导航|虚拟展|\b(?:immersive|spatial)\b", "interactive experience", "studio"),
+    "unseen": (r"实验交互|品牌动效|创意交互|\b(?:experimental interaction|brand motion)\b",
+               "interactive experiment", "studio"),
     "devault-ascii": (r"字符画|字符艺术|字符特效|字符动效|点阵艺术|\bascii\b", "ASCII art", "technique"),
     "ultramock": (r"样机|设备模型|样板机|\bmock[ -]?ups?\b", "device mockup", "presentation"),
     "reelfolio": (r"作品集视频|展示卷|展示短片|作品混剪|\b(?:show[ -]?reel|portfolio reel)s?\b",
@@ -184,6 +205,14 @@ SPECIALISTS = {
     "cta-gallery": (r"主行动|行动召唤|主按钮|购买按钮|转化|立即购买|注册按钮|\b(?:cta|call.to.action|buy button)\b",
                     "call to action", "component"),
     "60fps": (r"微交互|手势|跟手|转场|\b(?:micro[ -]?interactions?|gesture|60fps)\b", "interaction", "motion"),
+    "site-of-sites": (r"网站版式|网页布局|官网|落地页|\b(?:website|landing page)\b", "website", "inspiration"),
+    "savee": (r"摄影|光色|取景|摄影裁切|\b(?:photography|lighting|framing)\b", "photography", "inspiration"),
+    "pinterest": (r"情绪板|实物|印刷|空间装置|\b(?:mood[ -]?board|printmaking|installation)\b",
+                  "visual reference", "inspiration"),
+    "cosmos": (r"跨领域|艺术指导|视觉隐喻|形态探索|\b(?:art direction|visual metaphor)\b",
+               "art direction", "inspiration"),
+    "layers": (r"字体|字形|界面细节|视觉精修|\b(?:typography|typeface|visual craft)\b", "design", "inspiration"),
+    "dribbble": (r"组件细节|界面精美|视觉创意|界面美化|界面灵感|\b(?:ui concept|ui inspiration)\b", "UI", "inspiration"),
     "inspora": (r"灵感|艺术指导|风格|视觉探索|品牌识别|\b(?:logo|inspiration|art direction)\b",
                 "design", "inspiration"),
     "devault": (r"布局|排版|流程|整[体套]改版|跨页|重建|\b(?:redesign|layout|flow|typography)\b",
@@ -194,11 +223,19 @@ SPECIALISTS = {
 def specialists(query, target, focus):
     if target == "electron" and WINDOW.search(query):
         return []
+    # Treat mixed-language names such as SaaS后台 and 玻璃Shader as separate keywords.
+    query = re.sub(r"(?<=[一-鿿])(?=[a-zA-Z0-9])|(?<=[a-zA-Z0-9])(?=[一-鿿])", " ", query)
     picks = [key for key, (pattern, _, _) in SPECIALISTS.items() if re.search(pattern, query, re.I)]
+    if re.search(r"高级|精美|独特|有辨识度|有设计感|原创|AI\s*味|art direction", query, re.I):
+        if re.search(r"特效|动效|动画|motion|effects?", query, re.I):
+            picks.append("60fps" if target in MOBILE else "unseen")
+        picks.extend(("layers", "dribbble", "cosmos"))
     if target in MOBILE and not {"shader", "scroll"}.intersection(focus):
         picks.append("60fps")
     if "brand" in focus:
-        picks.append("inspora")
+        picks.extend(("inspora", "site-of-sites", "savee", "unseen"))
+    if "shader" in focus and ("brand" in focus or "scroll" in focus):
+        picks.extend(("paper-shaders", "lusion"))
     if {"product", "brand", "navigation"}.intersection(focus) or target in MOBILE:
         picks.append("devault")
     return unique(picks)
@@ -277,19 +314,43 @@ def saved(file):
     return data
 
 
+def _candidate_link(parts):
+    """Compare destinations without rewriting the actual demo link or its selectors."""
+    query = "&".join(p for p in parts.query.split("&")
+                     if not re.match(r"(?:utm_[^=]+|fbclid|gclid|msclkid)(?:=|$)", p, re.I))
+    return parts._replace(netloc=parts.netloc.lower().removesuffix(":443"), query=query)
+
+
+def _shortlist(best, limit):
+    """Rotate upstream projects within each level of relevance."""
+    rounds, ordered = {}, []
+    for (fit, score, *_), hit in sorted(best.values(), key=lambda p: p[0][:2], reverse=True):
+        group = (fit, hit["upstream"])
+        turn = rounds.get(group, 0)
+        rounds[group] = turn + 1
+        ordered.append((fit, -turn, score, hit))
+    return [p[-1] for p in sorted(ordered, key=lambda p: p[:3], reverse=True)[:limit]]
+
+
 def rank(rows, query, target, stacks, limit, *, literal=False):
     terms = features(query, GROUPS)
     direct = words(query) - STOP
     objects = features(query, OBJECTS)
     primary = {g for g in terms if g.startswith(("共享元素 ", "侧边栏 ", "标签页 ", "详情 ", "底部导航 "))}
     primary |= objects
+    if any(g.startswith("底部导航 ") for g in primary):
+        primary -= {g for g in primary if g.startswith("导航 ")}
+    # When a trigger is specified, an effect such as bounce alone does not match it.
+    triggers = {g for g in terms if g.startswith((
+        "手势 ", "切页 ", "点击 ", "返回 ", "拖动 ", "滑动 ", "滚动 ", "按压 ", "长按 ", "悬停 ", "光标 "))}
+    actions = triggers or {g for g in terms if g in PATTERNS or g.startswith(("折叠 ", "展开 ", "转场 "))}
     cn = {s[i:i+2] for s in re.findall("[一-鿿]+", query) for i in range(len(s)-1)}
     preferred = set(TARGETS[target].split())
     if target == "electron":
         preferred.update(n + "-bits" for n in ("vue", "react") if n in stacks)
     if literal:
         phrases = [v.strip().casefold() for v in re.findall(r"[一-鿿]+|[a-zA-Z0-9][a-zA-Z0-9 -]*", query)]
-    ranked = []
+    best = {}
     for row in rows:
         title, url, key = (row.get(k) for k in ("title", "url", "provider"))
         if not all(isinstance(s, str) and s.strip() for s in (title, url, key)):
@@ -302,20 +363,33 @@ def rank(rows, query, target, stacks, limit, *, literal=False):
         except ValueError:
             continue
         tags = row.get("tags", [])
-        labels = title + (" " + " ".join(t for t in tags if isinstance(t, str)) if isinstance(tags, list) else "")
+        labels = title
+        if isinstance(tags, list):
+            terms_for_match = [tag for tag in tags if isinstance(tag, str)]
+            if key == "stringers":
+                # Broad category slugs and runtime capabilities (Metal, Gesture) are not visible effects.
+                terms_for_match = [t for t in terms_for_match
+                                   if "_" not in t and t not in ("Metal", "Gesture", "Canvas")]
+            labels += " " + " ".join(terms_for_match)
         # A physical reference such as "railway switch" is not a UI toggle.
         # Keep its literal terms separate from UI synonym expansion.
-        if literal and not any(phrase in labels.casefold() for phrase in phrases):
-            continue
+        if literal:
+            clues = [p for p in phrases if p in labels.casefold()]
+            if not clues:
+                continue
         common = set() if literal else terms & features(labels, GROUPS)
-        exact = direct & words(labels)
-        score = 5 * len(common) + 3 * len(exact) + 2 * sum(s in title for s in cn)
+        tokens = words(labels)
+        exact = direct & tokens
+        pairs = {s for s in cn if s in title}
+        score = 5 * len(common) + 3 * len(exact) + 2 * len(pairs)
         if literal:
             # The literal match above can be a Chinese tag on an English title.
             score = max(1, score)
         description = row.get("description")
+        extra = set()
         if not literal and isinstance(description, str):
-            score += min(3, len((features(description, GROUPS) & terms) - common))
+            extra = (features(description, GROUPS) & terms) - common
+            score += min(3, len(extra))
         if not score:
             continue
         score += 5 * len(primary & common)
@@ -323,7 +397,7 @@ def rank(rows, query, target, stacks, limit, *, literal=False):
             score += 6
         if key in preferred:
             score += 3
-        if target in words(labels):
+        if target in tokens:
             score += 2
         hit = {k: row[k] for k in ("provider", "title", "url", "source", "stylesheet", "source_status",
                "demo", "video", "slug", "codes", "videos") if k in row}
@@ -331,18 +405,28 @@ def rank(rows, query, target, stacks, limit, *, literal=False):
             hit["tags"] = [v for v in tags if isinstance(v, str)]
         if isinstance(description, str):
             hit["description"] = description
-        hit.update(upstream=origin, observed=False)
+        if not literal:
+            # Report only words present in the catalog, never the full query or a quality score.
+            text = labels
+            if not (common or exact or pairs):
+                text, tokens = description, words(description)
+            related = {w for g in (common or extra) for w in g.split()
+                       if (w in tokens if w.isascii() else w in text)}
+            clues = sorted((exact | related) or pairs)
+        hit.update(upstream=origin, observed=False, matched_terms=[w for w in clues if len(w) <= 32][:6])
+        if key in SPECIALISTS:
+            hit["purpose"] = SPECIALISTS[key][2]
         if origin == "21st.dev" or key == "21st":
             hit["access"] = access("21st")
-        ranked.append((-score, hit))
-    ordered, more, seen, links = [], [], set(), set()
-    for _, row in sorted(ranked, key=lambda pair: pair[0]):
-        if row["url"] in links:
-            continue
-        links.add(row["url"])
-        (more if row["upstream"] in seen else ordered).append(row)
-        seen.add(row["upstream"])
-    return (ordered + more)[:limit]
+        # A new upstream alone should not displace a matching control and gesture.
+        fit = (bool(primary & common), bool(objects & common), bool(actions & common),
+               bool(common or exact or pairs or literal))
+        link = _candidate_link(parts)
+        pointers = sum(bool(hit.get(k)) for k in ("demo", "video", "videos", "source", "codes"))
+        priority = (fit, score, pointers, link.query == parts.query)
+        if link not in best or priority > best[link][0]:
+            best[link] = (priority, hit)
+    return _shortlist(best, limit)
 
 
 def clue(value):
@@ -386,7 +470,7 @@ def main():
                         help="public terms for a cross-domain object, graphic or process, repeatable")
     parser.add_argument("--mode", choices=("original", "adapt", "strict"), default="original")
     parser.add_argument("--limit", type=int, default=9)
-    parser.add_argument("--site", choices=sorted(SITES), action="append")
+    parser.add_argument("--site", choices=sorted(set(SITES) | set(ALIASES)), action="append")
     parser.add_argument("--list", action="store_true", help="list public entry points and access methods")
     parser.add_argument("--quick", action="store_true",
                         help="start with priority sources only. Explicit --site choices take precedence")
@@ -396,6 +480,8 @@ def main():
     args = parser.parse_args()
     if args.list:
         return {k: dict(v, access=access(k)) for k, v in SITES.items()}
+    if args.site:
+        args.site = unique(ALIASES.get(k, k) for k in args.site)
     query = " ".join(args.query).strip()
     if not query or not 1 <= args.limit <= 40:
         parser.error("Provide a query and --limit 1..40")
@@ -415,6 +501,7 @@ def main():
     starter = first_pass(target, stacks, focus, sites)
     if extras:
         starter["specialists"] = unique(extras)[:2]
+        notes.append("Open the original work. Separate product screens, visual studies and films from tested input.")
     if args.quick and not args.site:
         shortlist = unique(k for group in starter.values() for k in group)
         sites = shortlist + (["21st"] if "21st" in sites else [])
@@ -453,7 +540,8 @@ def main():
         rows, stats = indexes([k for k in sites if k in DIRECT])
     if args.file:
         rows = [r for file in args.file for r in saved(file)
-                if not args.site or r.get("provider") in sites]
+                if not args.site or (isinstance(r.get("provider"), str)
+                                     and ALIASES.get(r["provider"], r["provider"]) in sites)]
     hits = rank(rows, query, target, stacks, args.limit)
     n = len({hit["upstream"] for hit in hits})
     if n < 3:

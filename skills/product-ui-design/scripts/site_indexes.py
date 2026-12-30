@@ -17,6 +17,17 @@ MAPS = {
     "gsap": ("/sitemap-docs.xml", r"/docs/v3/(?:Plugins|Eases|GSAP)/[a-zA-Z0-9./()-]+"),
 }
 PAGES = {
+    "site-of-sites": r"/websites/[\w.-]+",
+    "lusion": r"/projects/[\w-]+",
+    "immersive-garden": r"/projects/[\w-]+",
+    "hoverstates": r"/features/[\w-]+",
+    "art-of-the-title": r"/title/[\w-]+",
+    "motionographer": r"/(?:news|quickie|20\d\d/\d\d/\d\d)/[\w-]+",
+    "p5js": r"/examples/[\w-]+",
+    # Paper lists its shaders one level below the root alongside general navigation.
+    "paper-shaders": (r"/(?:[\w-]+-)?(?:texture|glass|water|dithering|dots|cmyk|distortion|heatmap|metal|"
+                      r"smoke|gradient|orbit|grid|warp|spiral|swirl|waves|noise|voronoi|border|metaballs|"
+                      r"panels|ring|rays)"),
     "transitions": r"/transitions/[\w-]+",
     "framer": r"/marketplace/components/[\w-]+",
     "codrops": r"/Demos/[\w-]+",
@@ -61,6 +72,12 @@ class Cards(HTMLParser):
         if tag == "a":
             self.current = listing(self.key, attr.get("href") or "", PAGES[self.key])
             self.text = []
+        if self.key == "p5js" and tag == "astro-island":
+            # Astro serializes links in props. Read relative example routes only, never run page code.
+            for path in re.findall(r'"(/examples/[\w-]+/)"', attr.get("props") or ""):
+                row = listing(self.key, path, PAGES[self.key])
+                if row:
+                    self.rows.setdefault(row["url"], row)
 
     def handle_data(self, data):
         if self.current and self.key in ("uisdc", "mastergo"):

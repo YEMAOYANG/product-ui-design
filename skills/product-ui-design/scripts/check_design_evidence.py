@@ -181,6 +181,50 @@ def check_direction(record, stage, base, observed, require, gaps):
     return False
 
 
+def check_selection(record, base, require, gaps):
+    """Bind design choices to two inspected products. Keep aesthetic judgment with the reviewer."""
+    selection = record.get("art_direction", {}).get("selection", {})
+    if not isinstance(selection, dict):
+        raise ValueError("art_direction.selection must be an object")
+    fields = ("why", "leave", "craft", "peak")
+    require(selection, "art_direction.selection", " ".join(fields))
+    answers = [" ".join(text(selection.get(k)).casefold().split()) for k in fields]
+    if all(answers) and len(set(answers)) != len(fields):
+        gaps.append("art_direction.selection needs different observations for layout, omission, craft and peak")
+
+    cases = record.get("visual", [])
+    choices = []
+    for role in ("lead", "contrast"):
+        index = selection.get(role)
+        if type(index) is not int or not 1 <= index <= len(cases):
+            gaps.append(f"art_direction.selection.{role} must point to a visual entry, starting at 1")
+            continue
+        row = cases[index - 1]
+        if ("observed" in row and row["observed"] is not True) or row.get("purpose") in (
+                "presentation", "film", "inspiration", "technique", "studio"):
+            gaps.append(f"visual[{index - 1}] needs an inspected product screen for {role}")
+        choices.append((text(row.get("product")).casefold(), source(row.get("source"), base)))
+    if len(choices) == 2 and any(a == b for a, b in zip(*choices)):
+        gaps.append("art_direction.selection needs different products and visual sources")
+
+
+def review_block(review, key, fields, require, gaps):
+    item = review.get(key, {})
+    if not isinstance(item, dict):
+        raise ValueError(f"review.{key} must be an object")
+    require(item, f"review.{key}", fields)
+    return failed(item, f"review.{key}", gaps)
+
+
+def failed(item, label, gaps):
+    if "matches" in item and not isinstance(item["matches"], bool):
+        raise ValueError(f"{label}.matches must be a boolean")
+    if item.get("matches") is False:
+        gaps.append(f"{label} needs revision and a replay")
+        return True
+    return False
+
+
 def check_flow(review, require, gaps):
     """Check a rendering critique and a replay record, never judge taste from strings."""
     states = review.get("flow", [])
@@ -193,14 +237,6 @@ def check_flow(review, require, gaps):
     interactions = set()
     mismatch = False
 
-    def failed(item, label):
-        if "matches" in item and not isinstance(item["matches"], bool):
-            raise ValueError(f"{label}.matches must be a boolean")
-        if item.get("matches") is False:
-            gaps.append(f"{label} needs revision and a replay")
-            return True
-        return False
-
     for i, row in enumerate(states):
         label = f"review.flow[{i}]"
         if row.get("role") not in FLOW_ROLES:
@@ -208,7 +244,7 @@ def check_flow(review, require, gaps):
         roles.add(row["role"])
         require(row, label, "layout focus motion action result")
         interactions.add((text(row.get("action")), text(row.get("result"))))
-        mismatch |= failed(row, label)
+        mismatch |= failed(row, label, gaps)
     if len(states) > 1 and len(interactions) == 1:
         gaps.append("review.flow needs distinct actions or outcomes")
     for role in FLOW_ROLES:
@@ -217,20 +253,14 @@ def check_flow(review, require, gaps):
         if role not in roles and not text(omitted.get(role)):
             gaps.append(f"review.flow missing {role}")
 
-    for key, fields in (("visual", "composition craft effect continuity critique"),
-                        ("chain", "first next outcome fallback")):
-        item = review.get(key, {})
-        if not isinstance(item, dict):
-            raise ValueError(f"review.{key} must be an object")
-        require(item, f"review.{key}", fields)
-        mismatch |= failed(item, f"review.{key}")
+    mismatch |= review_block(review, "chain", "first next outcome fallback", require, gaps)
     chain = review.get("chain", {})
     if chain and len({text(chain.get(k)) for k in ("first", "next", "outcome")}) < 3:
         gaps.append("review.chain needs the prior state, a distinct next action and its outcome")
     return mismatch
 
 
-def check(record, stage="design", base=None, mode=None, art_direction=False, flow=False):
+def check(record, stage="design", base=None, mode=None, art_direction=False, flow=False, curate=False):
     if not isinstance(record, dict) or stage not in ("design", "review"):
         raise ValueError("Expected a JSON object and a design or review stage")
     base = Path.cwd() if base is None else Path(base)
@@ -248,7 +278,9 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
         raise ValueError("--flow requires --stage review")
     review = record.get("review")
     flow = flow or (stage == "review" and isinstance(review, dict) and "flow" in review)
-    directed = flow or art_direction or "art_direction" in record
+    art = record.get("art_direction")
+    curate = curate or (isinstance(art, dict) and "selection" in art)
+    directed = curate or flow or art_direction or "art_direction" in record
     if directed and mode == "strict":
         raise ValueError("Use the specified reference for strict recreation, without art direction")
 
@@ -394,6 +426,10 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
 
     if directed:
         mismatch |= check_direction(record, stage, base, observed, require, gaps)
+    if curate:
+        check_selection(record, base, require, gaps)
+    if stage == "review" and (curate or flow):
+        mismatch |= review_block(result, "visual", "composition craft effect continuity critique", require, gaps)
     if flow:
         mismatch |= check_flow(result, require, gaps)
     if mismatch:
@@ -404,6 +440,7 @@ def check(record, stage="design", base=None, mode=None, art_direction=False, flo
         status = "limited" if limits else "incomplete" if gaps else "complete"
     return {"stage": stage, "mode": mode, "status": status, "gaps": gaps, "limitations": limits,
             "motion_sources": source_count, "art_direction_checked": directed, "flow_checked": flow,
+            "selection_checked": curate,
             "scope": "Checks records and supplied measurements. Does not prove observation, fidelity or approval."}
 
 
@@ -414,6 +451,8 @@ def main():
     cli.add_argument("--mode", choices=MODES, help="required intent, otherwise use the record's mode")
     cli.add_argument("--art-direction", action="store_true",
                      help="require the design rationale and, at review, a critique of the rendered work")
+    cli.add_argument("--curate", action="store_true",
+                     help="require art direction, visual reference choices and review of the rendered result")
     cli.add_argument("--flow", action="store_true",
                      help="at review, require art direction, cross-state composition and a chained replay")
     args = cli.parse_args()
@@ -421,7 +460,8 @@ def main():
         path = None if args.record == "-" else Path(args.record)
         raw = sys.stdin.buffer.read() if path is None else path.read_bytes()
         record = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
-        result = check(record, args.stage, path.parent if path else None, args.mode, args.art_direction, args.flow)
+        result = check(record, args.stage, path.parent if path else None, args.mode,
+                       args.art_direction, args.flow, args.curate)
     except (ValueError, OSError, RuntimeError) as exc:
         cli.error(str(exc))
     print(json.dumps(result))

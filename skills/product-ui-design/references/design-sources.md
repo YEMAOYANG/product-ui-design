@@ -4,6 +4,19 @@
 
 先用[多源检索](motion-discovery.md)按应用和交互选择入口。`python3 -B scripts/research_design.py --list` 返回全部来源、用途与访问方式。库只能提供线索，补查同类产品本身。在[平台设计](platform-design.md)核实项目运行环境。
 
+## 找到值得借鉴的作品
+
+用[选材方法](selection.md)先决定哪一个设计问题需要作品支持。首轮从最相关的少数站点找原作。以下是适合补查的场合，括号内是检索器的 `--site` 名称。
+
+| 想推敲的地方 | 入口和边界 |
+| --- | --- |
+| 网站构图和 SaaS 流程 | [Site of Sites](https://www.siteofsites.co/)（`site-of-sites`）对照章节节奏，回到原站看折叠与滚动。[SaaSFrame](https://www.saasframe.io/)（`saasframe`）看工作区与引导。Screenlane（`screenlane`）跳转到 [Page Flows](https://pageflows.com/)，按同源计。 |
+| 字体、细节、实验性布局 | [Dribbble](https://dribbble.com/)（`dribbble`）和 [Layers](https://layers.to/)（`layers`）追到具体作者和原尺寸作品，核对真实内容能否放下。 |
+| 材质、摄影、实物与艺术方向 | [Pinterest](https://www.pinterest.com/)（`pinterest`）、[Savee](https://savee.com/)（`savee`）、[Cosmos](https://www.cosmos.so/)（`cosmos`）。选一种构成关系在当前界面重新试排，找不到出处的图片只作线索。 |
+| 空间感、滚动与交互叙事 | [Active Theory](https://activetheory.net/)（`active-theory`）、[Lusion](https://lusion.co/)（`lusion`）、[Immersive Garden](https://immersive-g.com/)（`immersive-garden`）、[Unseen Studio](https://unseen.co/)（`unseen`）。例如从 [项目页](https://immersive-g.com/projects/david-whyte-experience) 到 [实际作品](https://davidwhyte.com/experience/)，观察输入怎样驱动章节切换，何时归还阅读空间。 |
+| 交互细节和动态图形 | [HOVERSTAT.ES](https://www.hoverstat.es/archive/)（`hoverstates`）查实验性交互，验证脱离悬停如何操作。[Motionographer](https://motionographer.com/)（`motionographer`）、[Art of the Title](https://www.artofthetitle.com/)（`art-of-the-title`）看分镜、字形和节奏，成片只能证明画面与时序。 |
+| 原创绘制与着色器 | [Paper Shaders](https://shaders.paper.design/)（`paper-shaders`）、[p5.js](https://p5js.org/examples/)（`p5js`）、[The Book of Shaders](https://thebookofshaders.com/examples/)（`book-of-shaders`）。对照一项参数如何改变轮廓或光场，用项目数据或输入重新驱动。核对原作许可、现有渲染栈和弱设备降级。 |
+
 ## 按具体设计问题补查
 
 - 页面流程用 [Devault](https://devault.design/) 比较关键画面的主次，风格探索用 [Inspora](https://www.inspora.design/) 找原作者和手法。回到真实产品核对状态。

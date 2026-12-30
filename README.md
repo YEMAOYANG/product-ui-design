@@ -12,7 +12,7 @@ Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Star
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**[New in v2.7.0](#v270-layout-and-cross-screen-design)** · Signature effects · Chained interactions · [Cross-project tests](docs/cross-project.md)
+**[New in v2.8.0](#v280-reference-selection-and-visual-direction)** · 74 reference destinations · Original layouts and signature effects · [Cross-project tests](docs/cross-project.md)
 
 ## What you can ask for
 
@@ -98,6 +98,17 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 5. **[Verify each outcome](skills/product-ui-design/references/design-scoring.md).** During implementation the agent updates `DESIGN.md` as needed. It compares screens with matching data, viewport and theme, replays prototype interactions and checks behavior against the previous product. Checks cover narrow screens, keyboard focus, reduced motion and performance. After fixes it retests the failure and adjacent paths, reporting what passed, needs polish, failed or remains unverified.
 
 </details>
+
+## v2.8.0 Reference selection and visual direction
+
+**Try different compositions with the same material.** For a fabric comparison, hold scale and lighting steady and drag a divider to reveal the weave. For sculpture, moving the viewpoint reveals a change in silhouette. The right effect depends on what the viewer needs to see.
+
+- **Choose the work.** Match the object and trigger first, rotate equally relevant sources and consolidate common tracking variants. Inspect the actual work without device frames or promotional backgrounds. Compare two ways of solving the same problem. Explain what to borrow and what to leave behind. Popularity and search order cannot settle visual quality.
+- **Refine the layout.** Hold content, viewport and task constant. Try different proportions, reading paths and densities. Check the silhouette at thumbnail scale. Refine the weakest detail at actual size, then compare before and after. Carry the visual language into subsequent screens and recovery states.
+- **Make the effect specific.** Drive a change with the actual object, gesture or data. Compare the still version against a more expressive peak. Replay interruptions, the final state and reduced motion. Study films for timing and use interactive examples to verify input behavior.
+- **Keep research focused.** Seven design and ten creative motion destinations join the catalog. Eight expose public listings that the script can search. Screenlane redirects to [Page Flows](https://pageflows.com/) and remains available as `--site screenlane`. Both count once. A quick pass still adds at most two specialty leads.
+
+For full creative work, [`--curate`](skills/product-ui-design/references/selection.md) checks the selection rationale in the existing record. Combine it with `--flow` for multi-state review. Inspect the rendered result to judge quality. The 30 bundled specialists, approval before development, project-level `DESIGN.md` and manual updates remain in place. Local tasks stay scoped.
 
 ## v2.7.0 Layout and cross-screen design
 
@@ -196,13 +207,18 @@ The [platform guide](skills/product-ui-design/references/platform-design.md) als
 **Find differences you can feel.** Trace input through the caller, component, styles and animation controller. A static index locates dependencies and lines related to timing, springs, rendering and cleanup. Confirm effective values against playback. Measured tracks report time-weighted mean absolute error, peak interval velocity error and its time range. Use `velocity_tolerance` for a per-track threshold. There is no invented similarity percentage.
 
 <details>
-<summary>Explore the 57 reference entry points and example commands</summary>
+<summary>Explore the 74 reference entry points and example commands</summary>
 
-The agent chooses from 18 public indexes, 38 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
+The agent chooses from 26 public indexes, 47 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
 
 | Task | Public index available | Browser research |
 | --- | --- | --- |
 | App screens and flows | — | [UI Notes](https://uinotes.com/), [美叶](https://meiye.art/app/library), [Gummble](https://gummble.com/), [Mobbin](https://mobbin.com/), [Page Flows](https://pageflows.com/), [Refero](https://refero.design/) |
+| Editorial design and layout | [Site of Sites](https://www.siteofsites.co/) | [Dribbble](https://dribbble.com/), [Layers](https://layers.to/), [SaaSFrame](https://www.saasframe.io/) |
+| Photography, materials and art direction | — | [Pinterest](https://www.pinterest.com/), [Savee](https://savee.com/), [Cosmos](https://www.cosmos.so/) |
+| Studios and experimental interactions | [Lusion](https://lusion.co/), [Immersive Garden](https://immersive-g.com/), [HOVERSTAT.ES](https://www.hoverstat.es/archive/) | [Active Theory](https://activetheory.net/), [Unseen Studio](https://unseen.co/) |
+| Motion design and film titles | [Motionographer](https://motionographer.com/), [Art of the Title](https://www.artofthetitle.com/) | — |
+| Creative coding and shaders | [Paper Shaders](https://shaders.paper.design/), [p5.js](https://p5js.org/examples/) | [The Book of Shaders](https://thebookofshaders.com/examples/) |
 | Layout, inspiration and microinteractions | — | [Devault](https://devault.design/), [Inspora](https://www.inspora.design/), [60fps](https://60fps.design/) |
 | Navigation, calls to action and graphics | — | [Navbar Gallery](https://www.navbar.gallery/), [CTA Gallery](https://www.cta.gallery/), [Icon Museum](https://icon.museum/), [posts.design](https://posts.design/) |
 | Character art and presentation | — | [Devault ASCII](https://devault.design/ascii-art-generator/), [Reelfolio](https://reelfolio.io/), [Ultramock](https://www.ultramock.io/) |

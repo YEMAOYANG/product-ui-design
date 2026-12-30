@@ -15,7 +15,9 @@
 
 ## 原创方向的补充检查
 
-新产品、整体改版或开放的原创方向，设计和复验均追加 `--art-direction`。每个入选方向在原清单内放一个 `art_direction`，无需第二份文档。局部创新保留原来的轻量记录，按需启用扩展。旧清单仍可检查。出现 `art_direction` 时自动核对，严格复现无需该块。
+新一轮完整创作按[选作品与打磨画面](selection.md)在现有艺术指导记录内追加 `selection`。设计运行 `python3 -B scripts/check_design_evidence.py --stage design --curate A.json`，复验用 `--stage review --curate`，完整连续操作再加 `--flow`。含 `art_direction.selection` 的记录自动检查。旧清单和只需原版艺术指导检查的任务仍可使用下列命令。
+
+每个入选方向在原清单内放一个 `art_direction`，无需第二份文档。局部创新保留原来的轻量记录，按需启用扩展。旧清单仍可检查。出现 `art_direction` 时自动核对，严格复现无需该块。
 
 对完整跨页或多状态的创作，在预览与实装复验时按[跨页看稿与操作推演](flow-review.md)把观察并入同一份 `review`，用 `--stage review --flow` 一次检查艺术指导和连续操作。局部任务或无连续操作的单一画面无需补整套记录。
 

@@ -45,6 +45,7 @@ def source_key(address):
         slug = path[3:].split("@", 1)[0]
     else:
         site = _site(host)
+        site = {"screenlane.com": "pageflows.com", "savee.it": "savee.com"}.get(site, site)
         return _PROJECTS.get(site, site)
     pair = slug.split("/")[:2]
     if len(pair) != 2 or any(not re.fullmatch(r"[\w.-]+", s) or s in (".", "..") for s in pair):

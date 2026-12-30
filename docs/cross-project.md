@@ -60,3 +60,25 @@ These six browser scenarios use simulated data. Capture five moments per flow an
 按[跨页指南](../skills/product-ui-design/references/flow-review.md)合并记录并运行 `--stage review --flow`。故意让不同任务的完成画面都使用同一居中浮层，保留不同首屏，确认评审能发现重复。再用共用导航、不同主体的画面检查误报。描述不同也要看图，重复提示只供复核。
 
 Use the [flow guide](../skills/product-ui-design/references/flow-review.md) to extend a record. As a negative control, keep the entry screens distinct and give unrelated tasks the same centered finish. Review it against a shared navigation system with distinct content. Check the images even when wording differs. Overlap warnings are advisory.
+
+## v2.8.0 作品取舍与特效复验 · Selection and effect review
+
+复用上表六条操作链的参考记录和产品原型，分别补充[两件作品的取舍](../skills/product-ui-design/references/selection.md)。复测使用同一版真实画面，区分旧调研与新回放。按同一操作抽查三个不同的动态问题。下表提供可迁移的复验方法。项目示例和浏览器计时不构成统一样式或时长要求。
+
+Reuse the six flows above and separate existing reference notes from newly observed behavior. Compare candidate composition, the weakest visual detail and the effect in context. The checks below describe outcomes and can be applied to other projects.
+
+| 画面 · Surface | 复验重点 · What to verify |
+| --- | --- |
+| 机位试排 · Resource preview | 连接线延伸到一半时原分配保持不变，连选只留最后候选。The live assignment stays unchanged mid-preview. Rapid changes leave only the last candidate. |
+| 同尺比形 · Product comparison | 区分悬停、选中和焦点，在换色途中核对轮廓与读数。Check selection separately from hover during a color change, by pointer and keyboard. |
+| 撕券 · Ticket validation | 短拉取消，长拉后印章与副券的交接可读，减少动态时票据状态一致。Short drags cancel. Committed drags change the ticket once, including with reduced motion. |
+
+在仓库根目录单独运行下列离线用例。它们检查选材引用、去重、相关性、检索范围及反例。实际审美仍要看原图并操作。
+
+Run these focused offline tests from the repository root to check references, ranking and boundaries. Review actual images and interactions separately.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_selection.py
+python3 -B -m unittest discover -s tests -p test_ranking.py
+python3 -B -m unittest discover -s tests -p test_creative_sources.py
+```

@@ -26,6 +26,18 @@ python3 -B scripts/research_design.py --list
 
 `first_pass.specialists` 在有匹配时最多加两个[专项参考](design-sources.md)，按 `browser_tasks[].purpose` 分辨布局、图形、组件、动效、创意、技法和展示用途。结合实际问题挑选。例如导航和主按钮都命中时，微交互可用 `--site 60fps` 单独补查。只查公开样例，跳过无法访问的内容。不自动打开编辑器、提交项目、上传截图或安装插件。
 
+## 从检索候选挑出可用作品
+
+`matched_terms` 解释目录命中的词，例如拖动卡片时优先找同时含对象和手势的作品。同一相关层级轮换上游，重复链接忽略常见跟踪参数，保留决定版本的查询和片段。返回的 `observed: false` 需要继续看原作。相关性不等于品质，按[选材指南](selection.md)决定取舍。一个片头可以解释视觉节奏，触摸反馈还需找可操作例子。不要因工作室案例足够抢眼就跳过同类产品。
+
+```sh
+python3 -B scripts/research_design.py "液态金属 玻璃 shader glass" --online --site paper-shaders --site p5js
+python3 -B scripts/research_design.py "沉浸式滚动 章节转场" --quick --target web
+python3 -B scripts/research_design.py "工作台 表格 排班 dashboard" --quick --target electron
+```
+
+索引只能找到部分标题或目录路径。匹配为空时按 `browser_tasks` 到公开页面核实，受限则换来源。Screenlane 是 `page-flows` 的别名，同次指定只查一次。仅浏览用途的来源不会被脚本自动抓取。
+
 ## 21st.dev 按需参考
 
 按 `reason` 确认用途。以[实际产品](https://21st.dev/community/apps)查入口、反馈与返回，在[组件](https://21st.dev/community/components)找可操作的同类对象，品牌构图可从[灵感首页](https://21st.dev/)起步。纯着色器、视差或 Electron 原生窗口先查对应专项。需要指定入口时加 `--site 21st`。

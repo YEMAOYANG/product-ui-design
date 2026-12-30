@@ -1,5 +1,11 @@
 # Changelog · 更新记录
 
+## 2.8.0
+
+- 从同一任务的两件实际作品中比较构图，记录借鉴和舍弃的依据。原尺寸精修最弱细节，对照静帧、特效峰值和落定结果。新增 [`--curate` 检查](skills/product-ui-design/references/selection.md)，兼容原有记录。
+- 共 74 个参考入口，新增 7 个设计来源和 10 个创意特效来源，8 个新增公开目录可检索。Screenlane 与 Page Flows 合并计数。候选优先匹配对象和触发，合并跟踪链接并展示命中词。
+- Compare two relevant products, refine visual detail at actual size and check the most expressive moment against a still frame. The new `--curate` check builds on existing art-direction records. Search now prioritizes object and trigger, deduplicates tracking variants and supports eight additional public indexes across 74 destinations. Approval and manual updates remain unchanged.
+
 ## 2.7.0
 
 - 优先打磨布局、字体、图形细节与标志性特效。从参考中提炼构图和跨页变化，保留用户确认的风格与交互。
