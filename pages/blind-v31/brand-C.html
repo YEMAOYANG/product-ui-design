@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>折光 · 07 潮线</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#191a19;font-family:Arial,'Microsoft YaHei',sans-serif}main{position:relative;width:1440px;height:900px;overflow:hidden;margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:36px 66px;position:absolute;top:0;width:100%}
+.logo{font-size:27px;font-weight:bold;display:flex;gap:14px;align-items:center;letter-spacing:3px}.logo small{font:600 14px Arial;letter-spacing:2px;border-left:1px solid #191a1966;padding-left:15px}aside{display:flex;align-items:center;gap:12px;font-size:14px}aside span{font:16px Consolas}
+h1{position:absolute;top:140px;left:63px;margin:0;font:400 86px/1.1 SimSun,serif;letter-spacing:-6px;-webkit-text-stroke:1px}h1 i{font:italic 38px 'Times New Roman';display:inline-block;vertical-align:top;margin:5px 0 0 15px;letter-spacing:-2px;-webkit-text-stroke:0}h1 small{display:block;font:13px Arial;margin:16px 0 0 7px;letter-spacing:5px;-webkit-text-stroke:0}
+footer{position:absolute;bottom:0;height:155px;left:0;right:0;display:flex;align-items:center;padding:0 68px;gap:65px;background:#f8f7f4}section{display:flex;align-items:center;gap:25px}section+section{border-left:1px solid #ccc;padding-left:56px}.info{font-size:18px;line-height:23px;letter-spacing:.5px}label,.info small{font:13px/22px 'Microsoft YaHei';letter-spacing:1.6px;display:block;color:#65635f;margin-bottom:9px}label{margin:0}.price{font:32px Arial;margin-left:auto;white-space:nowrap;letter-spacing:-.8px}.price small{font-size:23px;margin-right:5px}button{display:flex;border:0;background:none;align-items:center;gap:12px;font:16px 'Microsoft YaHei';cursor:pointer;padding:10px;color:inherit;touch-action:manipulation;transition:.2s}button:focus-visible{outline:3px solid #1458c7;outline-offset:5px}.swatch{width:38px;height:38px;display:block;border-radius:50%;box-shadow:inset 0 0 0 1px #0002,inset 2px 2px 4px #fff5;background:linear-gradient(130deg,#393b3c,#c7cacf 30%,#fefefe 43%,#979ba0 72%,#4b4c51)}[data-act=amber] b{background:linear-gradient(130deg,#592202,#a7581c 22%,#ffd688 42%,#ca6723 58%,#542004)}[aria-pressed=true] b{outline:1px solid #151515;outline-offset:5px}button:hover b{transform:scale(1.07)}.cta{background:#171817;color:white;min-width:248px;justify-content:space-between;padding:20px 25px;letter-spacing:1px;margin-left:-22px}.cta:hover{background:#333531}.cta:active{transform:scale(.98)}.cta svg{transition:transform .3s}.cta:hover svg{transform:rotate(90deg)}[hidden]{display:none!important}#status{position:absolute;bottom:168px;right:68px;background:#f8f7f4;color:#151515;font-size:15px;box-shadow:0 5px 30px #1522281a;padding:16px 24px;display:flex;gap:14px;align-items:center}canvas{display:block;width:100%;height:100%}#stage{position:absolute;inset:0 0 auto;height:745px;width:1440px;overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><div id="stage"><canvas id="art" width="2880" height="1490" role="img" aria-label="潮线镜架，岩银"></canvas></div>
+<header><div class="logo"><svg width="57" height="36" viewBox="0 0 57 36"><path d="M0 32 21 3h13L13 32zm20 0 10-14 9 14zm15-21 6-8h15L44 23z" fill="currentColor"/></svg>折光<small>ZHEGUANG</small></div><aside><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M5 3h14v18l-7-4.8L5 21Z"/></svg>试戴清单 <span id="count">00</span></aside></header>
+<h1>潮线<i>07</i><small>TIDELINE</small></h1>
+<footer><section><div class="info"><small>系列新品</small>钛合金镜架</div><div class="info" style="margin-left:38px"><small>尺寸 · mm</small>48 □ 21 – 145</div></section>
+<section role="group" aria-label="镜架颜色"><label>配色</label><button data-act="silver" aria-pressed="true"><b class="swatch"></b>岩银</button><button data-act="amber" aria-pressed="false"><b class="swatch"></b>琥珀</button></section><div class="price"><small>¥</small>1,680</div>
+<button class="cta" data-act="add">加入试戴清单<svg width="21" height="21" stroke="currentColor" stroke-width="1.6"><path d="M1 10.5h19M10.5 1v19"/></svg></button><button class="cta" data-act="undo" hidden>撤销加入<svg width="21" height="21" stroke="currentColor" stroke-width="1.6" fill="none"><path d="m9 3-7 6 7 6M3 9H13Q19 9 19 16v2"/></svg></button></footer><div id="status" role="status" hidden></div></main><script>
+const $=a=>document.querySelector(a),key=a=>$('[data-act='+a+']'),art=$('#art'),dest=art.getContext('2d'),motion=matchMedia('(prefers-reduced-motion:reduce)');
+function fit(){$('main').style.zoom=Math.min(innerWidth/1440,innerHeight/900)}fit();addEventListener('resize',fit)
+function create(){return Object.assign(document.createElement('canvas'),{width:2880,height:1490})}
+let ctx,seed=35;const rand=()=> (seed=Math.imul(seed,16807)>>>0)/4294967296;
+function lin(x,y,X,Y,c){const g=ctx.createLinearGradient(x,y,X,Y);c.split(' ').forEach((h,i,a)=>g.addColorStop(i/(a.length-1), '#'+h));return g}
+function shape(d,color,w=0,x=0,y=0){
+const p=typeof d==='string'?new Path2D(d):d;
+ctx.save();ctx.translate(x,y);if(w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke(p)}else{ctx.fillStyle=color;ctx.fill(p)}ctx.restore()}
+function oval(x,y,w,h,color,a=0){let p=new Path2D();p.ellipse(x,y,w,h,a,0,Math.PI*2);shape(p,color);return p}
+const L='M198 376 C185 331 200 306 275 285 C351 264 459 252 533 265 C602 278 625 320 609 404 C589 508 533 587 452 612 C389 631 299 607 257 550 C225 506 215 446 198 376Z',R='M754 314 C753 253 803 222 884 201 C961 181 1043 176 1087 191 C1123 203 1129 224 1125 267 C1119 340 1104 438 1024 487 C933 542 839 503 791 431 C763 390 755 349 754 314Z',
+B='M615 333C659 299 694 293 754 312',
+leg1='M170 342 Q293 272 552 148 L560 146',tip1='M552 148Q605 123 687 151 Q732 165 785 194 Q800 202 794 215 Q788 228 773 222 L667 164 Q617 140 560 162Z',
+leg2='M1140 232 L1240 135 L1248 130',tip2='M1231 135 Q1276 84 1316 131 Q1344 161 1353 230 Q1354 245 1341 247 Q1326 248 1324 225 Q1316 108 1256 138 L1240 146Z';
+const base=create();ctx=base.getContext('2d');ctx.scale(2,2);
+ctx.fillStyle=lin(360,-50,930,945,'e0e3e3 e1e6e6 c7d1d6 96b3c2 788f9f');ctx.fillRect(0,0,1440,745);
+shape('M-60 620 L1080 -40 H2100 L700 815 H-60Z',lin(800,100,1070,590,'faf8ef fffff9 eff4f3 e3ebe9 c7dcdc e8f0ee'));
+shape('M-120 687 L1200 -65 L1310 -65 L-120 835Z',lin(620,259,656,322,'ff990000 ffaaa342 fff57f55 bdffa351 8fedef55 9d9af62b 9d9af600'));
+ctx.save();ctx.translate(165,375);ctx.transform(1,-.1,-.11,.61,0,0);ctx.filter='blur(13px)';
+for(let d of [L,R,B,leg1,leg2])shape(d,'#22314477',16)
+for(let d of [tip1,tip2])shape(d,'#22314466')
+ctx.restore();
+ctx.save();ctx.filter='blur(28px)';oval(474,662,221,14,'#25304042',-.09);oval(1042,554,138,9,'#25304042',-.12);ctx.restore()
+const texture=document.createElement('canvas');texture.width=texture.height=256;const t=texture.getContext('2d'),m=t.createImageData(256,256);for(let i=0;i<m.data.length;i+=4){m.data[i]=m.data[i+1]=m.data[i+2]=rand()*255;m.data[i+3]=13}t.putImageData(m,0,0)
+function render(a){
+const img=create();ctx=img.getContext('2d');ctx.drawImage(base,0,0);ctx.scale(2,2);ctx.lineJoin=ctx.lineCap='round'
+const hi=a?'#ffebb5':'#ffffff',dark=a?'#3f1406':'#222329',deep=a?'#77340e':'#47474b',
+metal=(x,y,X,Y)=>lin(x,y,X,Y,a?'702607 321003 a45517 e09b44 fff3c7 c07527 893205 511704 b5490c ffda80 a9641b 632504 371709 a84b11':'49494b 121419 85878a bec1c2 fffffd 979897 444749 202226 808183 ffffff aeafaf 363739 1c1f22 727479')
+function bar(p,w,x,y,X,Y){
+shape(p,dark,w+2,1,2);shape(p,metal(x,y,X,Y),w);shape(p,hi+'90',1.2,-.6,-w*.35);shape(p,'#19090088',1.7,0,w*.34)}
+bar(leg1,12,182,342,602,202);bar(leg2,14,1100,190,1300,112)
+for(let [d,x,y,X,Y] of [[tip1,580,98,750,202],[tip2,1236,109,1360,214]]){
+shape(d,dark,2);shape(d,lin(x,y,X,Y,a?'662503 a24615 6c1b00 f09234 94350a 531806 ab4310 672404':'343335 121114 323337 18181a 1d1e1f 434344 151618 090b0e'));shape(d,hi+'80',1.3,-.3,-.4)
+}
+shape('M558 146Q618 118 709 162 M1242 129Q1296 80 1333 168','#fff9',1.4)
+shape('M679 152Q741 174 789 205 M1312 135Q1340 170 1346 234','#fff3',3)
+for(let [x,y,r] of [[411,216,-.46],[1182,192,-.76]]){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle=dark;ctx.font='bold 8px Arial';ctx.fillText(x>1000?'Ti  07':'Z H E G U A N G',0,2);ctx.restore()}
+const arms=['M605 397Q634 396 650 426Q658 440 667 412','M761 367Q727 374 719 403Q717 420 725 407']
+for(let [x,y,r,i] of [[671,425,.35,0],[724,395,-.35,1]]){
+const p=oval(x,y,17,45,lin(x-18,y-8,x+19,y,a?'6327099c f3cb9b85 ffffff99 a04a1855 72331599':'37424a8c d5e0e685 ffffff99 bcc9cf66 40484b99'),r);shape(p,'#48494590',1.4);shape(p,'#fff9',1,-2,-2)
+bar(arms[i],7,x-59,y-32,x+15,y-2);oval(x,y-3,9,17,metal(x-9,y-8,x+10,y-4),r);oval(x,y-4,4,4,dark);oval(x,y-5,2.7,2.7,hi)
+}
+for(let [d,x,y,W,H,w] of [[L,195,260,420,353,14],[R,754,183,368,329,12]]){
+ctx.save();ctx.clip(new Path2D(d));ctx.drawImage(base,-31,28,1452,726);
+shape(d,lin(x,y,x+W*.74,y+H,a?'95330b80 f28a2588 fbc86333 b9571750 922c0970 41160b8a':'32384287 43719360 aacddb55 7c999e55 42576646 19344676'))
+shape(d,lin(x+W*.14,y,x+W*.65,y+H*.28,'fffffc00 ffffff1a ffffff56 ffffff09 ffffdb20 ffffff1a ffffff00'))
+ctx.translate(x,y);ctx.scale(W/400,H/350)
+shape('M-10 -10H396Q212 6 36 352H-10Z','#ffffff26')
+shape('M268 -12H300Q143 176 126 350H80Q86 166 268 -12','#fffffd1b')
+shape('M408 50Q325 253 75 355H422Z','#faf0fb26')
+shape('M380 129Q334 299 188 338Q360 337 390 134Z','#efffff3d')
+ctx.restore();
+shape(d,'#ffffff75',w+9,1.5,-1);shape(d,dark,w+4,3,-3);shape(d,metal(x,y+H,x+W*.67,y),w+2,3,-3);shape(d,dark,w+1);shape(d,metal(x,y,x+W,y+H*.35),w-1);shape(d,hi+'a5',2,-1.5,-2.7);shape(d,'#090c19a1',1.4,.6,3.9)
+shape(d,hi+'b0',.8,.4,5.5)
+}
+bar(B,15,615,324,756,300);shape('M622 326C658 297 708 290 745 304',hi,1.7)
+for(let [x,y,r] of [[190,348,-.18],[1127,227,-.14]]){
+ctx.save();ctx.translate(x,y);ctx.rotate(r)
+const plate='M-29 -13H21Q26 -13 26 -8V9Q26 13 22 14L-21 17Q-30 16 -30 11Z'
+shape(plate,dark,1.8);shape(plate,metal(-13,-23,-12,23));shape('M-28 -11H24',hi,1.7);for(let s of [-17,10]){oval(s,0,5,5,dark);oval(s-1,0,4.4,4.4,metal(s-6,-5,s+4,5));shape('M0 -3L0 3',dark,1,s-1)}ctx.restore()
+}
+ctx.save();ctx.translate(472,346);ctx.rotate(-.14);ctx.fillStyle='#1625269d';ctx.font='bold 10px Arial';ctx.fillText('Z H E G U A N G',0,0);ctx.restore()
+ctx.fillStyle=ctx.createPattern(texture,'repeat');ctx.fillRect(0,0,1440,745)
+return img}
+const frames=[render(false),render(true)],saved=[false,false],names=['岩银','琥珀'];let choice=0,f=0,id=0
+dest.drawImage(frames[0],0,0)
+const update=(focus=false)=>{
+const state=saved[choice],n=saved.filter(Boolean).length
+key('add').hidden=state;key('undo').hidden=!state;$('#count').textContent='0'+n;$('#status').hidden=!state;$('#status').textContent=state?'✓　潮线 07 · '+names[choice]+' 已加入试戴清单':''
+if(focus)key(state?'undo':'add').focus({preventScroll:true})
+art.setAttribute('aria-label','潮线镜架，'+names[choice]);['silver','amber'].forEach((v,i)=>key(v).setAttribute('aria-pressed',choice===i))
+}
+function change(c){
+if(choice===c)return;choice=c;update()
+cancelAnimationFrame(id);let start=performance.now(),orig=f
+function run(now){const t=motion.matches?1:Math.min(1,(now-start)/500)
+f=orig+(c-orig)*(1-Math.pow(1-t,2))
+dest.drawImage(frames[0],0,0)
+if(f===1||t===1){dest.drawImage(frames[c],0,0);return}
+dest.save();dest.scale(2,2)
+const x=f*1920-240;const clip=new Path2D('M-600 0H'+(x+180)+'Q'+(x+150)+' 300 '+(x-170)+' 745H-600Z')
+dest.clip(clip);dest.drawImage(frames[1],0,0,1440,745);dest.restore()
+id=requestAnimationFrame(run)}run(start)
+}
+key('silver').onclick=()=>change(0);key('amber').onclick=()=>change(1);key('undo').onclick=()=>{saved[choice]=false;update(true)};key('add').onclick=()=>{saved[choice]=true;update(true)}
+</script></html>

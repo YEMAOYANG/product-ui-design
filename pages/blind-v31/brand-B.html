@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮线 07 · 折光</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#112e30;background:#f5f5ec;font-family:Arial,'Microsoft YaHei',sans-serif}button{cursor:pointer;color:inherit;background:none;border:0;font:inherit;outline-offset:6px}button:focus-visible{outline:2px solid #176772}button:active{transform:translateY(1px)}
+main{position:relative;height:100svh;min-height:660px;isolation:isolate;overflow:hidden}#sea{position:absolute;inset:0;width:100%;height:100%;z-index:-2;background:linear-gradient(150deg,#b3d6d5,#e0ede6 50%,#f4f3ea)}
+header,footer,.case,.mark,.tones,.actions,.choices,.value,.name,#saved,.topper{display:flex;align-items:center}header,footer,.actions,.topper{justify-content:space-between}
+header{padding:38px 4.6vw 0}.mark{gap:15px;font-weight:700;font-size:26px;letter-spacing:4px}.mark small{font-size:12px;letter-spacing:1.6px;border-left:1px solid #26484973;padding:4px 0 4px 17px}.case{gap:12px;font-size:15px;letter-spacing:1px;padding:10px 2px}.case b{font:14px Arial;border:1px solid;border-radius:50%;width:24px;line-height:22px}.case:hover b{color:#fff;background:#143338}
+#piece{position:absolute;width:min(79vw,130vh);overflow:visible;left:50%;top:39.8%;transform:translate(-50%,-50%) rotate(-8deg);pointer-events:none}
+.bar{position:absolute;bottom:6vh;left:4.6%;right:4.6%}.name{align-items:flex-end;gap:24px;margin-bottom:3.8vh}h1{font:normal clamp(70px,7.4vw,113px)/1 SimSun,serif;letter-spacing:4px;margin:0 -.04em;-webkit-text-stroke:.018em}h1 sup{font:italic .38em/1 Georgia;letter-spacing:-2px;vertical-align:top;padding-left:10px;-webkit-text-stroke:0}.name span{letter-spacing:.34em;font-size:15px;margin:0 0 6px 0}
+footer{border-top:1px solid #21424666;padding-top:3.5vh;gap:3vw}
+.value{gap:3.7vw}.value small,.tones small{display:block;font-size:13px;color:#48615f;letter-spacing:.16em;margin-bottom:10px}.value div{font-size:18px;letter-spacing:1px}
+.choices{gap:14px}.tones{gap:2vw}.tones small{margin:0}.choices button{display:flex;align-items:center;gap:12px;font-size:16px;padding:12px 10px;transition:.2s}.choices i{display:block;border-radius:50%;width:34px;height:34px;background:linear-gradient(139deg,#718080,#f4f8f6 35%,#77817f 72%,#d6deda);box-shadow:inset 0 0 0 1px #24393b25;outline:1px solid transparent;outline-offset:6px;transition:.25s}.choices button+button i{background:linear-gradient(139deg,#5f2a0b,#f5c17b 35%,#99400f 70%,#f0b767)}.choices [aria-pressed=true] i{outline-color:#1e3b3c;outline-offset:4px}.choices [aria-pressed=true]{font-weight:bold}.choices button:hover i{scale:1.07}
+.actions{gap:2.6vw}.price{font-size:32px;letter-spacing:-1px}.price small{font-size:21px;margin-right:6px}.buy{background:#123536;color:white;height:64px;min-width:228px;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:0 25px;letter-spacing:2px;transition:.2s}.buy:hover{background:#245455}.buy i{font:26px/1 Arial}
+#saved{background:#fafbf5;position:absolute;top:94px;right:4.6%;z-index:3;box-shadow:0 18px 60px #053d4228;width:322px;padding:20px 22px;flex-direction:column;align-items:stretch;gap:14px;font-size:15px}#saved[hidden]{display:none}.topper{border-bottom:1px solid #183c3c30;padding-bottom:12px}.topper button{font-size:21px}#items>div{display:flex;align-items:center;gap:10px}#items>div+div{margin-top:12px}#items button{margin-left:auto;text-decoration:underline;text-underline-offset:4px;padding:10px 0 10px 10px}#items svg{width:75px;height:35px}.empty{color:#607371;font-size:14px;margin:4px 0}
+#piece{--b:#1c272b;--m:#647172;--a:#c9d2d1;--l:#fbffff;--glow:#8ce0dc;--edge:#455652;--t:#192a2a}#piece.warm{--b:#411600;--m:#a74b0b;--a:#ed9a3c;--l:#ffe7a1;--glow:#ffc375;--edge:#a45114;--t:#6a300c}stop{transition:stop-color .44s}#piece path{transition:stroke .35s,fill .35s}#piece #echo{stroke:var(--edge)}
+@media(max-width:1050px){.buy{min-width:190px}.tones small,.mark small{display:none}.choices{gap:5px}.price{font-size:26px}footer{gap:10px}.value{gap:2vw}.value div{font-size:15px}}
+@media(max-width:830px){footer{flex-wrap:wrap;row-gap:26px}.actions{width:100%}.bar{bottom:4vh}#piece{top:35%;width:98vw}.mark{font-size:20px;gap:7px}.case{font-size:13px}.name{margin-bottom:20px;gap:14px}.choices button{font-size:14px;gap:8px}.choices i{width:24px;height:24px}.value{gap:6vw}header{padding-top:18px}}
+@media(max-width:490px){#piece{top:29%}.tones small{display:block}.tones{width:100%;justify-content:space-between}.name span{font-size:12px}.value{justify-content:space-between;width:100%}footer{row-gap:13px}.buy{height:54px}h1{font-size:58px}.mark svg{width:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<canvas id="sea" aria-hidden="true"></canvas>
+<header><div class="mark"><svg width="48" height="34" viewBox="0 0 48 34" fill="currentColor"><path d="M1 1h45L30 16H19L30 7H1zm45 32H1l16-15h11L18 27h28Z"/><path d="M3 9h20L3 26zm41 16H24L44 8Z" opacity=".38"/></svg>折光<small>ZHEGUANG</small></div>
+<button class="case" aria-expanded="false" aria-controls="saved"><svg width="27" height="21" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 10 4 3h3m19 7-3-7h-3m-9 8q2.5-2 5 0"/><rect x="1" y="9" width="10.5" height="9" rx="4"/><rect x="15.5" y="9" width="10.5" height="9" rx="4"/></svg>试戴清单 <b>0</b></button></header>
+<aside id="saved" aria-label="试戴清单" hidden><div class="topper"><strong>试戴清单</strong><button aria-label="关闭">×</button></div><div id="items" aria-live="polite"></div></aside>
+<svg id="piece" viewBox="-625 -270 1250 540" role="img" aria-label="潮线 07 岩银色镜架">
+<defs>
+<linearGradient id="steel" x2="0.42" y2="1">
+<stop stop-color="var(--b)"/><stop offset=".04" stop-color="var(--l)"/><stop offset=".12" stop-color="var(--m)"/><stop offset=".24" stop-color="var(--a)"/><stop offset=".35" stop-color="var(--l)"/><stop offset=".37" stop-color="var(--m)"/><stop offset=".4" stop-color="var(--b)"/><stop offset=".55" stop-color="var(--a)"/><stop offset=".65" stop-color="var(--l)"/><stop offset=".68" stop-color="var(--m)"/><stop offset=".81" stop-color="var(--b)"/><stop offset=".91" stop-color="var(--a)"/><stop offset=".94" stop-color="var(--l)"/><stop offset="1" stop-color="var(--m)"/></linearGradient>
+<linearGradient id="edge" x2="1" y2=".28"><stop stop-color="var(--b)"/><stop offset=".19" stop-color="var(--a)"/><stop offset=".35" stop-color="var(--l)"/><stop offset=".48" stop-color="var(--m)"/><stop offset=".59" stop-color="var(--b)"/><stop offset=".76" stop-color="var(--a)"/><stop offset=".88" stop-color="var(--l)"/><stop offset="1" stop-color="var(--b)"/></linearGradient>
+<linearGradient id="film" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="var(--edge)" stop-opacity=".47"/><stop offset=".4" stop-color="var(--glow)" stop-opacity=".25"/><stop offset=".74" stop-color="var(--glow)" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".37"/></linearGradient>
+<linearGradient id="sheen" x1=".08" y1="0" x2="1" y2=".55"><stop stop-color="white" stop-opacity=".04"/><stop offset=".22" stop-color="white" stop-opacity=".04"/><stop offset=".225" stop-color="white" stop-opacity=".48"/><stop offset=".31" stop-color="white" stop-opacity=".24"/><stop offset=".32" stop-color="white" stop-opacity=".09"/><stop offset=".38" stop-color="white" stop-opacity=".08"/><stop offset=".39" stop-color="white" stop-opacity=".32"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset=".87" stop-color="#fff" stop-opacity=".06"/><stop offset=".88" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+<linearGradient id="horn" x1=".35" x2=".6" y2="1"><stop stop-color="var(--t)"/><stop offset=".36" stop-color="var(--t)"/><stop offset=".42" stop-color="var(--m)"/><stop offset=".47" stop-color="var(--t)"/><stop offset=".79" stop-color="#0b1719"/><stop offset="1" stop-color="var(--t)"/></linearGradient>
+<path id="lens" d="M-535-101C-522-174-454-203-321-199C-171-195-75-165-67-62C-58 52-136 184-231 204C-304 220-405 203-459 148C-515 93-549-26-535-101Z"/>
+<clipPath id="clip"><use href="#lens"/></clipPath>
+<path id="span" d="M-78-99Q-3-155 78-99"/>
+<path id="leg" d="M-545-124 Q-518-115-472-109 L86-14"/>
+<g id="arm"><use href="#leg" stroke="var(--b)" stroke-width="14"/><use href="#leg" stroke="url(#edge)" stroke-width="11"/><use href="#leg" stroke="var(--l)" transform="translate(0 -4)" stroke-width="2" opacity=".8"/>
+<path d="M48-29C138-16 214-6 248 8Q273 16 372 76Q397 95 379 107Q369 112 355 99C300 51 242 30 218 22L47-6Z" fill="url(#horn)" stroke="var(--b)" stroke-width="2"/>
+<path d="M51-26Q197-5 242 9Q272 15 372 80" stroke="var(--l)" opacity=".44" stroke-width="2"/><path d="M48-30 44-6" stroke="url(#steel)" stroke-width="9"/></g>
+<g id="hinge"><path d="M-567-130L-529-132L-523-102L-568-105Q-579-116-567-130Z" fill="url(#steel)" stroke="var(--b)" stroke-width="2"/><path d="M-553-129v23m4-23v23m4-23v23" stroke="var(--b)" opacity=".8"/><circle cx="-562" cy="-118" r="5" fill="url(#edge)" stroke="var(--b)"/><path d="M-564-121l4 6" stroke="var(--b)" stroke-width="2"/></g>
+<g id="pad"><path d="M-73 6Q-36-29-36 14L-44 45" fill="none" stroke="var(--b)" stroke-width="7"/><path d="M-73 4Q-36-31-36 12L-44 43" fill="none" stroke="url(#edge)" stroke-width="5"/>
+<g transform="translate(-49 49) rotate(17)"><rect x="-15" y="-40" width="30" height="80" rx="15" fill="url(#film)" stroke="var(--edge)" stroke-width="2"/><rect x="-14" y="-37" width="26" height="73" rx="13" stroke="white" opacity=".65" stroke-width="2"/><rect x="-8" y="-15" width="16" height="30" rx="7" fill="url(#edge)" stroke="var(--b)"/><circle r="4.5" fill="url(#steel)" stroke="var(--b)"/></g></g>
+<g id="rim"><use href="#lens" stroke="var(--b)" stroke-width="18"/><use href="#lens" stroke="url(#edge)" transform="translate(0 2)" stroke-width="12"/><use href="#lens" stroke="var(--b)" transform="translate(0 -2)" stroke-width="12"/><use href="#lens" stroke="url(#steel)" transform="translate(0 -2)" stroke-width="10"/><use href="#lens" stroke="url(#edge)" transform="translate(0 -4)" stroke-width="3"/><use href="#lens" stroke="var(--l)" stroke-width="1.1" transform="translate(0 -6)"/><use href="#hinge"/></g>
+<g id="lensFill"><use href="#lens" fill="url(#film)"/></g>
+<filter id="blur" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="11"/></filter>
+<filter id="soft" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+<g id="skeleton"><use href="#lens"/><use href="#lens" transform="scale(-1 1)"/><use href="#span"/><use href="#leg"/><use href="#leg" transform="scale(-1 1)"/></g>
+</defs>
+<g fill="none" stroke-linecap="round">
+<g id="wake" aria-hidden="true"></g><use href="#skeleton" filter="url(#blur)" stroke="#073b39" stroke-width="24" opacity=".50" transform="translate(34 61)"/>
+<use href="#skeleton" filter="url(#soft)" stroke="var(--edge)" stroke-width="14" opacity=".27" transform="translate(26 44)"/>
+<use href="#lensFill"/><use href="#lensFill" transform="scale(-1 1)"/>
+<use href="#arm"/><use href="#arm" transform="scale(-1 1) translate(0 13)"/>
+<use href="#lens" fill="url(#sheen)"/><use href="#lens" transform="scale(-1 1)" fill="url(#sheen)"/>
+<use href="#lens" fill="url(#film)" opacity=".45"/><use href="#lens" transform="scale(-1 1)" fill="url(#film)" opacity=".45"/>
+<use href="#pad"/><use href="#pad" transform="scale(-1 1)"/>
+<use href="#rim"/><use href="#rim" transform="scale(-1 1)"/>
+<use href="#span" stroke="var(--b)" stroke-width="16"/><use href="#span" transform="translate(0 -1)" stroke="url(#edge)" stroke-width="13"/><use href="#span" transform="translate(0 -5)" stroke="var(--l)" stroke-width="2"/>
+</g></svg>
+<div class="bar">
+<div class="name"><h1>潮线<sup>07</sup></h1><span>TIDELINE</span></div>
+<footer>
+<div class="value"><div><small>镜架材质</small>钛合金</div><div><small>尺寸 / mm</small>48□21–145</div></div>
+<div class="tones"><small>配色</small><div class="choices"><button data-act="silver" aria-pressed="true"><i></i>岩银</button><button data-act="amber" aria-pressed="false"><i></i>琥珀</button></div></div>
+<div class="actions"><div class="price"><small>¥</small>1,680</div><button class="buy" data-act="add"><span>加入试戴清单</span><i>＋</i></button></div>
+</footer></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), piece=$('#piece'), choices=[...document.querySelectorAll('.choices button')], saved=$('#saved'),trigger=$('.case'),buy=$('.buy'),labels=['岩银','琥珀'],picks=new Set();let tone=0;
+function update(){
+ choices.forEach((c,i)=>c.setAttribute('aria-pressed',i===tone))
+ piece.classList.toggle('warm',tone===1);piece.setAttribute('aria-label','潮线 07 '+labels[tone]+'色镜架')
+ $('.case b').textContent=picks.size;$('.buy span').textContent=picks.has(tone)?'已加入 · '+labels[tone]:'加入试戴清单';$('.buy i').textContent=picks.has(tone)?'✓':'＋'
+ $('#items').innerHTML=picks.size?[...picks].reverse().map((i,n)=>'<div><svg viewBox="-625 -270 1250 540" fill="none" stroke="'+(i?'#9c520d':'#566663')+'" stroke-width="21"><use href="#skeleton"/></svg>潮线 · '+labels[i]+'<button data-act="'+(!n?'undo':'remove')+'" data-id="'+i+'">撤销</button></div>').join(''):'<p class="empty">清单里还没有镜架</p>'
+}
+function show(y){saved.hidden=!y;trigger.setAttribute('aria-expanded',y)}
+const ripples=[]
+for(let side of [-1,1]){
+ const layer=document.createElementNS('http://www.w3.org/2000/svg','g')
+ layer.setAttribute('transform','scale('+side+' 1)')
+ $('#wake').append(layer)
+ for(let j=0;j<2;j++){
+  const wave=document.createElementNS(layer.namespaceURI,'g')
+  wave.innerHTML='<use href="#lens" stroke="#135860" stroke-width="2" opacity=".41"/><use href="#lens" stroke="#f7fff8" stroke-width="3.5" transform="translate(0 3)"/><use href="#lens" stroke="#ecffff" stroke-width="1.2" transform="translate(0 10)"/>'
+  wave.style.cssText='opacity:0;transform-origin:-296px 5px'
+  layer.append(wave);ripples.push({wave,j,side})
+ }
+}
+function refract(i){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ ripples.forEach(({wave,j,side})=>{
+   wave.getAnimations().forEach(anim=>anim.cancel())
+   wave.animate([{transform:'scale(1)',opacity:0},{opacity:.58,offset:.19},{opacity:.2,offset:.55},{transform:'scale(1.53,1.49)',opacity:0}],{duration:990,delay:j*145+((i===1)===(side===1)?130:0),easing:'cubic-bezier(.15,.4,.45,1)'})
+ })
+}
+choices.forEach((c,i)=>c.onclick=()=>{if(i!==tone)refract(i);tone=i;update();show(false)})
+trigger.onclick=()=>{update();show(saved.hidden)}
+$('.topper button').onclick=()=>{show(false);trigger.focus()}
+buy.onclick=()=>{picks.add(tone);update();show(true);if(buy.matches(':focus-visible'))$('#items button').focus()}
+$('#items').onclick=e=>{if(e.target.tagName==='BUTTON'){picks.delete(+e.target.dataset.id);update();show(!!picks.size);buy.focus()}}
+document.onkeydown=e=>{if(e.key==='Escape'&&!saved.hidden){show(false);trigger.focus()}}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,aside'))show(false)})
+function water(){
+ const sea=$('#sea'),w=sea.width=1630,h=sea.height=1020,ctx=sea.getContext('2d'), rays=new Float32Array(w*h)
+ let seed=5273;function rnd(){seed=Math.imul(seed,16807)>>>0;return seed/4294967296}
+ let a=[],b=[]
+ for(let k=0;k<29;k++){let l=(k<14?1:k<23?2.85:6)*(.012+.014*rnd()),ang=rnd()*6.28,amp=2.6/l/12/(k<14?1:k<23?2:4);a.push([l*Math.cos(ang),1.5*l*Math.sin(ang),amp*Math.cos(ang),.73*amp*Math.sin(ang),6.28*rnd()])}
+ const step=5,n=1+Math.ceil((w+400)/step)
+ function row(y){let r=new Float32Array(n*2);for(let i=0;i<n;i++){for(let [u,v,k,l,f] of a){let q=Math.sin(u*i*step+v*y+f);r[i*2]+=q*k;r[i*2+1]+=q*l}}return r}
+ let r1=row(-200),r2
+ for(let y=-200;y<h+200;y++){
+  if(!(y%step)){r2=r1;r1=row(y+step)}let fy=(y+200)%step/step
+  for(let i=0;i<n-1;i++){let j=i*2,dx=r2[j]+fy*(r1[j]-r2[j]),dy=r2[j+1]+fy*(r1[j+1]-r2[j+1]),sx=(r2[j+2]+fy*(r1[j+2]-r2[j+2])-dx)/step,sy=(r2[j+3]+fy*(r1[j+3]-r2[j+3])-dy)/step
+  for(let l=0;l<step;l++){let x=Math.round(i*step+l-200+dx+sx*l),yy=Math.round(y+dy+sy*l);if(x>=0&&x<w&&yy>=0&&yy<h)rays[yy*w+x]++}}
+ }
+ let im=ctx.createImageData(w,h)
+ for(let i=0;i<rays.length;i++){let x=i%w/w,y=(i/w|0)/h,t=0;for(let k=-2;k<=2;k++)for(let j=-2;j<=2;j++)t+=rays[i+k*w+j]||0
+ let d=Math.min(1,Math.max(0,1.38-1.48*y+.18*Math.cos(x*5+y*2))),z=(rnd()-.5)*8+(Math.min(132,t)-18)*.65*d,deep=.9+.19*Math.sin(8*x-4*y)
+ let rgb=[245-95*d*deep+z,245-42*d*deep+z,237-32*d*deep+z];for(let k=0;k<3;k++)im.data[4*i+k]=rgb[k];im.data[i*4+3]=255}
+ ctx.putImageData(im,0,0)
+}water()
+</script></html>

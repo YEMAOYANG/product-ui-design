@@ -1,3 +1,5 @@
+[v3.1 交互盲测 · Three playable pairs](https://yemaoyang.github.io/product-ui-design/blind-v31/) · [方法与结果 · Method](../docs/benchmark-v31.md)
+
 [三组原型盲测 · Nine interactive prototypes](../docs/benchmark-v3.md) · [离线对比画布 · Offline viewer](blind-v3/index.html)
 
 # 林间 · Linjian

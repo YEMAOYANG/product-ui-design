@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮线 · 折光</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#1c2726;font:15px Arial,"Microsoft Yahei",sans-serif}button{color:inherit;background:none;border:none;padding:0;cursor:pointer;font:inherit;transition:.3s}button:focus-visible{outline:3px solid #2395b4;outline-offset:4px}
+main{display:grid;grid-template-columns:65% 35%;height:100svh;min-height:720px}section{position:relative;overflow:hidden}
+#sea,#glass,#shine{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .9s,transform .85s cubic-bezier(.2,.7,.25,1)}#glass,#shine{object-fit:contain;pointer-events:none}
+.warm #sea{filter:sepia(.59) saturate(1.12)}.zoom #glass,.zoom #shine{transform:scale(1.95) translate(5%,-8%)}.zoom #sea{transform:scale(1.2)}
+.logo,.bag,.caption,.zoomBtn{position:absolute;display:flex;align-items:center;gap:14px;z-index:2}.logo{top:36px;left:44px;font-size:26px;font-weight:bold;letter-spacing:3px}.logo small{display:block;font-size:9px;letter-spacing:1.2px;margin-top:1px}.bag{right:45px;top:39px;gap:10px;font-size:14px}.bag b{display:grid;place-items:center;border-radius:50%;background:#202929;color:white;font:12px Arial;width:21px;height:21px}
+.caption{bottom:42px;left:44px;font-size:13px;letter-spacing:1px}.caption i{height:1px;width:42px;background:currentColor}.zoomBtn{bottom:30px;right:36px;width:52px;height:52px;justify-content:center;border-radius:50%;background:#ffffff75;backdrop-filter:blur(8px)}.zoomBtn:hover{background:white}.zoom #cross{opacity:0}
+aside{padding:100px clamp(38px,4.55vw,100px) 42px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.series{font-size:13px;letter-spacing:2px;display:flex;align-items:center;gap:12px;color:#465a59}.series:before{content:'';width:28px;height:1px;background:currentColor}
+h1{font:normal clamp(58px,5.25vw,93px)/1.1 SimSun,"Songti SC",serif;margin:22px 0 24px;display:flex;align-items:baseline;gap:18px;white-space:nowrap;letter-spacing:-4px}h1 i{font:italic 2.4vw 'Times New Roman',serif;letter-spacing:-1.2px;color:#637773}
+.price{font-size:25px;letter-spacing:.6px;padding-bottom:36px;border-bottom:1px solid #d6dcd8}.price small{font-size:19px;margin-right:6px}
+.pick{margin:32px 0 28px;display:flex;align-items:center;gap:22px}.pick>span{flex:1}.pick button{display:grid;justify-items:center;gap:10px;font-size:14px;min-width:60px;color:#707471}.pick button[aria-pressed=true]{color:#151d1b}.swatch{width:38px;height:38px;border-radius:50%;position:relative;background:linear-gradient(140deg,#343f4a,#a7b4b7 28%,#e7eaeb 44%,#98a3a7 62%,#434e56 92%);box-shadow:0px 3px 6px #21222315}.amber{background:linear-gradient(135deg,#3a1c10,#8f4918 28%,#f4b45b 48%,#ae5214 66%,#542412 94%)}.swatch:after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid transparent}button:hover .swatch:after{border-color:#81958c}button[aria-pressed=true] .swatch:after{border-color:#152520}
+.row{display:flex;justify-content:space-between;align-items:center;height:52px;border-top:1px solid #d6dcd8}.row span{color:#60706f}.row:last-of-type{border-bottom:1px solid #d6dcd8}
+.action{display:flex;gap:12px;justify-content:center;align-items:center;width:100%;background:#182c2c;color:white;height:60px;font-size:16px;letter-spacing:2px;margin-top:43px;border-radius:3px}.action:hover{background:#304e4f}.action.added{cursor:default;background:#e1eeea;color:#214438}.result{height:30px;font-size:14px;margin-top:14px;display:flex;justify-content:center;align-items:center;gap:18px}.undo{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+dialog{margin:0 0 0 auto;border:none;background:#faf9f6;padding:40px;width:min(460px,100vw);height:100vh;max-height:100vh;color:inherit}dialog::backdrop{background:#17252560}dialog header{font-size:22px;display:flex;justify-content:space-between;border-bottom:1px solid #c0ceca;padding-bottom:25px}.entry{display:flex;align-items:center;gap:16px;margin-top:20px}.entry img{width:112px;background:#dae6e4}.entry span{flex:1;line-height:1.8}
+@media(max-width:950px){main{grid-template-columns:58% 42%}aside{padding-inline:28px}}
+@media(max-width:740px){main{display:block;height:auto}section{height:55svh;min-height:340px}.logo{transform:scale(.72);transform-origin:left top;left:20px;top:20px}.bag{top:26px;right:18px}.caption{bottom:22px;left:20px}.zoomBtn{bottom:14px;right:16px;width:42px;height:42px}aside{padding:30px 24px}h1{font-size:50px;margin:14px 0}h1 i{font-size:28px}.price{padding-bottom:16px}.pick{margin:24px 0}.action{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<section>
+<canvas id="sea" width="1350" height="1300"></canvas>
+<canvas id="glass" width="2000" height="1920" role="img" aria-label="潮线钛合金眼镜"></canvas>
+<canvas id="shine" width="1000" height="960" aria-hidden="true"></canvas>
+<div class="logo"><svg width="54" height="48" viewBox="0 0 56 48" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M0 14H20L36 34H56M0 27H17L33 7H55M1 40H13L29 20H55"/></svg><div>折光<small>ZHEGUANG</small></div></div>
+<div class="caption">07 <i></i> <span id="caption">岩银</span></div>
+<button class="zoomBtn" aria-label="放大查看镜架细节" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L22 22M7 10.5H14"/><path id="cross" d="M10.5 7V14"/></svg></button>
+</section>
+<button class="bag"><svg width="21" height="23" viewBox="0 0 21 23" stroke="currentColor" fill="none" stroke-width="1.4"><path d="M3 6H18L20 21H1ZM7 9V5A3.5 3.5 0 0114 5V9"/></svg>试戴清单 <b id="count">0</b></button>
+<aside>
+<div class="series">新品系列 07</div>
+<h1>潮线<i>Tide Line</i></h1>
+<div class="price"><small>¥</small>1,680</div>
+<div class="pick"><span>镜架颜色</span><button data-act="silver" aria-pressed="true"><i class="swatch"></i>岩银</button><button data-act="amber" aria-pressed="false"><i class="swatch amber"></i>琥珀</button></div>
+<div class="row">材质<span>钛合金</span></div>
+<div class="row">尺寸<span>48□21–145 &nbsp; mm</span></div>
+<button data-act="add" class="action"></button>
+<div class="result" aria-live="polite"></div>
+</aside>
+</main>
+<dialog><header>试戴清单<button aria-label="关闭" id="closeBag">✕</button></header><div id="items"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), sea=$('#sea'),glass=$('#glass'),ctx=glass.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+function ocean(){
+let w=sea.width,h=sea.height,c=sea.getContext('2d',{willReadFrequently:true}),img=c.createImageData(w,h),d=img.data;
+let seed=47,R=()=>((seed=seed*16807%2147483647)/2147483647),noise=new Float32Array(65536).map(()=>R()-.5);
+function n(x,y){x+=128;y+=128;let i=x|0,j=y|0;let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);let a=(i+j*256)&65535,b=(a+256)&65535;return (1-v)*(noise[a]*(1-u)+noise[a+1]*u)+v*(noise[b]*(1-u)+noise[b+1]*u)}
+for(let i=0;i<w*h;i++){
+let x=i%w/245,y=i/w/185;
+let a=n(x*.6,y*.63),b=n(x*1.11+5,y*1.1),X=x+a*.87+b*.46,Y=y+a*.8-b*.52;
+let v=n(X,Y)+.35*n(X*2+.7,Y*2)+.105*n(X*4,Y*4+1);
+let t=n(Y+.1,X+5)+.22*n(Y*2.2,X*2.2)+.09*n(Y*4.3,X*4.3);
+let glow=v=>1/(1+Math.abs(v*35)**2),curl=glow(v)+.82*glow(t);
+let val= .34+.19*x/5.5+.1*y/7 +.52*a+.33*b-.22*v+.13*t;
+let k=(.24+.37*a-.16*b)*curl+.09*glow(v+.04)+.075*glow(t+.04)+(R()-.5)*.047;
+let j=i*4;d[j]=98+150*val+k*175;d[j+1]=162+94*val+k*115;d[j+2]=179+77*val+k*99;d[j+3]=255;
+}
+c.putImageData(img,0,0)
+}
+const left='M 91 414 C 132 372 334 396 394 437 C 426 457 401 567 380 621 C 354 690 311 714 238 708 C 142 703 108 648 94 580 C 84 530 73 441 91 414 Z';
+const right='M 502 465 C 555 449 752 471 793 509 C 812 529 782 652 743 697 C 705 743 599 746 536 706 C 493 678 475 587 478 510 C 478 485 482 473 502 465Z';
+function render(gold){
+ctx.resetTransform();ctx.clearRect(0,0,2000,1920);ctx.scale(2,2);let c=ctx;
+let pal=gold?['#31170a','#7f370b','#bb5e13','#e89537','#ffd891','#fff3d6']:['#14252e','#3b515b','#77868c','#a9bac3','#dae5e7','#fff'];
+function grad(x,y,X,Y,stops){let f=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>f.addColorStop(i/(stops.length-1),typeof s==='number'?pal[s]:s));return f}
+function line(p,w,col,dx=0,dy=0){c.save();c.translate(dx,dy);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke(new Path2D(p));c.restore()}
+function fill(p,col){c.fillStyle=col;c.fill(new Path2D(p))}
+function tube(p,w,x,y,x2,y2){
+let a=[1,3,5,2,1,1,4,5,3,1,2,4,5,2,1,3,4,1,1,5,3,2],f=a=>grad(x,y,x2,y2,a)
+line(p,w*1.06,pal[0],-.5,1.3);line(p,w,f(a.map(t=>Math.max(0,t-1))));
+line(p,w*.84,f(a),0,-w*.08);line(p,w*.48,f(a.map(t=>Math.min(t+1,5))),-w*.092,-w*.16);
+line(p,w*.2,f(a.map(t=>t===5?4:t+1)),-w*.18,-w*.27);
+line(p,w*.08,f(a.map(t=>t===1?2:5)),-w*.24,-w*.36);
+line(p,w*.085,f(a.reverse()),w*.28,w*.29)
+}
+let larm='M67 393 Q91 344 326 232 L439 182',rarm='M818 520 Q841 488 849 366 L858 291';
+let ltip='M364 214 Q537 121 632 203',rtip='M854 330 Q862 195 902 273';
+let bridge='M408 472 C426 435 468 443 482 482';
+c.save();c.translate(-26,71);c.filter='blur(17px)';for(let p of [left,right,bridge])line(p,14,'#062a40a3');for(let p of [larm,rarm,ltip,rtip])line(p,21,'#0f3c4a73');fill(left,'#1f709024');fill(right,'#1f709024');c.restore();
+c.save();c.translate(-9,45);c.filter='blur(7px)';for(let p of [left,right])line(p,9,'#0d3c4939');c.restore();
+tube(larm,9,64,395,408,178);tube(rarm,9,792,524,910,315);
+for(let [p,x,y] of [[ltip,361,160],[rtip,855,235]]){
+let col=gold?['#5b2d08','#572006','#8b3910','#441903','#9d4608','#5a2009']:['#0f2227','#1e3034','#132322','#243437','#112325','#263234'];
+line(p,17,'#091619',1,2);line(p,16,grad(x,y,x+60,y+43,col));line(p,4,'#ffffff32',-1,-4);line(p,1.3,'#ffffff88',-1,-6)
+}
+tube('M70 393Q93 350 197 298',16,75,398,222,309);
+tube('M817 523Q845 473 844 421',15,795,535,886,402);
+c.save();c.translate(114,351);c.rotate(-.545);c.fillStyle=pal[0];c.font='bold 8px Arial';c.fillText('Z H E G U A N G',0,0);c.restore()
+for(let [p,x,y] of [[left,110,404],[right,496,466]]){
+line(p,19,'#36596a92',5,-1);line(p,16,'#eefbffe5',6,1);
+fill(p,grad(x,y,x+225,y+270,['#0a485c65','#4589a152','#c5eff942','#529fc238','#bfdde52b']));
+c.save();c.clip(new Path2D(p));let f=grad(x+4,y,x+260,y+90,['#ecffff00','#ffffff5f','#ffffff20','#ffffff06','#ffffff00']);c.transform(1,.1,-.38,1,x+70,y-60);c.fillStyle='#fff2';c.fillRect(0,0,75,450);c.fillStyle='#ffffff23';c.fillRect(85,0,25,450);c.restore();
+line(p,10,'#fff5',-1,6);line(p,2,'#c6eaffed',-3,8);tube(p,11.4,x,y,x+253,y+149)
+}
+tube(bridge,12,414,448,505,454);
+for(let s of [-1,1]){
+let x=s<0?386:495,y=s<0?563:575;
+let wire=s<0?'M403 509C438 514 415 561 387 564':'M478 522C451 524 458 565 494 577';
+tube(wire,5,x-19,y-46,x+12,y);
+c.save();c.translate(x,y);c.rotate(-s*-.18);c.rotate(-s*.5)
+let pad='M0 -38C20 -39 27 -14 19 18C13 43 -6 45 -16 30C-26 14 -19 -34 0 -38Z';
+fill(pad,grad(-19,-10,16,7,['#46656ec9','#d7edf4e8','#ffffff83','#7b969963','#f4fafae6','#466166ad']));line(pad,2,'#526469a2');line(pad,2,'#ffffffcf',-2,-2);tube('M0 -10L0 11',10,-5,-5,7,10);line('M-6 -29Q-14 -23 -15 10',2.7,'#fffe');c.restore()
+}
+for(let [x,y] of [[68,399],[789,516]]){
+c.save();c.translate(x,y);c.rotate(.16);let hinge='M-6 -10L25 -9L25 10L-6 10Q-11 0 -6 -10Z';fill(hinge,grad(0,-10,0,10,[1,5,3,2,1,0,3]));line(hinge,1,pal[1]);line('M0 -6V8 M19 -6V8',1,pal[0]);tube('M6 0H12',3,6,0,12,0);c.restore()
+}
+}
+
+let reflections=0;
+function lightPass(){
+cancelAnimationFrame(reflections);
+let start=performance.now(),c=$('#shine').getContext('2d');
+function draw(now){
+let t=Math.min(1,(now-start)/960),x=-250+1400*(1-(1-t)**1.8);
+c.clearRect(0,0,1000,960);
+if(t>=1)return;
+c.save();let g=c.createLinearGradient(x-100,490,x+120,595);
+g.addColorStop(0,'#fff0');g.addColorStop(.42,'#fff1');g.addColorStop(.70,'#fff5');g.addColorStop(.8,'#fff2');g.addColorStop(1,'#fff0');
+for(let p of [left,right]){
+c.fillStyle=g;c.fill(new Path2D(p));c.lineWidth=12;c.strokeStyle=g;c.stroke(new Path2D(p))
+}c.restore();reflections=requestAnimationFrame(draw)
+}
+reflections=requestAnimationFrame(draw)
+}
+let selected=0, names=['岩银','琥珀'],saved=new Set(),images=[],add=$('[data-act=add]'),result=$('.result'),dialog=$('dialog');
+function sync(){
+let chosen=saved.has(selected);
+document.querySelectorAll('.pick button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
+$('#caption').textContent=names[selected]; $('#count').textContent=saved.size;glass.setAttribute('aria-label','潮线 · '+names[selected]+'钛合金镜架');
+add.innerHTML=chosen?'✓ 已加入试戴清单':'加入试戴清单 <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.4"><path d="M2 9H16M9 2V16"/></svg>';add.classList.toggle('added',chosen);add.disabled=chosen;
+result.innerHTML=chosen?'潮线 · '+names[selected]+'<button class="undo" data-act="undo">撤销</button>':'';
+if(chosen)result.querySelector('button').onclick=()=>{saved.delete(selected);sync();add.focus({preventScroll:true})};
+}
+add.onclick=()=>{saved.add(selected);sync();result.querySelector('button').focus({preventScroll:true});if(!reduced.matches)$('#count').animate([{transform:'scale(.85)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:460,easing:'ease-out'})};
+document.querySelectorAll('.pick button').forEach((el,i)=>el.onclick=()=>{
+if(selected===i)return;
+selected=i;document.body.classList.toggle('warm',!!i);sync();render(i);
+if(!reduced.matches)lightPass();
+if(!reduced.matches&&!document.body.classList.contains('zoom'))for(let el of [glass,$('#shine')])el.animate([{transform:'translateY(-12px) rotate(-1.8deg)'},{transform:'none'}],{duration:750,easing:'cubic-bezier(.2,.8,.24,1)'});
+})
+$('.zoomBtn').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(document.body.classList.toggle('zoom')));
+function entries(){
+$('#items').innerHTML=saved.size?[...saved].map(i=>'<div class="entry"><img alt="镜架预览" src="'+images[i]+'"><span>潮线 · '+names[i]+'<br>¥ 1,680</span><button class="undo" data-remove="'+i+'">移除</button></div>').join(''):'<p>清单里还没有镜架</p>';
+document.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{saved.delete(+el.dataset.remove);entries();sync()});
+}
+$('.bag').onclick=()=>{entries();dialog.showModal()};
+$('#closeBag').onclick=()=>dialog.close();
+function start(){
+ocean();render(0);sync();
+let small=document.createElement('canvas');small.width=280;small.height=268;
+function remember(i){let c=small.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,280,268);c.drawImage(glass,0,0,280,268);images[i]=small.toDataURL()}
+remember(0);
+document.querySelector('[data-act=amber]').addEventListener('click',()=>remember(1),{once:true});
+}
+start();
+</script></html>

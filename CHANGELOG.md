@@ -1,5 +1,11 @@
 # Changelog · 更新记录
 
+## 3.1.0
+
+- 同类设计趋同时转向跨领域参考，用同一内容比较不同构图。加强色彩来源、文字排版、对象驱动的特效与并排评审。新增可选实图色块和边缘分布比较，保留一个技能入口、按需专项、先审稿再实施和手动更新。
+- Broaden reference selection, compare compositions with the same content, ground palettes in materials, tune typography, tie motion to the object and review peer screens side by side. Optional local image diagnostics. One skill, on-demand guides, approval before implementation and manual updates remain in place.
+- [三组交互盲测 · Three interactive comparisons](https://yemaoyang.github.io/product-ui-design/blind-v31/) · [实测方法 · Method](docs/benchmark-v31.md)
+
 ## 3.0.0
 
 - 安装后只注册一个入口。保留 30 份内置指南和 74 个参考入口，支持按标题加载章节。精简全局规则、按任务调研，保留先审稿、明确批准后实施、实图复验和手动更新。

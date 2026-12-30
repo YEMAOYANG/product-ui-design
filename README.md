@@ -1,5 +1,9 @@
 # Product UI Design
 
+**[Blind comparison · Try three pairs of interactive prototypes before revealing the authors](https://yemaoyang.github.io/product-ui-design/blind-v31/)**
+
+Try a frame color, approve a film shot and hold to send a letter. Choose A, B or a tie. Reveal each pair separately. The demos use Chinese UI copy. Your choices stay in the page.
+
 **[▶ Try Motion Lab · Compare the original recordings with interactive Web recreations](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en)**
 
 No installation required. Scrub the shared timeline or interact with the Web version directly.
@@ -12,11 +16,26 @@ Product UI Design works with Codex, Claude Code and Google Antigravity. A single
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**v3.0.0** · [Blind comparison and nine interactive prototypes](docs/benchmark-v3.md) · [74 reference destinations](#multi-source-research-and-platform-design) · [Cross-project checks](docs/cross-project.md)
+**v3.1.0** · [Method and limitations](docs/benchmark-v31.md) · [v3.0 Blind comparison and nine interactive prototypes](docs/benchmark-v3.md) · [74 reference destinations](#multi-source-research-and-platform-design) · [Cross-project checks](docs/cross-project.md)
 
 **Upgrading from v1 or v2?** Extract the [v3 release](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) and [install and verify](INSTALL.md) once with its installer. The v2.8 updater stops before writing with `Missing companion catalog`. Keep your current installation in place for migration.
 
-## How v3.0.0 reduces overhead
+## How v3.1.0 develops a visual direction
+
+The following decisions fit into research, design and review for new products, redesigns and visual work that feels generic. Small fixes stay small. An approved reference still governs exact reproduction.
+
+| Design problem | What the skill does |
+| --- | --- |
+| Every peer looks alike | Keep useful conventions. Redirect [research](skills/product-ui-design/references/design-research.md) toward a specific spatial, material or motion problem in wayfinding, print, photography or interactive art. |
+| The first idea looks predictable | Predict the scene and motion suggested by the name alone. Put that combination aside and rearrange the same content around the interaction. Change the subject, scale, reading path or location of the result. Keep sketches internal unless the choice changes how the product works. |
+| An industry cliché sets the palette | Ground [color decisions](skills/product-ui-design/references/color-direction.md) in brand, light, physical materials and environment. Check broad surfaces, small text, focus and simultaneous states. |
+| Artwork carries the entire layout | [Inspect the silhouette](skills/product-ui-design/references/creative-direction.md) at thumbnail size and check hierarchy without color. Refine line breaks, numeral alignment, cropping, spacing and reading order at target sizes. |
+| A transition could fit any button | Work back from the outcome to [how the object changes](skills/product-ui-design/references/visual-effects.md). Map input or real progress to the key moment. Test interruption, recovery and reduced motion. |
+| A usable design still feels interchangeable | [Compare actual screens](skills/product-ui-design/references/design-anti-patterns.md) with branding hidden and motion paused. Identify what stays memorable beyond category cues. Recheck the weakest detail and its neighboring states. |
+
+With Pillow available, run `python3 -B scripts/compare_composition.py a.png b.png` from the skill directory to inspect dominant color areas and edge placement in two equal-sized local captures. This read-only diagnostic cannot score taste or originality. Routine work requires no script, form or extra deliverable.
+
+## How v3 keeps overhead low
 
 - **Match effort to the decision.** Fix clear issues directly. Study products from China and other markets when choosing a direction. Watch relevant demos for new effects. For exact reproduction, follow the specified version. Stop searching once the choice is clear.
 - **One entry point.** The installer includes all 30 guides and their assets inside the skill. Existing standalone guides take priority. [Look up a single section](skills/product-ui-design/references/design-orchestration.md) when needed.

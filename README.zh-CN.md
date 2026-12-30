@@ -1,5 +1,9 @@
 # Product UI Design · 产品界面设计
 
+**[先试后揭晓 · 原生 AI 与 v3.1.0 的三组交互盲测](https://yemaoyang.github.io/product-ui-design/blind-v31/)**
+
+给镜架换色、审核镜头、按住投递。可选 A、B 或平局，逐题揭晓。选择只保留在本页。
+
 **[▶ 在线体验 Motion Lab · 原版实录与 Web 还原并排对比](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh)**
 
 无需安装。拖动时间轴逐帧对照，或直接操作 Web 画面试手感。
@@ -12,11 +16,26 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#内置的-30-份专项指南)
 
-**v3.0.0** · [三组盲测与九个可操作原型](docs/benchmark-v3.md) · [74 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
+**v3.1.0** · [本轮方法与验证边界](docs/benchmark-v31.md) · [v3.0 三组盲测与九个可操作原型](docs/benchmark-v3.md) · [74 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
 
 **从 v1 或 v2 升级**　请先解压 [v3 发行包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)，使用其中的安装器执行一次 [安装与核验](INSTALL.md)。v2.8 的更新器会在写入前提示 `Missing companion catalog`。无需先卸载。
 
-## v3.0.0 如何减少工作量
+## v3.1.0 怎样打磨原创设计
+
+同一份内容可以有不同的视觉答案。对新产品、改版和需要摆脱模板感的局部设计，以下判断融入原来的调研、设计与精修。小修仍可直接处理，指定还原仍以原稿为准。
+
+| 要解决的问题 | 技能如何取舍 |
+| --- | --- |
+| 同类案例长得一样 | [调研](skills/product-ui-design/references/design-research.md)时保留有用的行业惯例，改从建筑导视、书刊、工业摄影或互动艺术寻找能解决具体问题的规律。 |
+| 第一版稳妥却平淡 | 先排除只凭题名就能猜到的画面与动作，遮住题名，用同一内容在内部试排。对比主角、尺度、视线与操作落点。只有方向影响核心使用时才并排交付。 |
+| 整页套行业色 | 从实物、光线、品牌和使用环境推敲[色彩关系](skills/product-ui-design/references/color-direction.md)。分别检查大面积底色、字形、焦点和状态信号。 |
+| 图很美，版面很普通 | [缩小看轮廓](skills/product-ui-design/references/creative-direction.md)，去色检查主次。在原尺寸推敲断行、数字与单位、间距、图文交界和窄屏顺序。 |
+| 动效能套在任意按钮上 | 从最终结果倒推[主体如何变化](skills/product-ui-design/references/visual-effects.md)，让输入或真实进度驱动关键帧。支持中断、恢复和减少动态。 |
+| 可用性掩盖了相似感 | [并排验收](skills/product-ui-design/references/design-anti-patterns.md)时遮住品牌、暂停动效，区分认出品类和记住产品。复查最弱一处及相邻状态。 |
+
+已有 Pillow 时，可在技能目录用 `python3 -B scripts/compare_composition.py a.png b.png` 查看同尺寸截图的主要色彩分布和明暗边缘位置。它只读本地文件，不能给审美或原创性打分。普通设计无需运行脚本、填写表格或生成额外版本。
+
+## 如何减少工作量
 
 - **按需要投入。** 已有规范能解决的细节直接修。重新定方向时主动看国内外同类产品，用真实内容比较构图。探索新特效时主动看实播，复现指定效果时只追踪该版本。依据足够就停止检索。
 - **一次安装，一个入口。** 30 份专项及配套文件随主技能安装，按需读到具体章节。现有独立专项优先，默认不覆盖。详见[专项选择](skills/product-ui-design/references/design-orchestration.md)。
