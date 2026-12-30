@@ -16,11 +16,23 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#内置的-30-份专项指南)
 
-**v3.1.0** · [本轮方法与验证边界](docs/benchmark-v31.md) · [v3.0 三组盲测与九个可操作原型](docs/benchmark-v3.md) · [74 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
+**v3.2.0** · [本轮实测](docs/verification-v32.md) · [v3.1 盲测方法与边界](docs/benchmark-v31.md) · [v3.0 三组盲测与九个可操作原型](docs/benchmark-v3.md) · [80 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
 
 **从 v1 或 v2 升级**　请先解压 [v3 发行包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)，使用其中的安装器执行一次 [安装与核验](INSTALL.md)。v2.8 的更新器会在写入前提示 `Missing companion catalog`。无需先卸载。
 
-## v3.1.0 怎样打磨原创设计
+## v3.2.0 先看真实产品，再决定怎么设计
+
+用自己的话描述需求即可。新产品、整体改版、局部美化和单个特效都适用。以下选择融入原有流程，无需额外交表、安装浏览器插件或逐轮确认。
+
+1. **先找同类。** 读项目后，首稿前，智能体主动用公开的任务和平台词，以中文和英文搜索国内外产品。优先看用户执行同一操作的画面，再用[参考库](#多源调研与跨端设计)补充手法。
+2. **实看实试。** 打开真实界面或官方实图。涉及动作，优先亲手触发，无法操作就回放实录并标明区别。遇到限制先换公开来源，仍不可见就指出缺口。
+3. **比较取舍。** 看谁先呈现关键信息、动作在哪里发生、结果能否看清。检索先匹配对象和操作，同等匹配时轮换独立来源，同一作品的移植版靠后。
+4. **避免反复套版。** 对照同类和当前可见旧稿，找出重复的轮廓、配色分工和反馈。替换一条样例后，布局与动效仍应适合这个产品。如果换字就能套给另一家，或只做了左右镜像，先改分组和操作位置。缺乏品牌依据却反复出现同一套底色、强调色和材质时，从另一条实看线索取色。保留已确认的品牌规范。
+5. **交付一两句依据。** 链接关键案例，把实际观察和本案选择说清楚。例如 [Inspira UI](https://inspira-ui.com/docs/en/components/backgrounds/ripple) 的同心圆持续起伏，[Aceternity](https://ui.aceternity.com/components/background-ripple-effect) 的方格从点击处传开。要标明用户点了哪里，就选后者的传播方式，放弃常驻动画。
+
+智能体使用宿主提供的搜索和浏览能力。禁联网就用本地材料，严格复现只看指定版本，简单修补直接验证。新产品与整体改版仍先在项目外审稿，确认后再开发。更新仍由你手动发起。
+
+## 怎样打磨原创设计
 
 同一份内容可以有不同的视觉答案。对新产品、改版和需要摆脱模板感的局部设计，以下判断融入原来的调研、设计与精修。小修仍可直接处理，指定还原仍以原稿为准。
 
@@ -33,11 +45,11 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 | 动效能套在任意按钮上 | 从最终结果倒推[主体如何变化](skills/product-ui-design/references/visual-effects.md)，让输入或真实进度驱动关键帧。支持中断、恢复和减少动态。 |
 | 可用性掩盖了相似感 | [并排验收](skills/product-ui-design/references/design-anti-patterns.md)时遮住品牌、暂停动效，区分认出品类和记住产品。复查最弱一处及相邻状态。 |
 
-已有 Pillow 时，可在技能目录用 `python3 -B scripts/compare_composition.py a.png b.png` 查看同尺寸截图的主要色彩分布和明暗边缘位置。它只读本地文件，不能给审美或原创性打分。普通设计无需运行脚本、填写表格或生成额外版本。
+已有 Pillow 时，可在技能目录用 `python3 -B scripts/compare_composition.py a.png b.png` 查看同尺寸截图的主要色彩、明暗边缘与鲜艳区域的位置。还会翻转网格再比一次，帮助识别只调换左右的构图。它只读本地文件，不能给审美或原创性打分。普通设计无需运行脚本、填写表格或生成额外版本。
 
 ## 如何减少工作量
 
-- **按需要投入。** 已有规范能解决的细节直接修。重新定方向时主动看国内外同类产品，用真实内容比较构图。探索新特效时主动看实播，复现指定效果时只追踪该版本。依据足够就停止检索。
+- **按需要投入。** 已有规范能解决的细节直接修。设计前主动看国内外同类产品，用真实内容比较构图。探索新特效时主动看实播，复现指定效果时只追踪该版本。依据足够就停止检索。
 - **一次安装，一个入口。** 30 份专项及配套文件随主技能安装，按需读到具体章节。现有独立专项优先，默认不覆盖。详见[专项选择](skills/product-ui-design/references/design-orchestration.md)。
 - **把时间花在画面和操作上。** 无需凑参考数、双专项或填写 JSON。实图、原型、连续操作和必要的动效对照仍要检查。需要留存验证记录时可选 `static` 或 `focused`，旧版对照格式仍可用。示例网址不能充当真实来源。
 - **审稿节点不变。** 新建与重建先试用再确认，实施后对照同版设计稿和原型，复查最弱细节与关键操作。更新仍由用户发起。
@@ -58,7 +70,7 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 
 ## 核心优势
 
-- **不用先替 AI 找灵感。** 涉及新方向时主动看国内外真实产品。即使只做一个独特效果，也会按动作找参考，说明哪些细节值得借鉴。纯静态任务不需要动效调研。
+- **不用先替 AI 找灵感。** 设计前主动看国内外真实产品。即使只做一个独特效果，也会按动作找参考，说明哪些细节值得借鉴。纯静态任务不需要动效调研。
 - **从用户要完成的事决定布局。** 比较多条记录时对齐关键字段，排查单个故障时把状态、证据和操作放在一起。品牌站可以突出主视觉，高频后台优先让人看清变化、少走弯路。
 - **可以把动效带到另一套技术栈。** 从 Stringers、公开源码、演示或录屏核对具体版本，区分真实手势与演示脚本，保留跟手、回弹、遮挡和中断行为。你无需手抄站点的 AI 提示词。
 - **能查出开始和结束之间的偏差。** 用相同视口和数据对照定稿，按原型重走关键操作，检查动画中段、快速反向和失败恢复。修正后重测，说明剩余差异和未验证项。
@@ -118,7 +130,7 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 <summary>查看从项目调研到实施复验的五个步骤</summary>
 
 1. **找出最费力的一步。** AI 先看谁在什么设备上做决定，检查已有界面、组件、主题和 `DESIGN.md`。改版前记录旧入口、深链、权限、快捷键和操作结果，区分「看得见按钮」「有权操作」和「操作已生效」。
-2. **带着问题查案例。** 完整设计默认在定布局前用中英文检索，分别查看国内外同类产品的真实界面、官方截图或演示。比较第一眼看到什么、操作离结果多远、出错后怎么恢复。交付时附有用的来源和取舍理由。检索词去除私有信息。禁止联网时只用本地材料，并注明缺少哪些证据。
+2. **带着问题查案例。** 定方向前主动联网用中英文检索，分别查看国内外同类产品的真实界面、官方截图或演示。比较第一眼看到什么、操作离结果多远、出错后怎么恢复。交付时附有用的来源和取舍理由。检索词去除私有信息。禁止联网时只用本地材料，并注明缺少哪些证据。
 3. **让内容决定构图和动效。** 比较几种不同布局，选定一个原创方向。多条记录要方便逐列比较，单个对象的状态、证据和操作要相邻。按场景设计[主视觉特效](skills/product-ui-design/references/visual-effects.md)、[关键转场和即时反馈](skills/product-ui-design/references/motion-library.md)，明确如何触发、打断、恢复和降级。按需选用现有能力，不自动安装项目依赖。
 4. **查看设计稿，试用同版原型。** AI 在正式项目外制作并测试预览，分别提供高保真设计稿和可交互原型的入口，附最短试用路径、模拟范围、已测状态及拟实施范围。改稿时两者一起更新并复测。**等你明确确认版本和范围后才开始实施。** 确认前不动正式项目、依赖或项目级 `DESIGN.md`。只委托预览时，认可设计也不会启动开发。
 5. **逐项[对稿与复验](skills/product-ui-design/references/design-scoring.md)。** 实施时按需增量维护 `DESIGN.md`。用相同数据、视口和主题对照画面，按原型重走流程，对照旧版核实业务结果。检查窄屏、键盘焦点、减少动态效果和性能。修正后重测原问题与相邻正常路径，分别说明通过、需精修、不通过和未验证项。
@@ -238,12 +250,14 @@ python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元
 **如何发现“看起来差不多，操作起来不对”。** 从触发处追到组件、调用方、样式和动画控制器。静态分析标记依赖、关键行、时长、弹簧、渲染和清理逻辑，再核对实际参数和回放。实测轨迹增加按时长加权的平均绝对误差、最大区间速度误差和发生时段，可按属性设置 `velocity_tolerance`。没有样本时不报告还原率。
 
 <details>
-<summary>查看 74 个参考入口和检索示例</summary>
+<summary>查看 80 个参考入口和检索示例</summary>
 
-按需检索 26 个公开索引、47 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
+按需检索 32 个公开索引、47 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
 
 | 任务 | 可读取公开索引 | 通过浏览工具查阅 |
 | --- | --- | --- |
+| 创意网站、提示词与术语 | [MotionSites](https://motionsites.ai/)、[Jiro](https://jiro.build/)、[NameThatUI](https://namethatui.com/) | — |
+| 控件、Vue 动效与动画编排 | [Uiverse](https://uiverse.io/) 标签、[Inspira UI](https://inspira-ui.com/docs)、[Anime.js 文档](https://animejs.com/documentation/animation/)及[源码](https://github.com/juliangarnier/anime) | — |
 | 移动页面与流程 | — | [UI Notes](https://uinotes.com/)、[美叶](https://meiye.art/app/library)、[Gummble](https://gummble.com/)、[Mobbin](https://mobbin.com/)、[Page Flows](https://pageflows.com/)、[Refero](https://refero.design/) |
 | 作品与排版 | [Site of Sites](https://www.siteofsites.co/) | [Dribbble](https://dribbble.com/)、[Layers](https://layers.to/)、[SaaSFrame](https://www.saasframe.io/) |
 | 摄影、材质与艺术方向 | — | [Pinterest](https://www.pinterest.com/)、[Savee](https://savee.com/)、[Cosmos](https://www.cosmos.so/) |
@@ -260,7 +274,7 @@ python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元
 | 品牌与页面设计 | [Awwwards](https://www.awwwards.com/) | [Land-book](https://land-book.com/)、[Siteinspire](https://www.siteinspire.com/)、[Minimal Gallery](https://minimal.gallery/)、[Godly](https://godly.website/)、[Behance](https://www.behance.net/) |
 | 原生与跨端 | [Flutter Cookbook](https://docs.flutter.dev/cookbook/animation)、[Flutter Samples](https://github.com/flutter/samples/tree/main/animations) | [Flutter animations](https://pub.dev/packages/animations)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines/motion)、[Android Design](https://developer.android.com/design/ui/mobile)、[Material Design](https://m3.material.io/foundations/interaction/gestures)、[Electron](https://www.electronjs.org/docs/latest/api/browser-window)、[Chrome View Transitions](https://developer.chrome.com/docs/web-platform/view-transitions/)、[GitHub](https://github.com/) |
 
-在主技能目录运行。Windows 可用 `python` 或 `py -3`。检索脚本只在加 `--online` 时访问选中的公开目录，在本机用关键词排序。`--project` 只读指定应用的清单，`--file` 可重查本地候选 JSON。`browser_tasks` 是待查入口，`observed: false` 表示尚未观看。详见[检索流程](skills/product-ui-design/references/motion-discovery.md)。
+在主技能目录运行。Windows 可用 `python` 或 `py -3`。检索脚本只在加 `--online` 时访问选中的公开目录，在本机用关键词排序。`--project` 只读指定应用的清单，`--file` 可重查本地候选 JSON。`product_searches` 给出待执行的中外同类搜索，先核对专业译名。`browser_tasks` 是待查入口，`observed: false` 表示尚未观看。详见[检索流程](skills/product-ui-design/references/motion-discovery.md)。
 
 ```sh
 python3 -B scripts/research_design.py --list

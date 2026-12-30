@@ -2,7 +2,7 @@
 
 本技能负责最终的产品取舍。依据任务缺口从当前技能目录选用能补足能力的专项技能，实际读取其说明后再用。只加载与本次工作相关的部分。外部项目提供方法、案例或格式参考，不能假定本机已安装。工具缺失时直接用可用能力完成相同目标。
 
-先用[多源检索](motion-discovery.md)按应用和交互选择入口。`python3 -B scripts/research_design.py --list` 返回全部来源、用途与访问方式。库只能提供线索，补查同类产品本身。在[平台设计](platform-design.md)核实项目运行环境。
+先用中英文按目标平台和具体任务找国内外同类产品，打开实际界面，对照同一操作的起点、反馈与结果。用[多源检索](motion-discovery.md)补足构图或动效线索。`python3 -B scripts/research_design.py --list` 返回全部来源、用途与访问方式。在[平台设计](platform-design.md)核实项目运行环境。
 
 ## 找到值得借鉴的作品
 
@@ -19,6 +19,10 @@
 
 ## 按具体设计问题补查
 
+- 说不清控件时，先用 [NameThatUI](https://namethatui.com/)（`namethatui`）确认 Web 或 macOS 术语，再带着操作和产品类别查实例。术语表只帮助搜索。
+- 从 [MotionSites.ai](https://motionsites.ai/)（`motionsites`）的公开预览拆解滚动分镜，从 [Jiro](https://jiro.build/)（`jiro`）提取布局约束。提示词只作线索，跳过受限内容。拿项目的真实长标题、图片和操作另做排布，剔除换个品牌仍能套用的方案。
+- [Uiverse](https://uiverse.io/)（`uiverse`）索引只到标签，进入具体作品再试聚焦、按下和取消。Vue 可对照 [Inspira UI 的涟漪](https://inspira-ui.com/docs/en/components/backgrounds/ripple)（`inspira-ui`）与 [Vue Bits](https://vue-bits.dev/)，React 可看 [React Bits](https://reactbits.dev/) 和 [Aceternity UI](https://ui.aceternity.com/components)。只在动作对应当前操作时采用，按输入和内容重新定节奏。
+- 在 [Anime.js 文档](https://animejs.com/documentation/animation/)（`animejs`）实测错峰、弹簧或时间线，观察连续触发时如何中断和落定。查[上游仓库](https://github.com/juliangarnier/anime)核对版本和实现，两者算同一来源。目录或静态截图无法证明动作已验证。
 - 页面流程用 [Devault](https://devault.design/) 比较关键画面的主次，风格探索用 [Inspora](https://www.inspora.design/) 找原作者和手法。回到真实产品核对状态。
 - 看 [Navbar Gallery](https://www.navbar.gallery/) 的导航层级及收窄方式、[CTA Gallery](https://www.cta.gallery/) 的主次行动区。用 [60fps](https://60fps.design/) 找 iOS 触发到落定的片段，实播后再提炼运动。目标端另查实现。
 - 看 [Icon Museum](https://icon.museum/) 的小尺寸图标轮廓、[posts.design](https://posts.design/) 的分享图版式。特定需要时参考 [Devault ASCII](https://devault.design/ascii-art-generator/) 的字符密度和明暗手法，与 Devault 算同一来源。

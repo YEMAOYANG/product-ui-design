@@ -12,6 +12,41 @@ def entry(title, url, **extra):
 
 
 class RankingTests(unittest.TestCase):
+    def test_background_category_cannot_displace_the_requested_effect(self):
+        rows = [dict(provider="aceternity", title=name + " Background",
+                     url="https://ui.aceternity.com/components/" + name)
+                for name in ("Aurora", "Noise", "Gradient", "Ripple")]
+        rows += [dict(provider=key, title="Waves", tags=["Waves", "Backgrounds"],
+                      url="https://" + host + "/backgrounds/waves")
+                 for key, host in (("react-bits", "reactbits.dev"), ("vue-bits", "vue-bits.dev"))]
+        rows += [entry("Silk", "https://example.org/silk", tags=["Backgrounds"],
+                       description="Folds ripple on click.")]
+        for query in ("ripple waves background animation", "波纹背景"):
+            with self.subTest(query=query):
+                hits = rank(rows, query, "vue", [], 12)
+                self.assertEqual({h["provider"] for h in hits[:2]}, {"vue-bits", "aceternity"})
+                self.assertCountEqual([h["title"] for h in hits],
+                                      ["Ripple Background", "Waves", "Waves", "Silk"])
+                self.assertEqual(len({h["upstream"] for h in hits}), 3)
+                self.assertTrue(all(not h["observed"] for h in hits))
+                self.assertEqual(set(hits[-1]["matched_terms"]), {"backgrounds", "ripple"})
+                self.assertEqual(rank(hits, query, "vue", [], 12), hits)
+        self.assertEqual(len(rank(rows, "背景", "web", [], 12)), len(rows))
+        self.assertEqual(rank(rows, "烟雾背景", "web", [], 12), [])
+
+    def test_other_works_precede_duplicate_ports_but_keep_the_platform_choice(self):
+        rows = [dict(provider=key, title=title, url="https://" + host + "/" + title.lower())
+                for title in ("Particles", "Particle")
+                for key, host in (("react-bits", "reactbits.dev"), ("vue-bits", "vue-bits.dev"))]
+        for target, stacks, preferred in (("react", [], "react-bits"), ("vue", [], "vue-bits"),
+                                          ("electron", ["vue"], "vue-bits")):
+            with self.subTest(target=target):
+                hits = rank(rows, "粒子", target, stacks, 4)
+                self.assertEqual(len(hits), 4)
+                self.assertEqual(len({h["upstream"] for h in hits}), 1)
+                self.assertEqual({h["title"] for h in hits[:2]}, {"Particles", "Particle"})
+                self.assertEqual({h["provider"] for h in hits[:2]}, {preferred})
+
     def test_match_control_and_trigger_then_rotate_upstreams(self):
         rows = [
             entry("Drag Card", "https://vue-bits.dev/card"),

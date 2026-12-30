@@ -53,6 +53,8 @@ CONCEPTS = {
     "product": r"工作台|表格|后台|图表|仪表盘|列表|dashboard|chart|table|list",
 }
 GROUPS = (*OBJECTS, *PATTERNS,
+    "开关 toggle switch", "复选框 checkbox", "加载器 loader spinner", "时间线 timeline",
+    "描边 stroke", "界面提示词 prompt",
     "页面 路由 页面切换 导航页 page pages route screen", "返回 back dismiss",
     "共享元素 英雄 hero shared", "转场 transition transitions switcher", "详情 detail details",
     "底部导航 底栏 bottom tabbar", "折叠 收起 collapse collapsible",
@@ -63,7 +65,7 @@ GROUPS = (*OBJECTS, *PATTERNS,
     "手势 跟手 拖动 gesture drag draggable dragging", "切页 侧滑 滑动 swipe swiping",
     "交错 错峰 stagger staggered sequence", "弹簧 弹性 spring springs physics",
     "渐变 gradient gradients", "光标 鼠标 指针 cursor pointer mouse",
-    "波浪 波纹 水波 wave waves ripple ripples", "光线 光束 beam beams lights rays",
+    "波浪 波纹 水波 涟漪 wave waves ripple ripples", "光线 光束 beam beams lights rays",
     "水面 水纹 water", "玻璃 玻璃折射 glass", "金属 金属光泽 metal metallic", "液态 液体 liquid",
     "网点 半色调 halftone", "噪声 噪点 noise", "颗粒 grain", "纹理 texture", "烟雾 smoke",
     "镜头 透镜 lens", "螺旋 spiral", "网格 grid mesh", "抖色 抖动着色 dithering", "边框 border",
@@ -177,6 +179,17 @@ def first_pass(target, stacks, focuses, sites):
 
 # Supplemental leads only. Never upload assets or treat a mockup as a product screen.
 SPECIALISTS = {
+    "namethatui": (r"控件名称|组件名|术语|叫什么|\b(?:namethatui|ui terms?|component name)\b",
+                   "UI element", "vocabulary"),
+    "motionsites": (r"网站动效|网站模板|动态网站|动效网站|\b(?:motionsites|animated websites?|motion sites?)\b",
+                    "website preview", "inspiration"),
+    "jiro": (r"设计提示词|界面提示词|网页提示词|UI\s*提示词|\b(?:jiro|design prompts?|ui prompts?)\b",
+             "design prompt", "inspiration"),
+    "inspira-ui": (r"涟漪|波纹|水波|\b(?:inspira|ripples?)\b", "interactive component", "component"),
+    "uiverse": (r"开关|加载器|复选框|按钮特效|加载动画|\b(?:uiverse|loaders?|checkbox|toggles?|css buttons?)\b",
+                "interactive control", "component"),
+    "animejs": (r"交错动画|错峰|动画时间线|路径动画|描边动画|\b(?:anime[. -]?js|stagger\w*|motion path|animation timeline|svg animation)\b",
+                "animation", "technique"),
     "saasframe": (r"企业工具|工作台|仪表盘|后台|定价页|\b(?:saas|dashboard|pricing|admin)\b", "SaaS UI", "screens"),
     "art-of-the-title": (r"片头|动态字体|动态排版|\b(?:title sequence|kinetic type|kinetic typography)\b",
                          "title sequence", "film"),
@@ -226,6 +239,8 @@ def specialists(query, target, focus):
     # Treat mixed-language names such as SaaS后台 and 玻璃Shader as separate keywords.
     query = re.sub(r"(?<=[一-鿿])(?=[a-zA-Z0-9])|(?<=[a-zA-Z0-9])(?=[一-鿿])", " ", query)
     picks = [key for key, (pattern, _, _) in SPECIALISTS.items() if re.search(pattern, query, re.I)]
+    if target in MOBILE:
+        picks = [k for k in picks if k not in {"uiverse", "animejs", "inspira-ui", "motionsites"}]
     if re.search(r"高级|精美|独特|有辨识度|有设计感|原创|AI\s*味|art direction", query, re.I):
         if re.search(r"特效|动效|动画|motion|effects?", query, re.I):
             picks.append("60fps" if target in MOBILE else "unseen")
@@ -234,6 +249,8 @@ def specialists(query, target, focus):
         picks.append("60fps")
     if "brand" in focus:
         picks.extend(("inspora", "site-of-sites", "savee", "unseen"))
+        if target not in MOBILE:
+            picks.extend(("motionsites", "jiro"))
     if "shader" in focus and ("brand" in focus or "scroll" in focus):
         picks.extend(("paper-shaders", "lusion"))
     if {"product", "brand", "navigation"}.intersection(focus) or target in MOBILE:
@@ -287,6 +304,30 @@ def queries(query):
                 next(k for k in a if k.isascii()) for a in translated])).strip()}
 
 
+def product_searches(query, target):
+    """Host-executed leads for real products. Keep the subject when translation is partial."""
+    platform = {"electron": ("桌面端", "desktop app"), "ios": ("iOS", "iOS app"),
+                "android": ("安卓", "Android app")}.get(
+        target, ("手机端", "mobile app") if target in MOBILE else ("网页版", "web app"))
+    subject = re.sub(r"(?<![a-z0-9])(?:react[ -]?native|react|expo|vue|flutter|electron|web|ios|android)"
+                     r"(?![a-z0-9])", " ", query, flags=re.I)
+    subject = " ".join(subject.split()) or query
+    terms = queries(subject)
+    cn = bool(re.search(r"[一-鿿]", subject))
+    en = bool(re.search(r"[a-zA-Z]", subject))
+    tasks = []
+    for region, device, suffix, translate in (
+            ("cn", platform[0], "同类产品 操作演示 界面", not cn),
+            ("global", platform[1], "product walkthrough screenshots", not en)):
+        # The built-in lexicon knows interaction words, not arbitrary business domains.
+        topic = subject if translate else terms[region] or subject
+        if translate and terms[region]:
+            topic += " " + terms[region]
+        tasks.append(dict(region=region, subject=subject, query=" ".join([topic, device, suffix]),
+                          translate_subject=translate, executed=False, observed=False))
+    return tasks
+
+
 def indexes(keys):
     """Read in parallel, preserving deterministic priority and isolating source failures."""
     def pull(key):
@@ -322,20 +363,26 @@ def _candidate_link(parts):
 
 
 def _shortlist(best, limit):
-    """Rotate upstream projects within each level of relevance."""
-    rounds, ordered = {}, []
+    """Rotate upstreams within each fit, showing distinct works before their ports."""
+    rounds, titles, ordered = {}, set(), []
     for (fit, score, *_), hit in sorted(best.values(), key=lambda p: p[0][:2], reverse=True):
-        group = (fit, hit["upstream"])
+        work = (fit, hit["upstream"], " ".join(hit["title"].casefold().split()))
+        fresh = work not in titles
+        titles.add(work)
+        group = (fit, fresh, hit["upstream"])
         turn = rounds.get(group, 0)
         rounds[group] = turn + 1
-        ordered.append((fit, -turn, score, hit))
-    return [p[-1] for p in sorted(ordered, key=lambda p: p[:3], reverse=True)[:limit]]
+        ordered.append((fit, fresh, -turn, score, hit))
+    return [p[-1] for p in sorted(ordered, key=lambda p: p[:4], reverse=True)[:limit]]
 
 
 def rank(rows, query, target, stacks, limit, *, literal=False):
     terms = features(query, GROUPS)
     direct = words(query) - STOP
     objects = features(query, OBJECTS)
+    # A gallery's Backgrounds category establishes placement, not the requested effect.
+    background = {g for g in objects if g.startswith("背景 ")}
+    details = terms - background if background and not literal else set()
     primary = {g for g in terms if g.startswith(("共享元素 ", "侧边栏 ", "标签页 ", "详情 ", "底部导航 "))}
     primary |= objects
     if any(g.startswith("底部导航 ") for g in primary):
@@ -390,7 +437,7 @@ def rank(rows, query, target, stacks, limit, *, literal=False):
         if not literal and isinstance(description, str):
             extra = (features(description, GROUPS) & terms) - common
             score += min(3, len(extra))
-        if not score:
+        if not score or (details and not details & (common | extra)):
             continue
         score += 5 * len(primary & common)
         if any(g.startswith("共享元素 ") for g in common):
@@ -407,11 +454,12 @@ def rank(rows, query, target, stacks, limit, *, literal=False):
             hit["description"] = description
         if not literal:
             # Report only words present in the catalog, never the full query or a quality score.
-            text = labels
-            if not (common or exact or pairs):
-                text, tokens = description, words(description)
-            related = {w for g in (common or extra) for w in g.split()
-                       if (w in tokens if w.isascii() else w in text)}
+            related = {w for g in common for w in g.split()
+                       if (w in tokens if w.isascii() else w in labels)}
+            if extra:
+                desc_tokens = words(description)
+                related.update(w for g in extra for w in g.split()
+                               if (w in desc_tokens if w.isascii() else w in description))
             clues = sorted((exact | related) or pairs)
         hit.update(upstream=origin, observed=False, matched_terms=[w for w in clues if len(w) <= 32][:6])
         if key in SPECIALISTS:
@@ -420,6 +468,7 @@ def rank(rows, query, target, stacks, limit, *, literal=False):
             hit["access"] = access("21st")
         # A new upstream alone should not displace a matching control and gesture.
         fit = (bool(primary & common), bool(objects & common), bool(actions & common),
+               bool(details & common and background & common),
                bool(common or exact or pairs or literal))
         link = _candidate_link(parts)
         pointers = sum(bool(hit.get(k)) for k in ("demo", "video", "videos", "source", "codes"))
@@ -508,6 +557,10 @@ def main():
         notes.append("First pass only. Use --site for targeted follow-up or omit --quick to broaden discovery.")
     tasks = []
     terms = queries(query)
+    if not args.site and not args.file:
+        result["product_searches"] = product_searches(query, target)
+        notes.append("Use host search first. Check subject translations, compare rendered domestic and "
+                     "international products on the same task. Link the observations that changed the design.")
     for key in sites:
         info = SITES[key]
         region = info["region"]
@@ -538,6 +591,8 @@ def main():
     rows, stats = [], {}
     if args.online:
         rows, stats = indexes([k for k in sites if k in DIRECT])
+        if any(v["status"] != "ok" for v in stats.values()):
+            notes.append("Missing catalog data. Try the public page within scope or disclose the gap.")
     if args.file:
         rows = [r for file in args.file for r in saved(file)
                 if not args.site or (isinstance(r.get("provider"), str)

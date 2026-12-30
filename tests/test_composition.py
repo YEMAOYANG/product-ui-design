@@ -38,11 +38,26 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(compare(a, c)["edge_overlap_pct"], 0)
         self.assertEqual(before, {p: p.read_bytes() for p in self.folder.iterdir()})
 
+    def test_mirrored_color_block_survives_a_palette_change(self):
+        from PIL import Image
+        paths = []
+        for name, box, color in [("left", (2, 14, 17, 28), "red"), ("right", (43, 14, 58, 28), "blue")]:
+            frame = Image.new("RGB", (60, 60), "white")
+            frame.paste(color, box)
+            paths.append(self.folder / (name + ".png"))
+            frame.save(paths[-1])
+        result = compare(*paths)
+        self.assertEqual(result["chroma_overlap_pct"], 0)
+        self.assertEqual(result["mirrored_chroma_overlap_pct"], 100)
+        self.assertGreater(result["mirrored_edge_overlap_pct"], result["edge_overlap_pct"])
+
     def test_no_signal_is_not_a_match(self):
         a = self.screen("a.png", None, size=(97, 65))
         b = self.screen("b.png", 76, size=(97, 65))
         self.assertIsNone(compare(a, b)["edge_overlap_pct"])
         self.assertIsNone(compare(a, a)["first"]["edge_share_pct"])
+        self.assertIsNone(compare(a, b)["mirrored_edge_overlap_pct"])
+        self.assertIsNone(compare(b, b)["mirrored_chroma_overlap_pct"])
 
     def test_invalid_inputs_do_not_create_a_verdict(self):
         from PIL import Image

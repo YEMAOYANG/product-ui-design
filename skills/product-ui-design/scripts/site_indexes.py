@@ -10,6 +10,12 @@ from search_catalogs import _read, _revision
 # Limit each page to its own host and to relevant resource paths. A changed
 # site layout results in no matches, not a crawl of unknown links.
 MAPS = {
+    "motionsites": ("/sitemap.xml", r"/design/[a-z0-9-]+"),
+    "jiro": ("/sitemap.xml", r"/(?:components|templates|popups)/[a-z0-9-]+/[a-z0-9-]+"),
+    "namethatui": ("/sitemap.xml", r"/(?:macos|web|styles)/[a-z0-9-]+"),
+    # Uiverse's individual element URLs use arbitrary names. Tags give useful search terms.
+    "uiverse": ("/sitemaps/tags.xml", r"/tags/[a-zA-Z0-9-]+(?:%20[a-zA-Z0-9-]+)*"),
+    "inspira-ui": ("/docs/sitemap.xml", r"(?:/docs)?/(?:en|fr)/components/[a-z0-9-]+/[a-z0-9-]+"),
     "motion": ("/sitemap.xml", r"/examples/[\w-]+"),
     "aceternity": ("/sitemap.xml", r"/(?:components|interactions)/[\w-]+"),
     "flutter": ("/sitemap.xml", r"/(?:ui/(?:animations|layout/scrolling|adaptive-responsive)|cookbook/(?:animation|navigation|gestures|lists|effects))(/[\w-]+)?"),
@@ -17,6 +23,8 @@ MAPS = {
     "gsap": ("/sitemap-docs.xml", r"/docs/v3/(?:Plugins|Eases|GSAP)/[a-zA-Z0-9./()-]+"),
 }
 PAGES = {
+    "animejs": (r"/documentation/(?:animation|timeline|layout|draggable|events|easings|svg|text|"
+                r"utilities|web-animation-api)(?:/[\w-]+){1,4}"),
     "site-of-sites": r"/websites/[\w.-]+",
     "lusion": r"/projects/[\w-]+",
     "immersive-garden": r"/projects/[\w-]+",
@@ -58,7 +66,14 @@ def listing(key, url, pattern):
         return None
     if ".." in path or "//" in path:
         return None
-    return entry(key, "https://" + base.netloc + link.path, title_of(path.split("/")[-1]))
+    # The Inspira UI sitemap omits the /docs mount used by the live component links.
+    target = "/docs" + link.path if key == "inspira-ui" and not path.startswith("/docs/") else link.path
+    title = title_of(path.split("/")[-1].replace("%20", " "))
+    row = entry(key, "https://" + base.netloc + target, title)
+    if key in ("inspira-ui", "jiro"):
+        # "Ripple" lives under backgrounds, while "Ripple Button" lives under buttons.
+        row["tags"] = [title_of(path.split("/")[-2])]
+    return row
 
 
 class Cards(HTMLParser):
@@ -107,10 +122,17 @@ def parse(key, data):
                 if isinstance(slug, str) and re.fullmatch(r"[\w-]+", slug):
                     yield entry(key, SITES[key]["url"] + "#" + slug, title_of(slug))
     elif key in MAPS:
+        # Some Inspira UI demos exist only in French. Prefer English when both are listed.
+        components = {}
         for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", data):
             row = listing(key, loc, MAPS[key][1])
-            if row:
+            if row and key == "inspira-ui":
+                slug = row["url"].partition("/components/")[2].rstrip("/")
+                if slug not in components or "/docs/en/" in row["url"]:
+                    components[slug] = row
+            elif row:
                 yield row
+        yield from components.values()
     else:
         parser = Cards(key)
         parser.feed(data)

@@ -1,5 +1,11 @@
 # Changelog · 更新记录
 
+## 3.2.0
+
+- 首稿前主动搜索国内外同任务产品，实看界面和动效，对照可见旧稿，重排可套用的布局。交付简述证据与取舍。新增 MotionSites、Jiro、NameThatUI、Uiverse、Inspira UI、Anime.js，合计 80 个入口、32 个公开索引。改进相关性、同源去重和候选排序。可选实图对比新增镜像检查。
+- Search for real Chinese and international peers before sketching, inspect the screens, try or replay chosen effects and explain a design choice with links. Compare visible prior work for repeated layouts. Six additional public indexes bring coverage to 80 destinations and 32 indexes. Improve relevance and upstream diversity. Optional screenshot diagnostics check mirrored layouts.
+- [实测与边界 · Verification](docs/verification-v32.md) · [手动更新 · Manual updates](INSTALL.md)
+
 ## 3.1.0
 
 - 同类设计趋同时转向跨领域参考，用同一内容比较不同构图。加强色彩来源、文字排版、对象驱动的特效与并排评审。新增可选实图色块和边缘分布比较，保留一个技能入口、按需专项、先审稿再实施和手动更新。

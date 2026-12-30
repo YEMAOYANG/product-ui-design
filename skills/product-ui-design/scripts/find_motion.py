@@ -23,7 +23,7 @@ OBJECTS = (
     "卡片 卡牌 卡组 叠卡 卡堆 card cards deck", "列表 列表项 list row rows",
     "网格 栅格 grid", "滑块 滑杆 slider", "进度 progress", "图片 照片 image photo",
     "键盘 keypad keyboard", "文字 标题 文本 text headline", "粒子 粒子群 particles particle",
-    "玻璃 glass", "金属 metallic metal", "背景 background bg",
+    "玻璃 glass", "金属 metallic metal", "背景 background backgrounds bg",
 )
 PATTERNS = (
     "轮播 carousel", "扇面 扇形 fan", "堆叠 层叠 叠卡 stack stacked",

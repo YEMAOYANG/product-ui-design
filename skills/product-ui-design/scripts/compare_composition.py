@@ -1,4 +1,4 @@
-"""Describe color area and coarse edge placement on a pair of local screenshots."""
+"""Compare coarse edge and color placement directly and with the second grid mirrored."""
 import argparse
 import json
 from pathlib import Path
@@ -30,14 +30,31 @@ def describe(image):
     dx.paste(0, (0, 0, 1, height))
     dy.paste(0, (0, 0, width, 1))
     edges = ImageChops.lighter(dx, dy)
+    # Hue-independent colorfulness locates accents even when the palette was swapped.
+    r, g, b = rgb.split()
+    hi = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    lo = ImageChops.darker(ImageChops.darker(r, g), b)
+    return swatches, distribution(edges), distribution(ImageChops.subtract(hi, lo))
+
+
+def distribution(channel):
+    width, height = channel.size
     mass = []
     for y in range(GRID):
         for x in range(GRID):
             box = (x * width // GRID, y * height // GRID,
                    (x + 1) * width // GRID, (y + 1) * height // GRID)
-            mass.append(sum(i * n for i, n in enumerate(edges.crop(box).histogram())))
+            mass.append(sum(i * n for i, n in enumerate(channel.crop(box).histogram())))
     total = sum(mass)
-    return swatches, [v / total for v in mass] if total else None
+    return [v / total for v in mass] if total else None
+
+
+def overlap(first, second, *, mirror=False):
+    if not first or not second:
+        return None
+    if mirror:
+        second = [v for i in range(0, len(second), GRID) for v in reversed(second[i:i + GRID])]
+    return round(100 * sum(min(x, y) for x, y in zip(first, second)), 2)
 
 
 def compare(left, right):
@@ -48,19 +65,21 @@ def compare(left, right):
             raise ValueError("Match the viewport and pixel density before comparing.")
         first, second = describe(a), describe(b)
 
-    def report(pair):
-        colors, mass = pair
-        rows = [[round(100 * v, 2) for v in mass[i:i + GRID]]
+    def grid(mass):
+        return [[round(100 * v, 2) for v in mass[i:i + GRID]]
                 for i in range(0, len(mass), GRID)] if mass else None
-        return {"top_color_bins": colors, "edge_share_pct": rows}
 
-    overlap = None
-    if first[1] and second[1]:
-        overlap = round(100 * sum(min(x, y) for x, y in zip(first[1], second[1])), 2)
+    def report(pair):
+        colors, edges, chroma = pair
+        return {"top_color_bins": colors, "edge_share_pct": grid(edges), "chroma_share_pct": grid(chroma)}
+
     return {"size_px": a.size, "first": report(first), "second": report(second),
-            "edge_overlap_pct": overlap,
-            "scope": "6x6 luma edge distributions and RGB bins only. Inspect the original screens. "
-                     "Similar textures and text density can obscure layout differences."}
+            "edge_overlap_pct": overlap(first[1], second[1]),
+            "mirrored_edge_overlap_pct": overlap(first[1], second[1], mirror=True),
+            "chroma_overlap_pct": overlap(first[2], second[2]),
+            "mirrored_chroma_overlap_pct": overlap(first[2], second[2], mirror=True),
+            "scope": "6x6 luma edge and RGB range distributions. Mirrored flips grid columns. "
+                     "Inspect both screens. Texture, text and broad tints can dominate these signals."}
 
 
 def main():

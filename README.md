@@ -16,11 +16,23 @@ Product UI Design works with Codex, Claude Code and Google Antigravity. A single
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**v3.1.0** · [Method and limitations](docs/benchmark-v31.md) · [v3.0 Blind comparison and nine interactive prototypes](docs/benchmark-v3.md) · [74 reference destinations](#multi-source-research-and-platform-design) · [Cross-project checks](docs/cross-project.md)
+**v3.2.0** · [Verification](docs/verification-v32.md) · [v3.1 blind test method](docs/benchmark-v31.md) · [v3.0 Blind comparison and nine interactive prototypes](docs/benchmark-v3.md) · [80 reference destinations](#multi-source-research-and-platform-design) · [Cross-project checks](docs/cross-project.md)
 
 **Upgrading from v1 or v2?** Extract the [v3 release](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) and [install and verify](INSTALL.md) once with its installer. The v2.8 updater stops before writing with `Missing companion catalog`. Keep your current installation in place for migration.
 
-## How v3.1.0 develops a visual direction
+## v3.2.0 starts with real products
+
+Describe what people need to do. These decisions apply to a new product, a redesign, a local visual change or a single effect. They fit into the existing review without an extra form, plugin or sign-off.
+
+1. **Search before sketching.** After reading the project, the agent searches in Chinese and English for real products that solve the same task on the intended platform. Use public terms only. [Reference sites](#multi-source-research-and-platform-design) help fill specific gaps.
+2. **Inspect screens and play motion.** Open real interfaces or official screenshots. Try the input when possible, or label a recording as playback. Switch to an accessible source and disclose any remaining gaps.
+3. **Compare alternatives.** Check what draws attention, how far the action is from the result and what changes after input. The shortlist favors matching objects and actions, rotating equally relevant upstreams and deferring ports of the same work.
+4. **Break repeated layouts.** Compare visible prior drafts and peers for repeated silhouettes, color roles and feedback. Try another task title or document. The identity should still fit this product. If a copy change would make the screen fit a competitor, or the layout is simply mirrored, revisit grouping and control placement. If the same background, accent and texture keep returning without a brand reason, derive color roles from another observed detail. Keep approved brand rules.
+5. **Explain one choice in context.** Link useful evidence in a sentence or two. For instance, [Inspira UI](https://inspira-ui.com/docs/en/components/backgrounds/ripple) pulses concentric circles continuously. [Aceternity](https://ui.aceternity.com/components/background-ripple-effect) propagates across cells from a click. To locate an input, use the second mechanism and drop the ambient loop.
+
+The agent uses the host’s search and browsing capabilities. Offline requests stay local. Exact reproduction follows the specified version. Straightforward fixes go directly to verification. New products and full redesigns still start with a preview outside the project and wait for approval. Updates remain manual.
+
+## How the skill develops a visual direction
 
 The following decisions fit into research, design and review for new products, redesigns and visual work that feels generic. Small fixes stay small. An approved reference still governs exact reproduction.
 
@@ -33,11 +45,11 @@ The following decisions fit into research, design and review for new products, r
 | A transition could fit any button | Work back from the outcome to [how the object changes](skills/product-ui-design/references/visual-effects.md). Map input or real progress to the key moment. Test interruption, recovery and reduced motion. |
 | A usable design still feels interchangeable | [Compare actual screens](skills/product-ui-design/references/design-anti-patterns.md) with branding hidden and motion paused. Identify what stays memorable beyond category cues. Recheck the weakest detail and its neighboring states. |
 
-With Pillow available, run `python3 -B scripts/compare_composition.py a.png b.png` from the skill directory to inspect dominant color areas and edge placement in two equal-sized local captures. This read-only diagnostic cannot score taste or originality. Routine work requires no script, form or extra deliverable.
+With Pillow available, run `python3 -B scripts/compare_composition.py a.png b.png` from the skill directory to inspect dominant colors, edges and color placement in two equal-sized local captures. The tool also compares the horizontally mirrored grid to reveal layouts with swapped sides. This read-only diagnostic cannot score taste or originality. Routine work requires no script, form or extra deliverable.
 
 ## How v3 keeps overhead low
 
-- **Match effort to the decision.** Fix clear issues directly. Study products from China and other markets when choosing a direction. Watch relevant demos for new effects. For exact reproduction, follow the specified version. Stop searching once the choice is clear.
+- **Match effort to the decision.** Fix clear issues directly. Study real products from China and other markets before design. Watch relevant demos for new effects. For exact reproduction, follow the specified version. Stop searching once the choice is clear.
 - **One entry point.** The installer includes all 30 guides and their assets inside the skill. Existing standalone guides take priority. [Look up a single section](skills/product-ui-design/references/design-orchestration.md) when needed.
 - **Judge the rendered work.** Routine work has no research quotas, specialist minimum or JSON requirement. Review actual screens, interactions and relevant motion. Optional records support `static`, `focused` and legacy comparisons. Placeholder URLs no longer qualify as sources.
 - **Keep the approval boundary.** Try the preview before development. Compare the build to the approved version, refine its weakest detail and replay key actions. Updates remain manual.
@@ -58,7 +70,7 @@ With Pillow available, run `python3 -B scripts/compare_composition.py a.png b.pn
 
 ## Why use it
 
-- **Start without a mood board.** For new directions, study comparable products in China and other markets. Even a single original effect warrants playback of relevant examples. Static tasks skip motion research.
+- **Start without a mood board.** Before design, study comparable products in China and other markets. Even a single original effect warrants playback of relevant examples. Static tasks skip motion research.
 - **Design around decisions.** Align key fields when people compare records. Put status, evidence and actions together when they investigate a failure. A landing page can lead with a signature visual, while a busy dashboard makes changes easy to spot.
 - **Carry motion across platforms.** The agent checks the relevant version against available Stringers entries, public source, demos or recordings. It distinguishes gestures from scripted playback and tracks how the motion follows input, settles, overlaps and reverses. There’s no need to copy prompts from a gallery.
 - **Check what happens between frames.** The agent compares the build with the approved screens using the same viewport and data, then repeats the prototype flow. It tests transitions, rapid reversals and recovery, fixes discrepancies, retests and reports remaining differences and gaps.
@@ -240,12 +252,14 @@ The [platform guide](skills/product-ui-design/references/platform-design.md) als
 **Find differences you can feel.** Trace input through the caller, component, styles and animation controller. A static index locates dependencies and lines related to timing, springs, rendering and cleanup. Confirm effective values against playback. Measured tracks report time-weighted mean absolute error, peak interval velocity error and its time range. Use `velocity_tolerance` for a per-track threshold. There is no invented similarity percentage.
 
 <details>
-<summary>Explore the 74 reference entry points and example commands</summary>
+<summary>Explore the 80 reference entry points and example commands</summary>
 
-The agent chooses from 26 public indexes, 47 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
+The agent chooses from 32 public indexes, 47 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
 
 | Task | Public index available | Browser research |
 | --- | --- | --- |
+| Website design, prompts and UI vocabulary | [MotionSites](https://motionsites.ai/), [Jiro](https://jiro.build/), [NameThatUI](https://namethatui.com/) | — |
+| Controls, Vue motion and sequencing | [Uiverse](https://uiverse.io/) tags, [Inspira UI](https://inspira-ui.com/docs), [Anime.js docs](https://animejs.com/documentation/animation/) and [source](https://github.com/juliangarnier/anime) | — |
 | App screens and flows | — | [UI Notes](https://uinotes.com/), [美叶](https://meiye.art/app/library), [Gummble](https://gummble.com/), [Mobbin](https://mobbin.com/), [Page Flows](https://pageflows.com/), [Refero](https://refero.design/) |
 | Editorial design and layout | [Site of Sites](https://www.siteofsites.co/) | [Dribbble](https://dribbble.com/), [Layers](https://layers.to/), [SaaSFrame](https://www.saasframe.io/) |
 | Photography, materials and art direction | — | [Pinterest](https://www.pinterest.com/), [Savee](https://savee.com/), [Cosmos](https://www.cosmos.so/) |
@@ -262,7 +276,7 @@ The agent chooses from 26 public indexes, 47 browser destinations and the option
 | Brand and layouts | [Awwwards](https://www.awwwards.com/) | [Land-book](https://land-book.com/), [Siteinspire](https://www.siteinspire.com/), [Minimal Gallery](https://minimal.gallery/), [Godly](https://godly.website/), [Behance](https://www.behance.net/) |
 | Native and cross-platform | [Flutter Cookbook](https://docs.flutter.dev/cookbook/animation), [Flutter Samples](https://github.com/flutter/samples/tree/main/animations) | [Flutter animations](https://pub.dev/packages/animations), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/motion), [Android Design](https://developer.android.com/design/ui/mobile), [Material Design](https://m3.material.io/foundations/interaction/gestures), [Electron](https://www.electronjs.org/docs/latest/api/browser-window), [Chrome View Transitions](https://developer.chrome.com/docs/web-platform/view-transitions/), [GitHub](https://github.com/) |
 
-Run from the lead skill directory. Windows can use `python` or `py -3`. The research script fetches selected public indexes only with `--online` and ranks terms locally. `--project` reads only the nominated app's manifests. Use `--file` to search saved candidates. `browser_tasks` lists pending checks and `observed: false` marks unviewed results. See the [discovery guide](skills/product-ui-design/references/motion-discovery.md).
+Run from the lead skill directory. Windows can use `python` or `py -3`. The research script fetches selected public indexes only with `--online` and ranks terms locally. `--project` reads only the nominated app's manifests. Use `--file` to search saved candidates. `product_searches` proposes searches for the host to run after checking translations. `browser_tasks` lists pending checks and `observed: false` marks unviewed results. See the [discovery guide](skills/product-ui-design/references/motion-discovery.md).
 
 ```sh
 python3 -B scripts/research_design.py --list
