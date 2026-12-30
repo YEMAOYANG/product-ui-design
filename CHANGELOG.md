@@ -1,5 +1,12 @@
 # Changelog · 更新记录
 
+## 3.3.1
+
+- Codex 首次安装并核验成功后，代装 AI 可按安装器给出的路径和引导原文，直接询问是否开启增强自动触发。只有明确同意才写入。已有个人引用、已启用、无法判断、明确拒绝、重复安装、手动更新及其他客户端均跳过询问。
+- 识别旧网页中的批量注册、替换个人技能和默认写全局规则等过期说明。安装时可用 `--release-tag` 在写入前核对正式标签与包版本。安装器不联网检查更新。双击安装和免 Python 首装的处理见[安装说明](INSTALL.md)。
+- After a verified first Codex install, the agent can show the proposed instruction and ask once. The installer never waits for input. Global edits require separate consent. Existing guidance, uncertain status, refusals, reinstalls, updates and other clients skip the offer.
+- Follow the selected release instead of stale search results. `--release-tag` checks the supplied tag against the package version before writing. The check works offline. See the [English README](README.en.md).
+
 ## 3.3.0
 
 - GitHub 首页默认展示[中文说明](README.md)，可切换至 [English](README.en.md)。

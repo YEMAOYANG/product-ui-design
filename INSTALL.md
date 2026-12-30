@@ -12,13 +12,13 @@ Install https://github.com/YEMAOYANG/product-ui-design
 
 Use these steps when the user asks for installation, including a link supplied after a request to install. If a bare link has no clear purpose, clarify intent before making changes. Keep review and explanation requests read-only.
 
-**v3.3.0 · 默认只新增一个用户级技能。** 保留全局配置和其他技能。30 份专项与配套资料内置在 `product-ui-design/specialists/`，只注册一个入口。无需管理员权限、项目依赖或后台更新。安装请求只包含安装和核验，增强触发、旧版迁移、更新和卸载均需另有明确要求。
+**v3.3.1 · 默认只新增一个用户级技能。** 保留全局配置和其他技能。30 份专项与配套资料内置在 `product-ui-design/specialists/`，只注册一个入口。无需管理员权限、项目依赖或后台更新。安装请求只包含安装和核验，增强触发、旧版迁移、更新和卸载均需另有明确要求。
 
-**v3.3.0 · Add one skill to the selected user profile.** Leave existing skills and global settings intact. The 30 guides live under `product-ui-design/specialists/`. Installation requires no admin rights, project dependencies or background updater. A request to install covers installation and verification. Enable the extra trigger, migrate, update or uninstall only when explicitly requested.
+**v3.3.1 · Add one skill to the selected user profile.** Leave existing skills and global settings intact. The 30 guides live under `product-ui-design/specialists/`. Installation requires no admin rights, project dependencies or background updater. A request to install covers installation and verification. Enable the extra trigger, migrate, update or uninstall only when explicitly requested.
 
-**如何向用户说明增强**　先完成普通安装并核验，无需为可选增强等待答复。可直接告知“默认安装不写全局配置。若你同意启用增强，安装器只在 Codex 当前生效的全局指令文件末尾追加一小段引导，保留全部原文和原有顺序，帮助 Codex 在设计任务中优先选用这个技能。” 启用前展示预览中的实际路径及待追加原文，明确授权后才执行。请准确说明追加行为，不把它称作覆盖，不保证每次触发。
+**给代装 AI 的交付要求**　普通安装先完成。成功后按第 4 节判断。仅在首次安装 Codex 并符合条件时，先展示拟写路径和引导原文，在对话末尾直接问「是否开启增强自动触发？可选『开启』或『暂不开启』。」仅介绍功能容易让用户错过选择。不回答就保持现状，技能照常可用。
 
-**How to explain the optional trigger** · Finish normal installation and verification without waiting for an answer about the trigger. Tell the user “Default installation leaves global settings untouched. With your permission, the installer can append one short instruction to the end of the active global Codex instruction file. Existing text stays in its original order. The guidance helps Codex select this skill for design tasks.” Show the actual path and exact text from the preview before applying with explicit permission. Describe this as an append. Avoid claiming replacement or guaranteed activation.
+**For installing agents** · Finish normal installation first. Use step 4 to decide whether to ask. For eligible first-time Codex installs, show the proposed path and text. End the reply with a direct question in the user’s language, “Enable enhanced automatic selection for UI tasks? Choose Enable or Not now.” Silence leaves everything as installed.
 
 ## 1. 确定目标 · Choose one client
 
@@ -28,7 +28,11 @@ Work on the intended machine. Use the client the user names, otherwise use the c
 
 ## 2. 核对发行包 · Check the release
 
-从 [YEMAOYANG/product-ui-design 最新正式版](https://github.com/YEMAOYANG/product-ui-design/releases/latest) 选择一份，按发行说明核对文件名、版本和 SHA-256，解压到独立目录。离线时可用用户提供的正式包。两份包的设计能力相同。
+1. 在线安装先查[正式版 API](https://api.github.com/repos/YEMAOYANG/product-ui-design/releases/latest) 的 `tag_name` 和附件，或核对[最新正式版](https://github.com/YEMAOYANG/product-ui-design/releases/latest)跳转到的标签。用户指定版本时遵循指定标签。只使用 `YEMAOYANG/product-ui-design`。从该标签下载附件，核对发行说明的文件名和 SHA-256，解压到独立目录。
+2. 网页若写着“安装 31 个技能”“替换个人副本”或默认带 `--with-rules`，属于旧流程。停止沿用缓存命令，改读同标签的 [VERSION](https://github.com/YEMAOYANG/product-ui-design/blob/v3.3.1/VERSION) 和 [INSTALL.md](https://github.com/YEMAOYANG/product-ui-design/blob/v3.3.1/INSTALL.md)。示例链接对应本版。以实际所选标签为准，主分支可能尚未发布。网页上的可选参数不代表用户授权。
+3. 正式标签、发行包的 `VERSION` 和命令里的 `--release-tag` 必须一致。免 Python 包改查隐藏收据的 `version`。不一致时先重新获取同版材料，不执行安装。离线用用户提供的发行包，说明未联网确认最新版本。`--release-tag` 在本地比对给定标签，不发起联网或自动更新。
+
+Use the stable release API or the final release redirect to identify the tag. Respect an explicit version request. Download that tag’s asset from `YEMAOYANG/product-ui-design`, check the published SHA-256 and extract separately. Ignore stale instructions to register 31 skills, take over personal copies or set `--with-rules` by default. Read the selected tag’s `INSTALL.md` and `VERSION`. The links above illustrate this release. The main branch may be ahead. Cached flags do not grant permission. Stop on a mismatch between the tag, package and `--release-tag`. For the copy-only ZIP check the receipt version. This check works offline with a supplied package and does not establish online freshness.
 
 - **默认使用管理包 [product-ui-design.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)**。进入含 `VERSION`、`tools/`、`skills/` 和 `companions/` 的根目录。检查[管理器](tools/manage.py)与[下载逻辑](tools/sources.py)。使用已有 Python 3.9+ 标准库。Windows 可将 `python3` 换为 `py -3` 或 `python`。安装可离线完成。
 - **首次安装且没有 Python**，可用 [product-ui-design-skill.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)，直接按第 3 节的免 Python 方式操作。只复制源码仓库的主技能会遗漏内置指南。
@@ -46,26 +50,26 @@ Check the [current and legacy paths](docs/compatibility.md) for the chosen clien
 
 ### 管理包 · With the manager
 
-选择下列一条命令。先将末尾的 `--verify` 换成 `--dry-run`，检查计划只新增目标技能或同版免写，且没有全局规则改动。符合请求就执行原命令，无需用户另选安装模式。尊重客户端权限和禁用设置。
+选择下列一条命令。标签取自第 2 节。用户明确拒绝增强、要求保持全局配置不变或不希望被问时，在两次调用中都加入 `--no-trigger-prompt`。先将末尾的 `--verify` 换成 `--dry-run`，检查计划只新增目标技能或同版免写，且没有全局规则改动。符合请求就执行原命令，无需用户另选安装模式。尊重客户端权限和禁用设置。
 
-Choose **one** command. Preview it with `--dry-run` in place of `--verify`. Expect a single new skill or an unchanged installation of the same version and no instruction edits. If the plan matches, run the original command. Respect host permissions and disabled settings.
+Choose **one** command with the tag from step 2. If the user declines, rules out global edits or asks to skip the question, include `--no-trigger-prompt` in both calls. Preview it with `--dry-run` in place of `--verify`. Expect a single new skill or an unchanged installation of the same version and no instruction edits. If the plan matches, run the original command. Respect host permissions and disabled settings.
 
 ### Codex
 
 ```sh
-python3 -B tools/manage.py install --agent codex --verify
+python3 -B tools/manage.py install --agent codex --release-tag v3.3.1 --verify
 ```
 
 ### Claude Code
 
 ```sh
-python3 -B tools/manage.py install --agent claude --verify
+python3 -B tools/manage.py install --agent claude --release-tag v3.3.1 --verify
 ```
 
 ### Google Antigravity
 
 ```sh
-python3 -B tools/manage.py install --agent antigravity --verify
+python3 -B tools/manage.py install --agent antigravity --release-tag v3.3.1 --verify
 ```
 
 ### 免 Python 首装 · First install without Python
@@ -82,11 +86,33 @@ Confirm the name is unused across current and legacy locations and the target pa
 
 Require exit code 0 and `Verified 1/1 skill and 30/30 internal guides on disk.` from the manager. For a Python-free install report the file comparison. Optional integrations and Pillow are separate. A failed check can follow a completed write. Inspect first, preserve backups and disabled settings, and avoid repeated writes. Report the version, target, actual path, verification and any instruction changes. Distinguish file checks from activation in a fresh session.
 
+**核验成功后只按以下结果行动。** 管理器输出提示后正常退出，不读取终端输入。代装 AI 在对话中提问。只显示新引导，不转述已有个人内容。
+
+| 输出或情况 / Result | 安装回执 / Reply |
+| --- | --- |
+| `[codex] enhanced-trigger=ask` | 先报安装完成，说明引导帮助 Codex 优先选择本技能。展示输出中的实际路径、追加或新建方式和引导原文，末尾直接问一次。Report success, show the exact target and proposed addition, then ask once. |
+| `enabled` | 已核验托管引导，告知已开启，不再问。Managed guidance verified. |
+| `personal` / `unknown` | 仅说明保留个人引用或无法可靠读取。不要推断启用状态，不追问。Preserve personal references or uncertain settings. Skip the offer. |
+| 明确拒绝或禁止全局改动、仅预览、失败、同版复装、更新、迁移、关闭或无提示 | 不问、不补写。Skip on refusal, preview, failure, reinstall, update, migration, disable or absent prompt. |
+| Claude Code / Antigravity | 只报告本客户端的安装结果和调用方式，不询问 Codex 配置。Report host-specific results only. |
+
+**免 Python 首装例外**　复制安装没有管理器输出。本次确实新建并核验通过的 Codex，若允许询问且可确认没有已有相关引导，按 `ask` 处理。检查非空 `AGENTS.override.md`，否则检查 `AGENTS.md`，读取同标签的 [引导预览](examples/AGENTS.ui.md)。无法确认或已禁用时不问。没有可用的管理器和 Python 时，说明启用条件，不自行增装工具或改写规则。
+
+For a copy-only install, apply the same offer only after a verified new Codex copy with no prior guidance, refusal, disabled state or uncertainty. Check the active file and the tagged prompt. Explain any missing prerequisites for opt-in. Do not install extra software or edit instructions on your own.
+
+**当且仅当满足询问条件，安装回执以这一句结束**
+
+**是否开启增强自动触发？** 可选「开启」或「暂不开启」。
+
+**When eligible, end with a question**
+
+**Enable enhanced automatic selection for UI tasks?** Choose Enable or Not now.
+
 ## 可选增强触发 · Optional Codex trigger
 
-支持隐式调用的客户端可自行选择该技能，不保证每次命中。需要时直接点名。若用户另行要求在各项目优先使用本技能，使用同版本管理包预览并启用[简短引导](examples/AGENTS.ui.md)。仅 Codex 支持该操作，优先使用非空 `AGENTS.override.md`，否则使用 `AGENTS.md`。已有托管段保持原文。关闭时仅移除本工具加入且未改动的段落，保留个人规则和技能。
+用户选择暂不开启或没有答复时，保持现状，不写偏好。明确同意后先对照启用预览。如果目标路径、创建或追加方式、引导内容发生变化，展示差异并重新征得同意。预览一致时直接在已授权范围内启用并核验。支持隐式调用的客户端可自行选择该技能，不保证每次命中。需要时直接点名。若用户另行要求在各项目优先使用本技能，使用同版本管理包预览并启用[简短引导](examples/AGENTS.ui.md)。仅 Codex 支持该操作，优先使用非空 `AGENTS.override.md`，否则使用 `AGENTS.md`。已有托管段保持原文。关闭时仅移除本工具加入且未改动的段落，保留个人规则和技能。
 
-Hosts that support implicit activation can select this skill on their own. Selection varies, and you can always mention the skill explicitly. Only when requested, use the matching manager to enable a [short Codex instruction](examples/AGENTS.ui.md) across projects. It targets nonempty `AGENTS.override.md` first, otherwise `AGENTS.md`. It creates `AGENTS.md` when absent. Existing managed blocks and personal mentions of `product-ui-design` are preserved without adding another block. Disabling removes only this tool's unchanged block and keeps the skill and personal instructions.
+No reply or a refusal means no writes or stored preferences. After explicit consent, compare the enable preview with what was shown. Ask again only if the target, operation or proposed text changed. Otherwise apply and verify. Hosts that support implicit activation can select this skill on their own. Selection varies, and you can always mention the skill explicitly. Only when requested, use the matching manager to enable a [short Codex instruction](examples/AGENTS.ui.md) across projects. It targets nonempty `AGENTS.override.md` first, otherwise `AGENTS.md`. It creates `AGENTS.md` when absent. Existing managed blocks and personal mentions of `product-ui-design` are preserved without adding another block. Disabling removes only this tool's unchanged block and keeps the skill and personal instructions.
 
 | Codex 操作 / Action | 命令 / Command |
 | --- | --- |

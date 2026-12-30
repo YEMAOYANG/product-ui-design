@@ -22,6 +22,8 @@ BUNDLED = [name for name, item in CATALOG.items() if "guide" in item]
 RUN_CLI = """
 import os, runpy, sys
 def guard(event, args):
+    if event == "builtins.input":
+        raise RuntimeError("A non-interactive installer cannot ask via stdin")
     if event in ("socket.connect", "socket.getaddrinfo", "urllib.Request"):
         raise RuntimeError("Unexpected network operation in manager test")
     if event == "os.rename" and args[1] == os.environ.get("FAIL_ON_RENAME"):

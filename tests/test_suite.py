@@ -30,11 +30,13 @@ class SuiteTests(unittest.TestCase):
             self.assertIn("https://github.com/YEMAOYANG/product-ui-design\n", intro)
         guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
         commands = re.findall(r"^python3 -B tools/manage.py install (.+)$", guide, re.M)
+        tag = "v" + manage.version(ROOT)
         self.assertCountEqual(commands, [
-            "--agent codex --verify",
-            "--agent claude --verify",
-            "--agent antigravity --verify",
+            f"--agent {agent} --release-tag {tag} --verify"
+            for agent in ("codex", "claude", "antigravity")
         ])
+        for path in ("VERSION", "INSTALL.md"):
+            self.assertIn(f"/blob/{tag}/{path}", guide)
 
     def test_portable_headers_across_suite(self):
         allowed = {"name", "description", "license", "metadata", "allowed-tools"}

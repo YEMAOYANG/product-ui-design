@@ -15,12 +15,16 @@ with tempfile.TemporaryDirectory() as tmp:
     env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG") if k in os.environ}
     env.update(HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(config),
                UI_DESIGN_NO_PAUSE="1", PYTHONNOUSERSITE="1", PYTHONUTF8="1")
-    for action in ["install", "install", "uninstall"]:
+    for index, action in enumerate(["install", "install", "uninstall"]):
         if os.name == "nt":
             command = ["cmd.exe", "/d", "/c", action + ".cmd"]
         else:
             command = ["/bin/sh", action + ".command"]
-        subprocess.run(command, cwd=ROOT, env=env, check=True, timeout=30)
+        run = subprocess.run(command, cwd=ROOT, env=env, check=True, timeout=45,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
+        if run.stdout.count(b"[codex] enhanced-trigger=ask") != int(index == 0):
+            raise RuntimeError(f"Expected a single offer on first install only: {run.stdout!r}")
+        print(f"{action}: verified launcher behavior, trigger offer count {int(index == 0)}")
         core = home / ".agents/skills/product-ui-design"
         if rules.read_bytes() != original or (config / "AGENTS.override.md").exists():
             raise RuntimeError(f"Launcher changed global instructions during {action}")

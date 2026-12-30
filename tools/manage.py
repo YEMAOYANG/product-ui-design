@@ -89,6 +89,8 @@ def rule_file():
     override = CONFIG / "AGENTS.override.md"
     if present(override):
         plain(override)
+        if not override.is_file():
+            raise ValueError(f"Invalid Codex override path: {override}")
     if override.is_file() and override.read_bytes().strip():
         return override
     return CONFIG / "AGENTS.md"
@@ -120,7 +122,7 @@ def rule_plan(previous, root, remove, requested):
         if not remove:
             # Consent to an earlier block is not consent to rewrite it on update.
             return managed, None
-    elif NAME.encode() in old:
+    elif NAME.encode() in old.lower():
         print(f"Existing personal design rules preserved: {file}")
         return None, None
     if remove:
@@ -557,16 +559,15 @@ def suite(agents, command, root, with_rules=False, one=None, dry_run=False):
                     plans.append(change)
     if not any(c["edit"] for c in plans):
         print("Global instructions: unchanged. No configuration edits.")
-        if "codex" in agents and command == "install" and not with_rules:
-            print("Optional Codex UI guidance: --with-rules can append a short prompt on request.")
     if any(c["before"] is not None or (c["edit"] and c["edit"][1] is not None) for c in plans):
         check_path(BACKUPS)
         if dry_run:
             print("Backup if applied:", BACKUPS / run)
     if dry_run:
         print(f"Preview only. Planned skill changes: {len(plans)}. No files written to skill or rule directories.")
-    else:
-        apply_all(plans)
+        return set()
+    apply_all(plans)
+    return {c["agent"] for c in plans if c["name"] == NAME and c["before"] is None}
 
 
 def verify(agents, root, with_rules=False):
@@ -575,6 +576,7 @@ def verify(agents, root, with_rules=False):
     release = version(root)
     expected = core_files(root, guides)
     problems = []
+    receipts = {}
     for agent in agents:
         passed = 0
         try:
@@ -604,6 +606,7 @@ def verify(agents, root, with_rules=False):
                 if dest / "SKILL.md" in disabled_codex_paths():
                     raise ValueError(f"disabled in Codex at {dest}")
             print(f"[{agent}] {NAME} {release} at {dest}")
+            receipts[agent] = current
             valid = 1
         except (ValueError, OSError, KeyError) as exc:
             problems.append(f"[{agent}] {NAME}: {exc}")
@@ -611,6 +614,36 @@ def verify(agents, root, with_rules=False):
         print(f"[{agent}] Verified {valid}/1 skill and {passed}/{len(guides)} internal guides on disk.")
     if problems:
         raise ValueError("Verification failed. No changes made by the check.\n" + "\n".join(problems))
+    return receipts
+
+
+def codex_follow_up(root, receipt, fresh, suppressed):
+    """Offer once after verified first installation. Never prompt on stdin or write here."""
+    if suppressed:
+        return
+    if receipt.get("rules"):
+        print("[codex] enhanced-trigger=enabled (verified existing guidance)")
+        return
+    if not fresh:
+        return
+    try:
+        # Reuse the actual opt-in plan so the displayed path and text match it.
+        rules, edit = rule_plan(receipt, root, remove=False, requested=True)
+    except (OSError, ValueError):
+        print("[codex] enhanced-trigger=unknown (could not check guidance safely, skipped)")
+        return
+    if not edit:
+        print("[codex] enhanced-trigger=personal (existing reference preserved, intent unknown)")
+        return
+    file, old, _ = edit
+    print("[codex] enhanced-trigger=ask")
+    print("Installation verified. End the reply with a direct question in the user's language.")
+    print("Offer enhanced automatic selection for UI tasks (Enable / Not now). No reply means no change.")
+    action = "经同意将新建以下文件并写入引导" if old is None else "经同意仅在以下文件末尾追加引导，保留原文及顺序"
+    print(f"{action} → {file}")
+    print("\n".join(rules["block"].strip().splitlines()))
+    print("这段引导帮助 Codex 在设计任务中优先选用本技能。请在安装回执末尾直接问一次，未经同意不写入。")
+    print("是否开启增强自动触发？可选「开启」或「暂不开启」。")
 
 
 def doctor(agents, catalog):
@@ -667,12 +700,28 @@ def main():
     parser.add_argument("skill", nargs="?", help="optional skill ID, for add/remove only")
     parser.add_argument("--agent", choices=[*TARGETS, "all"], default="codex")
     parser.add_argument("--with-rules", action="store_true", help="opt into appending a short Codex UI prompt (or verify it). Preserves existing text")
+    parser.add_argument("--no-trigger-prompt", action="store_true", help="skip the optional Codex offer during installation")
+    parser.add_argument("--release-tag", help="check the supplied release tag against the local installer package (offline)")
     parser.add_argument("--verify", action="store_true", help="check installed files after install or update")
     parser.add_argument("--local", action="store_true", help="update from this checkout instead of the latest release")
     parser.add_argument("--dry-run", action="store_true", help="preview changes without writing skills or rules")
     args = parser.parse_args()
     cmd = args.command
     agents = list(TARGETS) if args.agent == "all" else [args.agent]
+    if args.no_trigger_prompt and (cmd != "install" or args.with_rules):
+        parser.error("--no-trigger-prompt requires install without --with-rules")
+    if args.release_tag is not None and cmd != "install":
+        parser.error("--release-tag is for install only")
+    if cmd == "install":
+        tag = "v" + version(ROOT)
+        if args.release_tag is not None and args.release_tag != tag:
+            parser.error(f"Release tag mismatch. Package VERSION is {tag}. Check the official release and its INSTALL.md before installing.")
+        print(f"Installer {tag} | 1 skill with internal guides | {sources.ORIGIN}")
+        if args.dry_run:
+            print("Cached instructions to register 31 skills or edit global rules by default are obsolete.")
+            print(f"Package instructions: https://github.com/{sources.ORIGIN}/blob/{tag}/INSTALL.md")
+            if "codex" in agents and not args.with_rules and not args.no_trigger_prompt:
+                print("Use the package defaults. Enhanced triggering requires separate permission.")
     catalog = json.loads((ROOT / "tools/catalog.json").read_text(encoding="utf-8"))
     if args.with_rules and (cmd not in ("install", "verify") or "codex" not in agents):
         parser.error("--with-rules requires install or verify for codex or all")
@@ -695,9 +744,11 @@ def main():
         return
 
     def run(root):
-        suite(agents, cmd, root, args.with_rules, args.skill, args.dry_run)
-        if args.verify:
-            verify(agents, root, args.with_rules)
+        created = suite(agents, cmd, root, args.with_rules, args.skill, args.dry_run)
+        if args.verify or (cmd == "install" and "codex" in created):
+            receipts = verify(agents, root, args.with_rules)
+            if cmd == "install" and "codex" in receipts:
+                codex_follow_up(root, receipts["codex"], "codex" in created, args.no_trigger_prompt)
 
     if cmd == "update" and not args.local:
         with tempfile.TemporaryDirectory() as temp:

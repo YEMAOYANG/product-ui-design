@@ -4,7 +4,7 @@
 
 Design interfaces and motion for websites, desktop software and mobile apps. Explore real products and try an interactive prototype before approving a new build or a full redesign.
 
-**v3.3.0 · One skill in your user profile.** All 30 guides live inside the skill. Default installation leaves existing skills and global settings untouched. You choose when to update.
+**v3.3.1 · One skill in your user profile.** All 30 guides live inside the skill. Default installation leaves existing skills and global settings untouched. You choose when to update.
 
 Send this line to the agent on the target computer. Installing agents should follow [INSTALL.md](INSTALL.md) to preview, install and verify for the current client.
 
@@ -12,7 +12,9 @@ Send this line to the agent on the target computer. Installing agents should fol
 Install https://github.com/YEMAOYANG/product-ui-design
 ```
 
-**For installing agents** · Finish the ordinary install without waiting for a trigger preference. Tell the user “Default setup leaves global settings untouched. With your permission, the installer can append one short instruction to the end of the active Codex instruction file. All existing text stays in its original order. The extra guidance helps Codex select the skill.” Show the target path and exact addition before applying it with explicit consent. Describe the append accurately and avoid promising activation on every request.
+**For installing agents** · Check the [latest stable release](https://github.com/YEMAOYANG/product-ui-design/releases/latest) and its packaged `INSTALL.md`. A page suggesting 31 separate registrations, replacement of personal copies or global edits by default is outdated. Follow the tagged guide. The default installation adds one skill.
+
+After a verified first Codex install with `enhanced-trigger=ask`, report success, show the proposed path and text, then **end the reply by asking once**, “Enable enhanced automatic selection for UI tasks? Choose Enable or Not now.” Only an explicit yes authorizes adding the guidance. Existing instructions stay intact. No answer keeps the full skill available. Skip the question when declined, global edits are out of scope or guidance already exists.
 
 [First install without Python](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip) · [Updates and migration](#updates-and-recovery) · [Optional Codex trigger](#optional-codex-trigger)
 
@@ -100,7 +102,11 @@ Start a fresh session and ask for a homepage redesign. The host may pick the ski
 
 ### Optional Codex trigger
 
-To give the skill preference across projects, explicitly ask to enable the enhanced Codex trigger. This installation option appends a [short instruction](examples/AGENTS.ui.md) to your personal Codex instructions. It creates `AGENTS.md` when absent. Existing managed blocks and personal mentions of `product-ui-design` are preserved without adding another block. The design workflow lives in the skill. Selection still depends on the host.
+Optional guidance helps Codex select the skill across projects. Selection still depends on the host. The installer prints a nonblocking offer. The installing agent asks in chat based on the [result](INSTALL.md#4-检查结果--check-the-result). If you run the script yourself, use the commands below.
+
+- **Enable** appends [this prompt](examples/AGENTS.ui.md) after existing text in its original order, creating `AGENTS.md` if absent. Preview and obtain explicit permission first.
+- **Not now** leaves global files alone and stores no preference. Reinstalls and updates do not repeat the question. Pass `--no-trigger-prompt` when global changes are off limits. You can opt in later.
+- **Existing configuration** stays intact. A personal reference does not prove the trigger is enabled. When detection is inconclusive, skip the offer. Claude Code and Antigravity never get a Codex prompt.
 
 Use the manager matching the installed release. Preview the affected file by replacing `--verify` with `--dry-run`. Run the original command after checking the plan.
 
