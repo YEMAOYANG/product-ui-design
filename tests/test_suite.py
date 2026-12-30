@@ -14,15 +14,24 @@ import route_skills as routes
 
 
 class SuiteTests(unittest.TestCase):
+    def test_default_readme_and_language_links(self):
+        zh = (ROOT / "README.md").read_text(encoding="utf-8")
+        en = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        self.assertIn("[English](README.en.md)", zh.split("\n", 4)[2])
+        self.assertIn("[简体中文](README.md)", en.split("\n", 4)[2])
+        self.assertIn("安装 https://github.com/YEMAOYANG/product-ui-design", zh)
+        self.assertIn("Install https://github.com/YEMAOYANG/product-ui-design", en)
+        self.assertEqual(zh, (ROOT / "README.zh-CN.md").read_text(encoding="utf-8"))
+
     def test_install_entry_points_and_commands(self):
-        for filename in ("README.md", "README.zh-CN.md"):
+        for filename in ("README.md", "README.en.md"):
             intro = (ROOT / filename).read_text(encoding="utf-8").split("![", 1)[0]
             self.assertIn("](INSTALL.md)", intro)
             self.assertIn("https://github.com/YEMAOYANG/product-ui-design\n", intro)
         guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
         commands = re.findall(r"^python3 -B tools/manage.py install (.+)$", guide, re.M)
         self.assertCountEqual(commands, [
-            "--agent codex --with-rules --verify",
+            "--agent codex --verify",
             "--agent claude --verify",
             "--agent antigravity --verify",
         ])
@@ -50,7 +59,7 @@ class SuiteTests(unittest.TestCase):
         paths = routes.resolve(shipped, [ROOT / "companions"])
         self.assertTrue(all(paths.values()))
         self.assertEqual(set(paths), shipped)
-        for filename in ("README.md", "README.zh-CN.md"):
+        for filename in ("README.md", "README.en.md"):
             guide = (ROOT / filename).read_text(encoding="utf-8")
             for name in shipped:
                 self.assertIn("companions/" + name + "/SKILL.md", guide)

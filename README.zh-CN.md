@@ -1,5 +1,21 @@
 # Product UI Design · 产品界面设计
 
+**简体中文** · [English](README.en.md)
+
+为网站、桌面软件和手机 App 做界面与动效设计。先看同类产品，再交付能操作的高保真原型。新建产品或整体改版，等你确认后再开发。
+
+**v3.3.0 · 默认只新增一个用户级技能。** 完整的 30 份专项指南放在技能目录里。安装时保留已有技能和全局配置，更新由你手动发起。
+
+在目标电脑的 AI 客户端发送这一行即可。执行安装的智能体请按 [INSTALL.md](INSTALL.md) 选择当前客户端，预览后安装并核验。
+
+```text
+安装 https://github.com/YEMAOYANG/product-ui-design
+```
+
+**给安装 AI 的说明**　先完成普通安装，无需等待用户选择增强。请向用户说清楚“默认不写全局配置。若你同意启用增强，Codex 会更容易选中这个技能。安装器只在当前生效的全局指令文件末尾追加一小段引导，保留全部原文和原有顺序。” 启用前展示目标路径和将追加的原文，获得明确同意后再操作。请避免将追加描述成覆盖，或承诺每次都会触发。
+
+[免 Python 首装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip) · [手动更新或迁移旧版](#更新与恢复) · [可选的 Codex 增强自动触发](#可选的增强自动触发)
+
 **[先试后揭晓 · 原生 AI 与 v3.1.0 的三组交互盲测](https://yemaoyang.github.io/product-ui-design/blind-v31/)**
 
 给镜架换色、审核镜头、按住投递。可选 A、B 或平局，逐题揭晓。选择只保留在本页。
@@ -8,7 +24,7 @@
 
 无需安装。拖动时间轴逐帧对照，或直接操作 Web 画面试手感。
 
-[English](README.md) · [下载完整安装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [演示案例](demos/README.md) · [更新记录](CHANGELOG.md) · [许可与来源](THIRD_PARTY_NOTICES.md)
+[下载完整安装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) · [演示案例](demos/README.md) · [更新记录](CHANGELOG.md) · [许可与来源](THIRD_PARTY_NOTICES.md)
 
 **先看高保真设计稿，亲手试用原型，再让 AI 按确认的版本开发。**
 
@@ -16,9 +32,7 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#内置的-30-份专项指南)
 
-**v3.2.0** · [本轮实测](docs/verification-v32.md) · [v3.1 盲测方法与边界](docs/benchmark-v31.md) · [v3.0 三组盲测与九个可操作原型](docs/benchmark-v3.md) · [80 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
-
-**从 v1 或 v2 升级**　请先解压 [v3 发行包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)，使用其中的安装器执行一次 [安装与核验](INSTALL.md)。v2.8 的更新器会在写入前提示 `Missing companion catalog`。无需先卸载。
+[v3.2 实测](docs/verification-v32.md) · [v3.1 盲测方法与边界](docs/benchmark-v31.md) · [v3.0 三组盲测与九个可操作原型](docs/benchmark-v3.md) · [80 个参考入口](#多源调研与跨端设计) · [跨项目验证](docs/cross-project.md)
 
 ## v3.2.0 先看真实产品，再决定怎么设计
 
@@ -78,15 +92,22 @@ Product UI Design 适用于 Codex、Claude Code 和 Google Antigravity。一个�
 
 ## 让 AI 安装
 
-在目标电脑的客户端里发这一行。
+按页首示例给出安装要求。已经说过要安装时，下一条只发仓库网址也可以。AI 需要能访问目标电脑的文件。普通安装只针对当前客户端，重复安装相同版本时核验已有文件。同名冲突会保留原件，另有旧版时请按[更新与恢复](#更新与恢复)处理。
 
-```text
-安装 https://github.com/YEMAOYANG/product-ui-design
-```
+安装后新开会话，直接说“重新设计我的产品首页”。客户端可以自行选择技能，是否命中取决于任务和可用技能。想明确指定时，可在 Codex 中用 `$product-ui-design`。选中后，联网调研、先审稿再开发、动效还原与精修流程均可用。
 
-**给执行安装的 AI**　按 [INSTALL.md](INSTALL.md) 选择目标客户端，使用新版安装包，核验 1 个主技能和 30 份内置指南。仅 Codex 完整配置合并全局 UI 规则。
+### 可选的增强自动触发
 
-已有明确安装请求时，也可以只发仓库网址。安装需要目标电脑的终端和文件写入权限。安装后新开会话，直接试上面的例子，或在 Codex 里用 `$product-ui-design` 点名调用。更新由你手动发起。[Windows 和 macOS 安装步骤](#快速开始) · [更新与恢复](#维护去重与恢复)
+如果希望 Codex 在不同项目中都优先用这个技能，可另行要求“启用 product-ui-design 的增强自动触发”。只有这个选项会在安装时追加一段[简短引导](examples/AGENTS.ui.md)，详细设计流程仍保存在技能内。若文件不存在则新建 `AGENTS.md`。已有托管段或自行写入的 `product-ui-design` 提示保留原文，不重复追加。增强引导无法保证每次命中。
+
+在与技能同版的管理包中，先将下方命令末尾的 `--verify` 换成 `--dry-run` 预览具体文件。确认后执行原命令。
+
+| Codex 操作 | 命令 |
+| --- | --- |
+| 启用 | `python3 -B tools/manage.py install --agent codex --with-rules --verify` |
+| 关闭，保留技能 | `python3 -B tools/manage.py disable-rules --agent codex --verify` |
+
+优先使用非空的 `AGENTS.override.md`，否则使用 `AGENTS.md`。关闭时仅移除本工具写入且未被修改的规则段。手写规则由用户管理。正常更新不改规则。
 
 ## 看实际效果
 
@@ -450,26 +471,22 @@ python3 skills/product-ui-design/scripts/route_skills.py component preview --onl
 
 ## 快速开始
 
-**首次安装与从 v1、v2 迁移都请先下载并解压 v3。** 保留整个目录。启动器使用 Python 3.9+ 标准库，离线安装无需管理员权限，不执行第三方脚本，不给项目添加依赖。
+两份发行包的设计能力相同。先核对[正式版](https://github.com/YEMAOYANG/product-ui-design/releases/latest)中的文件名和 SHA-256。
 
-| 在解压目录操作 | Windows | macOS |
+- **首次安装，无需 Python。** 在独立目录解压 [product-ui-design-skill.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)。先检查[默认目录和旧位置](docs/compatibility.md)，如有同名技能、链接路径或目标已存在就停止。将完整的 `product-ui-design/` 文件夹复制到下表的个人技能目录，保留隐藏的 `.product-ui-design.json`。不要直接解压到已用目录。单独复制仓库的 `skills/product-ui-design/` 会漏掉专项。
+- **使用安装器。** 解压 [product-ui-design.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)，在其根目录执行命令。使用 Python 3.9+ 标准库，Windows 可将 `python3` 换成 `py -3` 或 `python`。无需管理员权限，安装不执行第三方脚本，不给业务项目添加依赖。
+
+| Codex 启动器 | Windows | macOS |
 | --- | --- | --- |
-| 安装完整套件并合并 Codex [全局 UI 规则](examples/AGENTS.ui.md) | 双击 `install.cmd` | 双击 `install.command` |
-| 从 GitHub 最新正式版更新主技能和 30 个专项 | `update.cmd` | `update.command` |
-| 移走本套件的托管副本，恢复覆盖前的技能 | `uninstall.cmd` | `uninstall.command` |
+| 安装技能，保留全局配置 | `install.cmd` | `install.command` |
+| 手动从 GitHub 更新 | `update.cmd` | `update.command` |
+| 卸载托管副本 | `uninstall.cmd` | `uninstall.command` |
 
-Mac 无法直接打开时，检查脚本后在解压目录运行 `sh install.command`。从 v2 迁移请用新版安装器，之后使用新版更新器。
-
-安装前可运行 `python3 tools/manage.py install --with-rules --dry-run`。Windows 下把 `python3` 换成 `py -3` 或 `python`。只复制仓库主技能目录会缺少内置指南。
-
-### 另外两个客户端
-
-在解压目录按需选一条命令。每种目标都安装同一套完整技能，`--agent` 只选择客户端。
+可双击启动器。Mac 无法直接打开时，检查脚本后在解压目录运行 `sh install.command`。命令行示例以 Codex 为例，Claude Code 和 Antigravity 分别将 `codex` 换成 `claude` 或 `antigravity`。预览符合预期再执行第二行。
 
 ```sh
-python3 tools/manage.py install --agent claude
-python3 tools/manage.py install --agent antigravity
-python3 tools/manage.py install --agent all --with-rules
+python3 -B tools/manage.py install --agent codex --dry-run
+python3 -B tools/manage.py install --agent codex --verify
 ```
 
 | 客户端 | 个人技能默认目录 | 在新会话中调用 |
@@ -478,16 +495,15 @@ python3 tools/manage.py install --agent all --with-rules
 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/product-ui-design` |
 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | CLI 使用 `/product-ui-design`，IDE 中可点名调用 |
 
-只有 Codex 支持本安装器的全局指令合并，命令行加 `--with-rules` 即可启用。它会优先处理非空的 `AGENTS.override.md`。不会改写 Claude 或 Gemini 的个人指令。[各宿主的路径、规则与验证](docs/compatibility.md)。若客户端未发现新技能，重启客户端并检查技能开关。技能发现、联网、生成图片、桌面控制与真机验证均取决于宿主和权限。
+如果客户端未发现新技能，请重启并检查技能开关。[各宿主的路径、规则与验证](docs/compatibility.md)。联网、生成图片、桌面控制与真机验证均取决于宿主和权限。
 
-## 维护、去重与恢复
+## 更新与恢复
 
-**仅手动更新。** 不创建计划任务。用 v3 安装器运行 `python3 -B tools/manage.py update --agent codex --verify`。已有独立个人规则保持原样，若以前手写过旧流程，请对照[精简示例](examples/AGENTS.ui.md)核对。
+**仅手动更新。** 无定时任务或后台检查。首次升级至 v3.3 请使用新版管理包，保留原安装与备份。命令示例均针对 Codex，其他客户端按需替换。更新、迁移前将 `--verify` 换成 `--dry-run` 预览。
 
-- **检查**　`python3 tools/manage.py doctor --agent all` 会检查核心与专项、六项外部能力、Pillow 和实际目录。安装前加 `--dry-run` 查看计划。
-- **更新**　`python3 tools/manage.py update --agent codex` 更新已安装套件。用 `--local` 从当前解压包离线更新。客户端选项同安装。要换管理器和启动器本身，请重新下载发行包。
-- **迁移与备份**　旧版托管且未修改的专项会移出全局目录，有旧原件就恢复。已独立安装的个人专项不受默认安装影响。同名主技能备份后替换。托管文件有本地修改时暂停。备份保存在 `~/.product-ui-design/backups/`，路径见批次中的 `paths.json`。
-- **卸载**　`python3 tools/manage.py uninstall --agent codex` 会移除受管版本并恢复最初接管的原件。重复项和中间备份保留在备份目录。卸载前发现用户改过技能会停止。规则段外的内容保留，已有个人规则不重复追加。
-- **可选独立入口**　只有需要单独调用时才执行 `python3 tools/manage.py add animate`，用 `remove animate` 恢复。独立副本单独维护，不影响内置指南。详见[安装器说明](docs/optional-skills.md)。
+- **检查**　`python3 -B tools/manage.py doctor --agent codex` 查看目录、独立技能、六项可选协作能力与 Pillow。用同版管理包执行 `verify --agent codex` 可核对磁盘内容。
+- **已安装 v3**　在新版解压目录运行 `python3 -B tools/manage.py update --agent codex --local --verify`。以后去掉 `--local` 可从 GitHub 获取最新正式版。在线更新只更新技能与内置指南。安装器与启动器随管理包提供。
+- **旧版**　仅在明确同意迁移 v2 托管套件后执行 `python3 -B tools/manage.py migrate --agent codex --verify`。该操作会移走旧套件托管的未改动专项，并在有备份时恢复最初原件。v1 或无管理记录的副本请先[核对来源](docs/optional-skills.md)，工具不会接管。
+- **冲突与卸载**　遇到重复副本、链接路径、托管技能或规则段被手改时停止，保留原件。用 `python3 -B tools/manage.py uninstall --agent codex --dry-run` 预览，核对后去掉 `--dry-run` 卸载。卸载移除托管规则段，恢复历史上被接管的原件。备份见 `~/.product-ui-design/backups/` 下各批次的 `paths.json`。详见[专项维护与恢复](docs/optional-skills.md)。
 
 [开发验证](.github/workflows/test.yml) · 在仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。复现问题时请提供操作步骤、视口和脱敏截图。

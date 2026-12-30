@@ -1,6 +1,6 @@
 ---
 name: product-ui-design
-description: Design, redesign, prototype or review web, desktop and mobile UI. 用于新建产品、重建 UI、布局美化、去 AI 味、特效创作、动效还原及项目 DESIGN.md。新建与整体重建先审稿再开发。
+description: Design, redesign, prototype or review web, desktop and mobile UI and motion. 新建网站、桌面软件和 App，重建 UI、优化布局、去 AI 味、创作特效、还原动效及维护 DESIGN.md。新建与整体重建先审稿再开发。
 ---
 
 # 产品界面设计

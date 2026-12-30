@@ -1,4 +1,4 @@
-"""Exercise the offline CLI in disposable homes, including replacement and recovery."""
+"""Exercise the offline CLI in disposable homes, including conflicts and recovery."""
 import json
 import hashlib
 import os
@@ -42,6 +42,12 @@ def files(directory):
 def file_hashes(directory):
     return {p.as_posix(): hashlib.sha256(data).hexdigest()
             for p, data in files(directory).items() if p != RECEIPT}
+
+
+def snapshot(directory):
+    """Check all contents and detect rewrites, new directories and archived copies."""
+    return {p.relative_to(directory): (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).digest())
+            if p.is_file() else None for p in directory.rglob("*")}
 
 
 def personal_copy(directory, name):
@@ -116,6 +122,19 @@ class ManagerTests(unittest.TestCase):
         self.assertTrue(BUNDLED, "The full edition needs bundled skills")
         self.assertEqual({d.name for d in target.parent.iterdir()}, {SKILL})
         self.assert_installed(target)
+
+    def assert_blocked(self, *commands):
+        before = snapshot(self.home)
+        for command in commands:
+            with self.subTest(command=command):
+                self.cli(*command, success=False)
+                self.assertEqual(snapshot(self.home), before)
+
+    def change_receipt(self, folder, **attrs):
+        path = folder / RECEIPT
+        receipt = json.loads(path.read_bytes())
+        receipt.update(attrs)
+        path.write_text(json.dumps(receipt), encoding="utf-8")
 
     def test_runtime_files_do_not_block_uninstall_or_hide_edits(self):
         self.cli("add", "ui-ux-pro-max")
@@ -209,6 +228,122 @@ class ManagerTests(unittest.TestCase):
         self.assertIn("animate: internal guide", output)
         self.assertEqual(files(self.home), before)
 
+    def test_default_install_preserves_all_existing_client_settings_and_is_idempotent(self):
+        instructions = [self.rules, self.codex / "AGENTS.override.md", self.codex / "config.toml",
+                        self.home / ".claude/CLAUDE.md", self.home / ".gemini/GEMINI.md"]
+        for path in instructions:
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(b"\xef\xbb\xbf# Personal settings\r\n")
+        personal = self.targets["codex"].parent / "animate"
+        personal_copy(personal, "animate")
+        before = snapshot(self.home)
+        self.cli("install", "--agent", "all", "--verify")
+        after = snapshot(self.home)
+        self.assertEqual({path: after[path] for path in before}, before)
+        self.assertFalse((self.home / ".product-ui-design").exists())
+        self.cli("install", "--agent", "all", "--verify")
+        self.assertEqual(snapshot(self.home), after)
+
+    def test_existing_install_can_opt_in_and_back_out_without_losing_surrounding_rules(self):
+        override = self.codex / "AGENTS.override.md"
+        original = "# Keep my rules\r\n个人偏好".encode()
+        override.write_bytes(original)
+        self.cli("install", "--verify")
+        before = snapshot(self.home)
+        inode = override.stat().st_ino
+        skill_inode = (self.targets["codex"] / "SKILL.md").stat().st_ino
+        preview = self.cli("install", "--with-rules", "--dry-run")
+        self.assertIn(str(override), preview)
+        self.assertIn("append only", preview)
+        self.assertIn(RULE_BLOCK.read_text(encoding="utf-8").strip(), preview)
+        self.assertEqual(snapshot(self.home), before)
+        self.cli("install", "--with-rules", "--verify")
+        self.assertEqual(override.stat().st_ino, inode)
+        self.assertEqual((self.targets["codex"] / "SKILL.md").stat().st_ino, skill_inode)
+        block = RULE_BLOCK.read_text(encoding="utf-8").strip().replace("\n", "\r\n").encode()
+        self.assertEqual(override.read_bytes(), original + b"\r\n\r\n" + block + b"\r\n")
+        self.assertEqual(override.read_bytes().count(b"product-ui-design:begin"), 1)
+        with override.open("ab") as out:
+            out.write(b"\r\n# Keep later changes too\r\n")
+        before = snapshot(self.home)
+        self.cli("install", "--with-rules", "--verify")
+        self.cli("install", "--verify")
+        self.assertIn(str(override), self.cli("disable-rules", "--dry-run"))
+        self.assertEqual(snapshot(self.home), before)
+        self.cli("disable-rules", "--verify")
+        self.assert_installed(self.targets["codex"])
+        self.assertNotIn("rules", json.loads((self.targets["codex"] / RECEIPT).read_bytes()))
+        self.assertEqual(override.read_bytes(), original + b"\r\n# Keep later changes too\r\n")
+        self.assertFalse(self.rules.exists())
+        self.cli("uninstall")
+        self.assertEqual(override.read_bytes(), original + b"\r\n# Keep later changes too\r\n")
+
+    def test_same_name_personal_rule_stays_personal(self):
+        original = b"Please use product-ui-design when appropriate.\r\n"
+        self.rules.write_bytes(original)
+        self.cli("install", "--with-rules")
+        self.assertNotIn("rules", json.loads((self.targets["codex"] / RECEIPT).read_bytes()))
+        self.assertEqual(self.rules.read_bytes(), original)
+        self.cli("uninstall")
+        self.assertEqual(self.rules.read_bytes(), original)
+
+    def test_manual_v3_update_preserves_previous_rule_bytes_and_receipt(self):
+        core = self.targets["codex"]
+        self.cli("install")
+        old_block = "\r\n\r\n<!-- product-ui-design:begin -->\r\nEarlier routing policy\r\n<!-- product-ui-design:end -->\r\n"
+        rules = dict(created=False, prefix="\r\n\r\n", block=old_block, file=str(self.rules))
+        self.rules.write_bytes(("Local settings" + old_block + "Keep").encode())
+        old_rules = (self.rules.read_bytes(), self.rules.stat().st_mtime_ns)
+        (core / "SKILL.md").write_bytes(b"---\nname: product-ui-design\n---\nolder release\n")
+        self.change_receipt(core, version="3.2.0", files=file_hashes(core), rules=rules)
+        self.assert_blocked(("install",), ("install", "--with-rules"))
+        self.cli("update", "--local", "--verify")
+        self.assert_suite(core)
+        self.cli("install", "--with-rules", "--verify")
+        self.cli("verify", "--with-rules")
+        self.assertEqual(json.loads((core / RECEIPT).read_bytes())["rules"], rules)
+        self.assertEqual((self.rules.read_bytes(), self.rules.stat().st_mtime_ns), old_rules)
+        self.cli("disable-rules", "--verify")
+        self.assertEqual(self.rules.read_bytes(), b"Local settingsKeep")
+
+    def test_never_downgrade_or_reinstall_same_version_with_different_contents(self):
+        core = self.targets["codex"]
+        self.cli("install")
+        (core / "notes.txt").write_bytes(b"Recorded but different build")
+        self.change_receipt(core, files=file_hashes(core))
+        self.assert_blocked(("install",), ("install", "--with-rules"), ("update", "--local"))
+        self.change_receipt(core, version="999.0.0")
+        self.assert_blocked(("install",), ("update", "--local"))
+
+    def test_managed_plus_personal_copy_never_archived(self):
+        self.cli("install")
+        personal_copy(self.codex / "skills" / (SKILL + "-1.0.0"), SKILL)
+        self.assert_blocked(("install",), ("update", "--local"), ("install", "--with-rules"))
+
+    def test_another_folder_with_the_same_declared_name_is_a_conflict(self):
+        personal_copy(self.targets["codex"].parent / "my-ui-kit", SKILL)
+        self.assert_blocked(("install",), ("install", "--agent", "all", "--with-rules"))
+
+    def test_linked_global_file_blocks_only_the_optional_enhancement(self):
+        original = self.home / "personal.md"
+        original.write_bytes(b"Keep this linked file")
+        os.link(original, self.rules)
+        self.cli("install", "--verify")
+        self.assert_blocked(("install", "--with-rules"))
+        self.assertEqual(original.read_bytes(), b"Keep this linked file")
+        self.assertTrue(self.rules.samefile(original))
+
+    def test_disabling_never_leaves_a_partial_update_on_failure(self):
+        self.rules.write_bytes(b"Original preferences")
+        self.cli("install", "--with-rules")
+        target = self.targets["codex"]
+        before, original = files(target), self.rules.read_bytes()
+        failed = self.cli("disable-rules", "--verify", success=False, fail_on_rename=self.rules)
+        self.assertIn("Test destination unavailable", failed)
+        self.assertEqual(files(target), before)
+        self.assertEqual(self.rules.read_bytes(), original)
+        self.cli("verify", "--with-rules")
+
     def test_backup_and_exact_rule_round_trip(self):
         original = "# Existing rules\r\n保留原文".encode("utf-8")
         self.rules.write_bytes(original)
@@ -290,7 +425,7 @@ class ManagerTests(unittest.TestCase):
         self.assertIn(marker, merged)
         self.rules.write_bytes(merged.replace(marker, marker + b"\nEdited by user"))
         before = files(self.home)
-        for command in (("update", "--local"), ("uninstall",)):
+        for command in (("install",), ("update", "--local"), ("uninstall",), ("disable-rules",)):
             with self.subTest(command=command):
                 self.cli(*command, success=False)
                 self.assertEqual(files(self.home), before)
@@ -311,7 +446,7 @@ class ManagerTests(unittest.TestCase):
                 self.cli("add", name, success=False)
                 self.assertEqual(files(self.home), {})
 
-    def test_replace_reinstall_and_restore_original_without_running_its_scripts(self):
+    def test_existing_skill_is_never_taken_over_and_its_scripts_never_run(self):
         target = self.targets["codex"]
         personal_copy(target, SKILL)
         sentinel = self.sandbox / "unexpected-script-execution"
@@ -319,39 +454,41 @@ class ManagerTests(unittest.TestCase):
         (target / "scripts").mkdir()
         for path in (target / "install.py", target / "scripts" / "setup.py"):
             path.write_text(script, encoding="utf-8")
-        original = files(target)
-        self.cli("install")
-        self.assert_installed(target)
+        self.assert_blocked(("install",), ("install", "--with-rules"), ("update", "--local"),
+                            ("migrate",), ("install", "--agent", "all", "--verify"))
         self.assertFalse(sentinel.exists())
-        (target / "SKILL.md").write_bytes(original[Path("SKILL.md")] + b"\nChanged again\n")
-        self.assertIn("Local edits", self.cli("install", success=False))
-        (target / "SKILL.md").write_bytes((SOURCE / "SKILL.md").read_bytes())
-        self.cli("install")
-        self.assert_installed(target)
-        self.cli("update", "--local")
-        self.cli("uninstall")
-        self.assertEqual(files(target), original)
-        self.assertFalse(sentinel.exists())
-        self.cli("uninstall")
-        self.assertEqual(files(target), original)
 
-    def test_legacy_and_versioned_folders_are_upgraded_in_place(self):
+    def test_previous_replacements_can_still_restore_the_originals(self):
+        core = self.targets["codex"]
+        self.cli("install")
+        self.cli("add", "animate")
+        originals = {}
+        for index, target in enumerate([core, core.parent / "animate"]):
+            key = f"20250102T030405Z-012345abcdef/{index}"
+            saved = self.home / ".product-ui-design/backups" / key
+            originals[target] = personal_copy(saved, target.name)
+            digest = hashlib.sha256(json.dumps(file_hashes(saved), sort_keys=True).encode()).hexdigest()
+            self.change_receipt(target, original=dict(key=key, dest=str(target), digest=digest))
+        self.cli("update", "--local", "--verify")
+        self.cli("uninstall")
+        self.assert_installed(core.parent / "animate", "animate")
+        self.cli("remove", "animate")
+        for path, original in originals.items():
+            self.assertEqual(files(path), original)
+
+    def test_personal_copies_in_legacy_and_versioned_folders_are_preserved(self):
         core = self.codex / "skills" / SKILL
         target = self.targets["codex"]
         name = BUNDLED[0]
         versioned = target.parent / (name + "-0.1.0")
         originals = {core: personal_copy(core, SKILL), versioned: personal_copy(versioned, name)}
-        for command in (("install",), ("update", "--local")):
-            self.cli(*command)
-            self.assert_installed(core)
-            self.assertEqual(files(versioned), originals[versioned])
-            self.assertFalse(target.exists())
-            self.assertFalse((target.parent / name).exists())
-        self.cli("uninstall")
+        self.assert_blocked(("install",), ("update", "--local"), ("add", name))
+        self.assertFalse(target.exists())
+        self.assertFalse((target.parent / name).exists())
         for path, content in originals.items():
             self.assertEqual(files(path), content)
 
-    def test_unrelated_duplicates_untouched_unless_explicitly_adding(self):
+    def test_unrelated_duplicates_untouched_even_when_explicitly_adding(self):
         name = BUNDLED[0]
         canonical = self.targets["codex"].parent / name
         duplicate = canonical.with_name(name + "-0.1.0")
@@ -362,17 +499,12 @@ class ManagerTests(unittest.TestCase):
         self.cli("install")
         self.assertEqual(files(canonical), original)
         self.assertEqual(files(duplicate), previous)
-        self.cli("add", name)
-        self.assert_installed(canonical, name)
-        self.assertFalse(duplicate.exists())
-        backups = self.home / ".product-ui-design" / "backups"
-        self.assertTrue(any(files(p.parent) == previous for p in backups.rglob("notes.txt")))
+        self.assert_blocked(("add", name))
+        self.assertFalse((self.home / ".product-ui-design/backups").exists())
         self.cli("update", "--local")
-        self.assertFalse(duplicate.exists())
         self.cli("uninstall")
-        self.assert_installed(canonical, name)
-        self.cli("remove", name)
         self.assertEqual(files(canonical), original)
+        self.assertEqual(files(duplicate), previous)
 
     def test_reject_different_names_and_ambiguous_metadata_before_writing(self):
         target = self.targets["antigravity"].parent / BUNDLED[-1]
@@ -392,7 +524,8 @@ class ManagerTests(unittest.TestCase):
 
     def test_late_batch_failure_rolls_back_preceding_replacements(self):
         core = self.targets["codex"]
-        original = personal_copy(core, SKILL)
+        self.cli("install")
+        original = files(core)
         self.rules.write_bytes(b"Keep my rules\n")
         last = self.targets["antigravity"]
         output = self.cli("install", "--agent", "all", "--with-rules", success=False, fail_on_rename=last)
@@ -403,11 +536,17 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(self.rules.read_bytes(), b"Keep my rules\n")
 
     def test_dry_run_does_not_write_rules_skills_or_backups(self):
-        personal_copy(self.targets["codex"], SKILL)
+        personal_copy(self.targets["codex"].parent / "animate", "animate")
         self.rules.write_bytes(b"# Stay unchanged\n")
         before = files(self.home)
         paths = set(self.home.rglob("*"))
-        self.cli("install", "--agent", "all", "--with-rules", "--dry-run")
+        basic = self.cli("install", "--agent", "all", "--dry-run")
+        enhanced = self.cli("install", "--agent", "all", "--with-rules", "--dry-run")
+        self.assertNotEqual(basic, enhanced)
+        self.assertIn(str(self.rules), enhanced)
+        for target in self.targets.values():
+            self.assertIn(str(target), basic)
+            self.assertIn(str(target), enhanced)
         self.assertEqual(files(self.home), before)
         self.assertEqual(set(self.home.rglob("*")), paths)
 
@@ -432,12 +571,13 @@ class ManagerTests(unittest.TestCase):
         name = BUNDLED[0]
         core = self.targets["codex"]
         target = core.parent / name
-        original = personal_copy(target, name)
         self.cli("add", name)
         self.assert_installed(target, name)
         self.assertEqual(list(core.parent.iterdir()), [target])
         self.cli("remove", name)
-        self.assertEqual(files(target), original)
+        self.assertFalse(target.exists())
+        personal_copy(target, name)
+        self.assert_blocked(("add", name))
 
     def legacy_suite(self):
         """Simulate v2's exact receipts, with and without a pre-bundle original."""
@@ -467,16 +607,21 @@ class ManagerTests(unittest.TestCase):
         personal = core.parent / "harden"
         original = personal_copy(personal, "harden")
         before = files(self.home)
-        self.assertIn("restore", self.cli("update", "--local", "--dry-run"))
+        self.assert_blocked(("install",), ("update", "--local"), ("install", "--with-rules"))
+        preview = self.cli("migrate", "--dry-run")
+        self.assertIn("restore", preview)
+        for target in (core, owned, replaced):
+            self.assertIn(str(target), preview)
         self.assertEqual(files(self.home), before)
-        self.cli("update", "--local", "--verify")
+        self.cli("migrate", "--verify")
         self.assert_installed(core)
         self.assertFalse(owned.exists())
         self.assertEqual(files(replaced), files(saved))
         self.assertEqual(files(personal), original)
         self.assertIn("clarify: internal guide; standalone", self.cli("doctor"))
-        self.assertNotIn(b"old UI rules", self.rules.read_bytes())
+        self.assertEqual(before[self.rules.relative_to(self.home)], self.rules.read_bytes())
         self.cli("install", "--verify")
+        self.assertEqual(before[self.rules.relative_to(self.home)], self.rules.read_bytes())
         self.cli("uninstall")
         self.assertEqual(files(replaced), files(saved))
         self.assertEqual(files(personal), original)
@@ -488,23 +633,23 @@ class ManagerTests(unittest.TestCase):
         note = owned / "personal.txt"
         note.write_bytes(b"keep")
         before = files(self.home)
-        self.assertIn("Local edits", self.cli("install", success=False))
+        self.assertIn("Local edits", self.cli("migrate", success=False))
         self.assertEqual(files(self.home), before)
         note.unlink()
         saved.rename(self.home / "moved")
         before = files(self.home)
-        self.assertIn("Original backup missing", self.cli("update", "--local", success=False))
+        self.assertIn("Original backup missing", self.cli("migrate", success=False))
         self.assertEqual(files(self.home), before)
 
     def test_v2_migration_rolls_back_every_registered_copy(self):
         core, owned, replaced, saved = self.legacy_suite()
         originals = {p: files(p) for p in (core, owned, replaced, saved)}
         rules = self.rules.read_bytes()
-        self.cli("update", "--local", success=False, fail_on_rename=replaced)
+        self.assertIn("Test destination unavailable", self.cli("migrate", success=False, fail_on_rename=replaced))
         for path, original in originals.items():
             self.assertEqual(files(path), original)
         self.assertEqual(self.rules.read_bytes(), rules)
-        self.cli("install", "--verify")
+        self.cli("migrate", "--verify")
         self.assert_installed(core)
         self.assertEqual(files(replaced), files(saved))
 

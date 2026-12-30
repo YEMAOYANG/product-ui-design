@@ -1,5 +1,15 @@
 # Changelog · 更新记录
 
+## 3.3.0
+
+- GitHub 首页默认展示[中文说明](README.md)，可切换至 [English](README.en.md)。
+
+- 安装器与双击入口默认仅新增一个技能和 30 份内置指南。相同版本免写，遇到同名、重复、改动或旧版时保留原件并说明原因。更新和旧套件迁移由用户分别发起。
+- Codex 可选择启用或关闭全局引导。预览会列出规则路径和操作，普通安装与更新保留原有规则。独立技能包支持免 Python 首次安装。先审稿再开发、调研与动效验收流程保留。
+- Install one skill with 30 internal guides. Identical installs leave files untouched. Conflicts and version changes stop before writing. Updates and legacy migration require separate actions.
+- Opt into or remove a short Codex prompt. Previews identify rule edits. Routine installs and updates preserve existing instructions. A ready-to-copy ZIP supports a Python-free first install. Research, prototype approval and motion review remain part of the skill.
+- [安装与手动更新 · Installation and manual updates](INSTALL.md)
+
 ## 3.2.0
 
 - 首稿前主动搜索国内外同任务产品，实看界面和动效，对照可见旧稿，重排可套用的布局。交付简述证据与取舍。新增 MotionSites、Jiro、NameThatUI、Uiverse、Inspira UI、Anime.js，合计 80 个入口、32 个公开索引。改进相关性、同源去重和候选排序。可选实图对比新增镜像检查。

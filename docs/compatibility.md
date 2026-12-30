@@ -1,8 +1,8 @@
 # 本地兼容性 / Local compatibility
 
-三种工具共用同一套技能。按[安装说明](../README.zh-CN.md)选择客户端，一次注册主技能，内含 30 份专项指南。下表以主技能为例列出个人目录和手动放置时的项目目录。只复制主技能会缺少专项。安装器只管理个人目录。客户端发现与实际运行仍需在对应环境验证。
+[安装指南](../INSTALL.md)中的默认安装只在目标客户端的个人目录注册一个技能，包含 30 份内置指南。免 Python 首装可将 `product-ui-design-skill.zip` 中的完整目录复制到空缺位置。仅复制源码仓库的主技能会遗漏专项。下表的项目目录仅供需要限制作用范围时手动使用，管理器只处理个人目录。
 
-Use the [installer](../README.md) to deploy one skill containing 30 guides to the selected user profile. The table shows the core as an example. Project paths are for manual placement. Copying only the core omits the specialists. Verify discovery and execution in the intended host.
+The [install guide](../INSTALL.md) registers one skill with 30 guides in the chosen user profile. For a first install without Python, copy the complete folder from `product-ui-design-skill.zip` to a new destination. The repository's core folder alone omits the guides. Project paths are shown for manual, project-scoped use. The manager handles user directories only.
 
 | 工具 / Host | 个人 / User | 项目 / Project | 手动使用 / Manual use |
 | --- | --- | --- | --- |
@@ -14,15 +14,15 @@ Use the [installer](../README.md) to deploy one skill containing 30 guides to th
 
 `~` means your home directory. Codex and Antigravity share one project copy. The Antigravity user path works for both IDE and CLI. Check **Customizations** in the IDE and mention the skill by name in chat. In the CLI, refresh with `/skills reload`.
 
-安装器会检查 Codex 旧位置 `~/.codex/skills/`，优先原位更新并归档多余副本。Antigravity 也可发现 `~/.agents/skills/` 中的技能，同名时优先使用 `~/.gemini/config/skills/` 中的版本。
+管理器还会检查 Codex 旧位置 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`）与 Antigravity 旧位置 `~/.gemini/antigravity/skills/`。如设置了 `CLAUDE_CONFIG_DIR`，Claude Code 的目标为该目录下的 `skills/`。首次安装前也检查宿主可见的共享目录。遇到重复、链接或未经托管的同名技能时停止，保留所有副本。已有托管 v3 副本可用 `update` 原位手动更新。
 
-The installer checks the legacy Codex skills location, updates the existing copy in place and archives duplicates. Antigravity can also discover `~/.agents/skills/` and prefers its own `~/.gemini/config/skills/` for matching names.
+The manager also checks legacy paths at `$CODEX_HOME/skills/` (normally `~/.codex/skills/`) and `~/.gemini/antigravity/skills/`. When set, `CLAUDE_CONFIG_DIR` determines the Claude Code configuration root and the target is its `skills/` subdirectory. Before a fresh install, check shared directories visible to the host as well. Stop on duplicates, links or an unmanaged same-name skill. Leave all copies intact. Use `update` to manually refresh a managed v3 copy in place.
 
 ## 规则文件 / Instruction files
 
-本仓库的全局规则自动合并仅支持 Codex。其他工具如需长期偏好，请手动选取适用内容。各工具读取规则的位置和优先级不同。
+默认安装与正常更新均保留全局配置。对于 Codex，只有明确选择[增强自动触发](../INSTALL.md#可选增强触发--optional-codex-trigger)才会追加[简短规则](../examples/AGENTS.ui.md)，已存在的托管段不会随升级重写。关闭增强触发或卸载时，仅删除本工具追加且未被改动的规则段。Claude Code 与 Antigravity 的指令文件始终由用户管理。
 
-This repository supports automatic merging of global instructions only for Codex. For other hosts, manually adapt the preferences you want to keep. Each host applies its own discovery and precedence rules.
+Default installation and regular updates leave global settings intact. An explicit [Codex trigger request](../INSTALL.md#可选增强触发--optional-codex-trigger) can append [short guidance](../examples/AGENTS.ui.md). Existing managed blocks stay unchanged during upgrades. Disabling or uninstalling removes only the tool's own unchanged block. Claude Code and Antigravity instruction files remain under user control.
 
 | 官方说明 / Official guide | 个人规则示例 / User example | 项目规则示例 / Project example |
 | --- | --- | --- |

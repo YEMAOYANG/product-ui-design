@@ -5,6 +5,8 @@
 *.cmd text eol=crlf
 *.command text eol=lf
 *.json text eol=lf
+LICENSE text eol=lf
+VERSION text eol=lf
 *.html text eol=lf
 *.yml text eol=lf
 *.gif binary
