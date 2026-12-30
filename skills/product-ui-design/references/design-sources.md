@@ -4,6 +4,13 @@
 
 先用[多源检索](motion-discovery.md)按应用和交互选择入口。`python3 -B scripts/research_design.py --list` 返回全部来源、用途与访问方式。库只能提供线索，补查同类产品本身。在[平台设计](platform-design.md)核实项目运行环境。
 
+## 按具体设计问题补查
+
+- 页面流程用 [Devault](https://devault.design/) 比较关键画面的主次，风格探索用 [Inspora](https://www.inspora.design/) 找原作者和手法。回到真实产品核对状态。
+- 看 [Navbar Gallery](https://www.navbar.gallery/) 的导航层级及收窄方式、[CTA Gallery](https://www.cta.gallery/) 的主次行动区。用 [60fps](https://60fps.design/) 找 iOS 触发到落定的片段，实播后再提炼运动。目标端另查实现。
+- 看 [Icon Museum](https://icon.museum/) 的小尺寸图标轮廓、[posts.design](https://posts.design/) 的分享图版式。特定需要时参考 [Devault ASCII](https://devault.design/ascii-art-generator/) 的字符密度和明暗手法，与 Devault 算同一来源。
+- 需要作品展示时参考 [Reelfolio](https://reelfolio.io/) 的剪辑节奏、[Ultramock](https://www.ultramock.io/) 的样机构图。展示效果不能代替真实 UI 或操作证据。仅观察公开作品，不向工具上传项目资料。遇到收费、失效或受限内容，换可核实来源。
+
 ## 看什么
 
 | 问题 | 优先来源与使用方式 |

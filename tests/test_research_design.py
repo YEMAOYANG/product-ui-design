@@ -108,6 +108,46 @@ class ResearchTests(unittest.TestCase):
         custom = run_cli("菜单", "--quick", "--site", "mastergo", "--site", "mobbin")
         self.assertEqual([row["site"] for row in custom["browser_tasks"]], ["mastergo", "mobbin"])
 
+    def test_curated_leads_match_actual_needs_without_claiming_observation(self):
+        for query, key, purpose in [
+            ("调整页面布局", "devault", "screens"),
+            ("作品集展示短片", "reelfolio", "presentation"),
+            ("品牌标志风格", "inspora", "inspiration"),
+            ("Flutter 拖动微交互", "60fps", "motion"),
+            ("download CTA", "cta-gallery", "component"),
+            ("社交帖子封面", "posts-design", "graphic"),
+            ("响应式导航菜单", "navbar-gallery", "component"),
+            ("app icon", "icon-museum", "graphic"),
+            ("ASCII art", "devault-ascii", "technique"),
+            ("device mockup", "ultramock", "presentation"),
+        ]:
+            with self.subTest(query=query):
+                data = run_cli(query, "--quick")
+                self.assertIn(key, data["first_pass"]["specialists"])
+                hit = next(row for row in data["browser_tasks"] if row["site"] == key)
+                self.assertEqual((hit["access"], hit["purpose"]), ("browser", purpose))
+                self.assertFalse(hit["observed"])
+                self.assertNotIn("flutter", hit["query"].lower())
+                self.assertNotIn(key, research.DIRECT)
+
+    def test_keep_the_first_pass_small_and_independent(self):
+        plan = run_cli("Flutter 导航栏和主按钮，微交互，页面布局", "--quick")
+        self.assertEqual(plan["first_pass"]["specialists"], ["navbar-gallery", "cta-gallery"])
+        self.assertIn("flutter-samples", plan["first_pass"]["platform"])
+        self.assertEqual(len(plan["first_pass"]["motion"]), 3)
+        self.assertNotIn("specialists", run_cli("Electron 原生窗口 菜单", "--quick")["first_pass"])
+        self.assertNotIn("specialists", run_cli("Vue 粒子", "--quick")["first_pass"])
+        self.assertIn("60fps", run_cli("Flutter 滑动", "--quick")["first_pass"]["specialists"])
+        self.assertEqual(research.source_key(research.SITES["devault"]["url"]),
+                         research.source_key(research.SITES["devault-ascii"]["url"]))
+
+    def test_browser_only_leads_honor_explicit_selection(self):
+        with patch.object(research, "indexes", return_value=([], {})) as fetch:
+            plan = run_cli("导航", "--quick", "--online", "--site", "devault-ascii")
+        self.assertEqual(fetch.call_args[0][0], [])
+        self.assertEqual([t["site"] for t in plan["browser_tasks"]], ["devault-ascii"])
+        self.assertNotIn("browser_tasks", run_cli("app icon", "--mode", "strict"))
+
     def test_strict_mode_skips_discovery_even_when_online_is_requested(self):
         with patch.object(research, "indexes", side_effect=AssertionError("unrelated search")):
             report = run_cli("exact menu", "--mode", "strict", "--online",

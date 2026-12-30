@@ -17,6 +17,8 @@
 
 新产品、整体改版或开放的原创方向，设计和复验均追加 `--art-direction`。每个入选方向在原清单内放一个 `art_direction`，无需第二份文档。局部创新保留原来的轻量记录，按需启用扩展。旧清单仍可检查。出现 `art_direction` 时自动核对，严格复现无需该块。
 
+对完整跨页或多状态的创作，在预览与实装复验时按[跨页看稿与操作推演](flow-review.md)把观察并入同一份 `review`，用 `--stage review --flow` 一次检查艺术指导和连续操作。局部任务或无连续操作的单一画面无需补整套记录。
+
 - 设计时记录产品线索 `cue`、构图 `layout`、舍弃的不同解法与原因 `alternative`、跨状态规则 `language`、标志性操作 `signature` 和可观察的反馈 `feedback`。原有 `direction` 和 `innovation` 可简写结论和可验证收益。
 - `study` 绑定此方向最关键的一条实看材料、观察和具体取舍。已有来源足够就复用。视觉用 `visual`，交互用 `interaction` 并指向有 `seen` 的同一个 `motion[].source`。未观察的检索建议不可填入。不能核实则标明受限。
 - 复验时在已有 `review` 内增加 `critique`。按[独立检查](design-anti-patterns.md)记录谁看了、识别结果、同类替换结果和操作阻力。独立评审填 `independent`，分阶段自查填 `self`。保留方案填 `keep` 和 `reason`，改后通过填 `revised`、`revision`、`retest`。尚需返工填 `rework`，即便动效匹配也会返回不匹配。不能只改判定字段。

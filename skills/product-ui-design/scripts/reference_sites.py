@@ -8,6 +8,16 @@ def site(name, url, focus, topics, *, cn=False, repo=None):
 
 # Topics are routing hints. Use the same canonical website and repository for attribution.
 SITES = {
+    "devault": site("Devault", "devault.design/", "界面构图、产品流程与落地页", "product visual navigation"),
+    "60fps": site("60fps", "60fps.design/", "iOS 应用微交互与转场，核对具体片段", "mobile motion"),
+    "navbar-gallery": site("Navbar Gallery", "www.navbar.gallery/", "导航层级、菜单与窄屏折叠", "navigation component"),
+    "cta-gallery": site("CTA Gallery", "www.cta.gallery/", "主行动区、按钮与转化层级", "component brand"),
+    "icon-museum": site("Icon Museum", "icon.museum/", "应用图标的小尺寸轮廓与材质", "visual brand"),
+    "posts-design": site("posts.design", "posts.design/", "社交贴文、封面与分享预览排版", "visual brand"),
+    "inspora": site("Inspora", "www.inspora.design/", "视觉实验、标识和风格方向，回查原作", "visual brand"),
+    "devault-ascii": site("Devault ASCII", "devault.design/ascii-art-generator/", "字符、点阵与明暗映射手法", "technique"),
+    "reelfolio": site("Reelfolio", "reelfolio.io/", "作品集展示短片的剪辑节奏", "presentation"),
+    "ultramock": site("Ultramock", "www.ultramock.io/", "产品样机、镜头与演示构图", "presentation"),
     "zcool": site("站酷", "www.zcool.com.cn/", "品牌、案例与动效作品", "brand visual motion", cn=True),
     "ui-cn": site("UI 中国", "www.ui.cn/", "产品流程与界面重构", "product visual mobile", cn=True),
     "uisdc": site("优设", "www.uisdc.com/", "设计复盘、交互与动效教程", "visual motion product", cn=True),

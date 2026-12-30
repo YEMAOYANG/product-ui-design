@@ -12,7 +12,7 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 
 [让 AI 安装](#让-ai-安装) · [能做什么](#能做什么) · [核心优势](#核心优势) · [看实际效果](#看实际效果) · [手动安装](#快速开始) · [查看全部专项](#随包的-30-个技能)
 
-**[v2.6.0 原创设计与艺术指导](#v260-原创设计与艺术指导)** · 跨领域补查 · 独立评审与精修 · [八类跨项目测试](docs/cross-project.md)
+**[v2.7.0 布局与跨页设计](#v270-布局与跨页设计)** · 标志性特效 · 连续操作复验 · [跨项目测试](docs/cross-project.md)
 
 ## 能做什么
 
@@ -96,6 +96,17 @@ Product UI Design 是给 Codex、Claude Code 和 Google Antigravity 用的产品
 5. **逐项[对稿与复验](skills/product-ui-design/references/design-scoring.md)。** 实施时按需增量维护 `DESIGN.md`。用相同数据、视口和主题对照画面，按原型重走流程，对照旧版核实业务结果。检查窄屏、键盘焦点、减少动态效果和性能。修正后重测原问题与相邻正常路径，分别说明通过、需精修、不通过和未验证项。
 
 </details>
+
+## v2.7.0 布局与跨页设计
+
+**让第一眼有吸引力，让第二屏也值得细看。** 给它一份你喜欢的案例，或直接描述要解决的问题。它会从主体尺度、留白、视线和画面变化提炼手法，判断哪些适合当前产品。比如一张唱片在浏览时可以占据封面，剪辑时让位给需要精确对齐的波形，导出时由选区和时长说明结果。整组画面有联系，视觉重点跟着任务变。
+
+- **先把静帧做好。** 用同一份真实内容试排不同结构，缩小比较构图，再按实际尺寸检查字体、裁切、材质、光影和控件。主动淘汰平庸方案并解释推荐理由。
+- **把特效用在最精彩的瞬间。** 设计动作如何起势、到达峰值和收束。检查快速反向、遮挡和减少动态。高密度工具也能靠精确的局部联动建立辨识度。
+- **连起来看和用。** 并排看首屏、下一步、异常、恢复与完成。沿上一步的结果继续操作，查出旧错误遮住新输入、成功后对象没变、第一次分配占掉下一次唯一机会等问题。保留有意统一的控件和导航。
+- **按需选参考。** 新增 10 个入口。快速调研最多补两个匹配的专项入口。浏览公开作品，不向外部服务上传项目，展示样机与实际产品分开验收。
+
+需要多状态复验时，智能体把结果并入已有记录。[`--flow`](skills/product-ui-design/references/flow-review.md) 检查证据完整性，[`compare_directions.py`](skills/product-ui-design/scripts/compare_directions.py) 提示相似描述，[`flow_board.py`](skills/product-ui-design/scripts/flow_board.py) 生成本机离线画布，可隐藏说明、灰度查看和放大原图。视觉质量由实际看稿和操作判断。无需手填表格或新依赖。局部修改只验相关范围，先审稿再开发和手动更新保持不变。
 
 ## v2.6.0 原创设计与艺术指导
 
@@ -183,13 +194,16 @@ python3 -B skills/product-ui-design/scripts/research_design.py "详情 共享元
 **如何发现“看起来差不多，操作起来不对”。** 从触发处追到组件、调用方、样式和动画控制器。静态分析标记依赖、关键行、时长、弹簧、渲染和清理逻辑，再核对实际参数和回放。实测轨迹增加按时长加权的平均绝对误差、最大区间速度误差和发生时段，可按属性设置 `velocity_tolerance`。没有样本时不报告还原率。
 
 <details>
-<summary>查看 47 个参考入口和检索示例</summary>
+<summary>查看 57 个参考入口和检索示例</summary>
 
-按需检索 18 个公开索引、28 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
+按需检索 18 个公开索引、38 个浏览入口，加上上文按授权使用的 21st.dev。索引可能只包含部分目录或文档。需要登录、站点变更或无访问权限时换来源，记录限制。素材和运行库不随包分发，使用前核对许可。
 
 | 任务 | 可读取公开索引 | 通过浏览工具查阅 |
 | --- | --- | --- |
 | 移动页面与流程 | — | [UI Notes](https://uinotes.com/)、[美叶](https://meiye.art/app/library)、[Gummble](https://gummble.com/)、[Mobbin](https://mobbin.com/)、[Page Flows](https://pageflows.com/)、[Refero](https://refero.design/) |
+| 构图、创意与微交互 | — | [Devault](https://devault.design/)、[Inspora](https://www.inspora.design/)、[60fps](https://60fps.design/) |
+| 导航、行动区与图形 | — | [Navbar Gallery](https://www.navbar.gallery/)、[CTA Gallery](https://www.cta.gallery/)、[Icon Museum](https://icon.museum/)、[posts.design](https://posts.design/) |
+| 字符技法与作品展示 | — | [Devault ASCII](https://devault.design/ascii-art-generator/)、[Reelfolio](https://reelfolio.io/)、[Ultramock](https://www.ultramock.io/) |
 | 中国产品与设计 | [优设](https://www.uisdc.com/)、[MasterGo](https://mastergo.com/community/)、[Ant Design](https://ant.design/components/overview-cn) | [站酷](https://www.zcool.com.cn/)、[UI 中国](https://www.ui.cn/)、[即时设计](https://js.design/community)、[Arco Design](https://arco.design/)、[TDesign](https://tdesign.tencent.com/) |
 | 组件与微交互 | [Vue Bits](https://vue-bits.dev/)、[React Bits](https://reactbits.dev/)、[Magic UI](https://magicui.design/)、[Aceternity UI](https://ui.aceternity.com/components)、[Motion Primitives](https://motion-primitives.com/)、[Stringers Motion](https://stringers.io/motion/)、[Motion](https://motion.dev/examples)、[Transitions.dev](https://transitions.dev/) | — |
 | 编排、滚动与状态 | [Framer](https://www.framer.com/marketplace/components/)、[GSAP](https://gsap.com/showcase/)、[Codrops](https://tympanus.net/codrops/hub/all/) | [Rive](https://rive.app/marketplace/)、[LottieFiles](https://lottiefiles.com/featured-free-animations)、[CodePen](https://codepen.io/) |

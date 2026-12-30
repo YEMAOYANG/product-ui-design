@@ -41,3 +41,22 @@ python -B skills/product-ui-design/scripts/compare_directions.py $records
 ```sh
 python3 -B skills/product-ui-design/scripts/compare_directions.py tests/fixtures/art-direction/*.json
 ```
+
+## 跨页回归 · Cross-screen regression
+
+v2.7.0 的六个浏览器原型测试场景如下。用本机模拟数据，每组取五个观察点。下表可用来复测自己的实现。示例原型和截图不随安装包发布。
+
+These six browser scenarios use simulated data. Capture five moments per flow and compare the actual screens. The private test prototypes and images stay outside the package.
+
+| 场景 · Product | 视觉焦点 · Visual focus | 连续操作 · Replay |
+| --- | --- | --- |
+| 调度台 · Scheduling | 共用时轴上的重叠带 · Overlap on one scale | 试排、占用阻断、改选后再排下一项、逆序撤回 · Preview, reject a conflict, reassign twice, undo twice |
+| 合同审阅 · Review | 证据与批注对齐 · Notes aligned to clauses | 改判、撤销、继续审阅，核对原文与结果 · Reverse a decision, undo it, continue and check the text |
+| 字幕编辑 · Captions | 波形和当前字幕 · Waveform and active line | 留空、补正、立刻切句并导出，旧提示不能遮挡 · Correct a blank, advance and export with no stale error |
+| 器物比形 · Ceramics | 同尺轮廓与高度线 · Silhouettes at scale | 选超高器物、键盘调整、回到购物袋，焦点不压数值 · Change clearance by keyboard and verify the bag |
+| 天体观测 · Astronomy | 轨道环面与尺度对比 · Ring plane and relative size | 旋转至边界、复位、换两个比较对象，核实两者均实际可见 · Reach the limit, reset, switch pairs and check both bodies |
+| 影展票务 · Ticketing | 从海报到票根 · Poster to stub | 连座、短拖取消、完整核验后再看票根 · Select seats, cancel a short drag, validate and revisit |
+
+按[跨页指南](../skills/product-ui-design/references/flow-review.md)合并记录并运行 `--stage review --flow`。故意让不同任务的完成画面都使用同一居中浮层，保留不同首屏，确认评审能发现重复。再用共用导航、不同主体的画面检查误报。描述不同也要看图，重复提示只供复核。
+
+Use the [flow guide](../skills/product-ui-design/references/flow-review.md) to extend a record. As a negative control, keep the entry screens distinct and give unrelated tasks the same centered finish. Review it against a shared navigation system with distinct content. Check the images even when wording differs. Overlap warnings are advisory.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>跨状态实图对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0 2.3vw 30px;background:#f1f2f4;color:#20252e;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{padding:20px 0 12px;justify-content:space-between}
+h1{font-size:20px;margin:0}
+button{background:none;color:inherit;cursor:pointer;font:inherit;border:0;padding:8px 12px;border-radius:6px;min-height:38px}
+button:hover{background:#838a9430}button[aria-pressed=true]{background:#252b37;color:white}
+:focus-visible{outline:3px solid #3673c4;outline-offset:2px}
+aside{color:#57616f;margin-bottom:18px}
+main{overflow:auto;max-height:calc(100dvh - 142px)}
+table{width:100%;min-width:950px;border-spacing:0;table-layout:fixed}
+thead th{position:sticky;top:0;background:#f1f2f4;z-index:1}
+td,th{text-align:left;vertical-align:top;padding:10px 8px;border-top:1px solid #c7cdd6}
+thead th:first-child{width:56px}
+tbody th{font:600 15px/1.5 monospace;color:#505c71}
+td{color:#8d94a0}
+figure{margin:0}figure+figure{margin-top:14px}
+figure button{display:block;background:#dfe3e9;padding:0;width:100%;border-radius:4px;cursor:zoom-in}
+figure img{display:block;width:100%;height:clamp(120px,14vw,340px);object-fit:contain}
+.gray img{filter:grayscale(1)}
+.small table{max-width:880px;min-width:640px;margin:auto}
+.small figure img{height:96px}
+figcaption,.task{display:none;font:13px/1.55 system-ui,sans-serif;color:#313e50;overflow-wrap:anywhere}
+.annotated .task,.annotated figcaption{display:block}
+.annotated thead th:first-child{width:14%}
+figcaption p{margin:6px 0}figcaption b{margin-right:.6em}
+dialog{width:100%;height:100%;max-width:none;max-height:none;background:#141923;color:white;border:0;padding:8px}
+dialog[open]{display:flex;flex-direction:column}
+.tools{margin:0 auto 8px}.tools output{min-width:132px;text-align:center}
+#screen{width:100%;object-fit:contain;min-height:0;flex:1}
+#failure{color:#ac1c1c}
+@media(max-width:740px){main{max-height:calc(100dvh - 202px)}header{padding:10px 0}nav button{padding:6px 8px}aside{margin-bottom:9px}}
+</style>
+<header>
+<h1>跨状态实图对照</h1>
+<nav><button data-toggle="small" aria-pressed="false">缩略</button><button data-toggle="gray" aria-pressed="false">灰度</button><button data-toggle="annotated" aria-pressed="false">显示标注</button></nav>
+</header>
+<aside>默认隐藏任务和评语，截图中的品牌仍保留。点图放大，方向键切换，Esc 返回。短横线表示没有提供画面。</aside>
+<div id="failure" role="alert"></div>
+<main tabindex="0" aria-label="按状态比较各项目">
+<table>
+<thead><tr><th scope="col">项目</th><!--columns--></tr></thead>
+<tbody><!--rows--></tbody>
+</table>
+</main>
+<dialog aria-label="查看大图">
+<div class="tools"><button id="prev" aria-label="上一张">←</button><output></output><button id="next" aria-label="下一张">→</button><button id="exit">关闭</button></div>
+<img id="screen" alt="">
+</dialog>
+<script>
+const query = s => document.querySelector(s);
+const images = Array.from(document.querySelectorAll('figure img'));
+const dialog = query('dialog'), screen = query('#screen');
+let current = 0;
+function show(index) {
+  current = (index + images.length) % images.length;
+  const pic = images[current];
+  screen.src = pic.src;
+  screen.alt = query('output').textContent = pic.alt;
+  if (!dialog.open) dialog.showModal();
+}
+for (const b of document.querySelectorAll('[data-toggle]')) {
+  b.onclick = () => b.setAttribute('aria-pressed', document.body.classList.toggle(b.dataset.toggle));
+}
+images.forEach((pic,i) => {
+  pic.parentNode.onclick = () => show(i);
+  pic.decode().catch(() => {query('#failure').textContent = '有画面无法解码，请检查原图。';});
+});
+query('#exit').onclick = () => dialog.close();
+query('#prev').onclick = () => show(current-1);
+query('#next').onclick = () => show(current+1);
+dialog.onkeydown = e => {
+  if (e.key === 'ArrowLeft') show(current-1);
+  if (e.key === 'ArrowRight') show(current+1);
+};
+</script>
+</html>

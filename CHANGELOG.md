@@ -1,5 +1,12 @@
 # Changelog · 更新记录
 
+## 2.7.0
+
+- 优先打磨布局、字体、图形细节与标志性特效。从参考中提炼构图和跨页变化，保留用户确认的风格与交互。
+- 增加[跨页实图与操作复验](skills/product-ui-design/references/flow-review.md)、离线对照画布、单项目和跨项目重复提示。旧清单、局部轻量处理、先审稿再开发与手动更新保留。
+- 增加 10 个按需浏览的设计参考入口。快速检索最多补两个相关专项，区分产品、动效、技法与展示用途。
+- Prioritize composition, visual craft and signature effects. Compare rendered states offline, flag recurring descriptions and replay the next action against the prior result. Ten new browser destinations extend research selectively. Existing records, approval and manual updates remain supported.
+
 ## 2.6.0
 
 - 从产品特有的任务、内容和约束推导布局、视觉语言和标志性交互。按需比较不同方向，补查针对新方向的实际材料。

@@ -12,7 +12,7 @@ Product UI Design is a skill for Codex, Claude Code and Google Antigravity. Star
 
 [Install with AI](#install-with-ai) · [What you can ask for](#what-you-can-ask-for) · [Why use it](#why-use-it) · [See the results](#see-the-results) · [Manual setup](#install) · [All specialists](#all-30-bundled-specialists)
 
-**[New in v2.6.0](#v260-original-design-and-art-direction)** · Cross-domain research · Independent critique and revision · [Eight cross-project tests](docs/cross-project.md)
+**[New in v2.7.0](#v270-layout-and-cross-screen-design)** · Signature effects · Chained interactions · [Cross-project tests](docs/cross-project.md)
 
 ## What you can ask for
 
@@ -98,6 +98,17 @@ Imagine operators copying a run ID and searching the canvas node by node. In the
 5. **[Verify each outcome](skills/product-ui-design/references/design-scoring.md).** During implementation the agent updates `DESIGN.md` as needed. It compares screens with matching data, viewport and theme, replays prototype interactions and checks behavior against the previous product. Checks cover narrow screens, keyboard focus, reduced motion and performance. After fixes it retests the failure and adjacent paths, reporting what passed, needs polish, failed or remains unverified.
 
 </details>
+
+## v2.7.0 Layout and cross-screen design
+
+**Make the next screen as considered as the first.** Share an example you like or simply describe a product. The agent studies scale, framing, negative space and changes in emphasis. In a music editor, cover art might lead browsing, the waveform takes over during a precise cut, and the selected range and duration define the export. The design stays recognizable as the task changes.
+
+- **Start with the still frame.** Try different compositions with the same material. Compare silhouettes at thumbnail size, then check type, crop, materials, lighting and controls at actual size. Explain why one direction is stronger.
+- **Give the key action a memorable moment.** Shape the buildup, peak and settling of a signature effect. Test reversals, occlusion and reduced motion. Precise local feedback can give a dense tool its character.
+- **Review screens together and keep working.** Compare entry, next step, exception, recovery and completion. Continue with the state the first action left behind. Check for stale errors, missing results and resource conflicts. Preserve intentional consistency.
+- **Choose references selectively.** Ten additional destinations cover specific design questions. A quick pass suggests at most two extras. Study public examples without uploading project material. Check the actual product separately from presentation mockups.
+
+For a multi-state review the agent extends its existing record. [`--flow`](skills/product-ui-design/references/flow-review.md) checks completeness. [`compare_directions.py`](skills/product-ui-design/scripts/compare_directions.py) flags repeated descriptions. [`flow_board.py`](skills/product-ui-design/scripts/flow_board.py) builds an offline board with hidden notes, grayscale and image zoom. Judge visual quality from rendered screens and actual interactions. No extra dependencies or user forms. Local edits stay local in scope. Approval and manual updates remain unchanged.
 
 ## v2.6.0 Original design and art direction
 
@@ -185,13 +196,16 @@ The [platform guide](skills/product-ui-design/references/platform-design.md) als
 **Find differences you can feel.** Trace input through the caller, component, styles and animation controller. A static index locates dependencies and lines related to timing, springs, rendering and cleanup. Confirm effective values against playback. Measured tracks report time-weighted mean absolute error, peak interval velocity error and its time range. Use `velocity_tolerance` for a per-track threshold. There is no invented similarity percentage.
 
 <details>
-<summary>Explore the 47 reference entry points and example commands</summary>
+<summary>Explore the 57 reference entry points and example commands</summary>
 
-The agent chooses from 18 public indexes, 28 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
+The agent chooses from 18 public indexes, 38 browser destinations and the optional 21st.dev handoff described above. Indexes may cover only part of a catalog or documentation site. If access requires a login or a site changes, try other sources and report the gap. Check licensing before reuse. Assets and animation runtimes are outside the bundle.
 
 | Task | Public index available | Browser research |
 | --- | --- | --- |
 | App screens and flows | — | [UI Notes](https://uinotes.com/), [美叶](https://meiye.art/app/library), [Gummble](https://gummble.com/), [Mobbin](https://mobbin.com/), [Page Flows](https://pageflows.com/), [Refero](https://refero.design/) |
+| Layout, inspiration and microinteractions | — | [Devault](https://devault.design/), [Inspora](https://www.inspora.design/), [60fps](https://60fps.design/) |
+| Navigation, calls to action and graphics | — | [Navbar Gallery](https://www.navbar.gallery/), [CTA Gallery](https://www.cta.gallery/), [Icon Museum](https://icon.museum/), [posts.design](https://posts.design/) |
+| Character art and presentation | — | [Devault ASCII](https://devault.design/ascii-art-generator/), [Reelfolio](https://reelfolio.io/), [Ultramock](https://www.ultramock.io/) |
 | Chinese products and design | [优设](https://www.uisdc.com/), [MasterGo](https://mastergo.com/community/), [Ant Design](https://ant.design/components/overview-cn) | [站酷](https://www.zcool.com.cn/), [UI 中国](https://www.ui.cn/), [即时设计](https://js.design/community), [Arco Design](https://arco.design/), [TDesign](https://tdesign.tencent.com/) |
 | Components and feedback | [Vue Bits](https://vue-bits.dev/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/), [Aceternity UI](https://ui.aceternity.com/components), [Motion Primitives](https://motion-primitives.com/), [Stringers Motion](https://stringers.io/motion/), [Motion](https://motion.dev/examples), [Transitions.dev](https://transitions.dev/) | — |
 | Sequences, scroll and state | [Framer](https://www.framer.com/marketplace/components/), [GSAP](https://gsap.com/showcase/), [Codrops](https://tympanus.net/codrops/hub/all/) | [Rive](https://rive.app/marketplace/), [LottieFiles](https://lottiefiles.com/featured-free-animations), [CodePen](https://codepen.io/) |

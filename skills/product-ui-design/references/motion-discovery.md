@@ -24,6 +24,8 @@ python3 -B scripts/research_design.py --list
 
 常规首轮用 `--online --quick`，只处理 `first_pass` 中的入口和适用的 21st 待办。先查最可能有用的材料，独立来源不足、结果偏题或缺少目标端实现时再按缺口用 `--site`，或去掉 `--quick` 扩大检索。显式 `--site` 优先，`--quick` 不降低实看与复验要求。
 
+`first_pass.specialists` 在有匹配时最多加两个[专项参考](design-sources.md)，按 `browser_tasks[].purpose` 分辨布局、图形、组件、动效、创意、技法和展示用途。结合实际问题挑选。例如导航和主按钮都命中时，微交互可用 `--site 60fps` 单独补查。只查公开样例，跳过无法访问的内容。不自动打开编辑器、提交项目、上传截图或安装插件。
+
 ## 21st.dev 按需参考
 
 按 `reason` 确认用途。以[实际产品](https://21st.dev/community/apps)查入口、反馈与返回，在[组件](https://21st.dev/community/components)找可操作的同类对象，品牌构图可从[灵感首页](https://21st.dev/)起步。纯着色器、视差或 Electron 原生窗口先查对应专项。需要指定入口时加 `--site 21st`。

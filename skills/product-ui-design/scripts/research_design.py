@@ -171,6 +171,39 @@ def first_pass(target, stacks, focuses, sites):
         ("screens", screens), ("platform", platform), ("motion", effects))}
 
 
+# Supplemental leads only. Never upload assets or treat a mockup as a product screen.
+SPECIALISTS = {
+    "devault-ascii": (r"字符画|字符艺术|字符特效|字符动效|点阵艺术|\bascii\b", "ASCII art", "technique"),
+    "ultramock": (r"样机|设备模型|样板机|\bmock[ -]?ups?\b", "device mockup", "presentation"),
+    "reelfolio": (r"作品集视频|展示卷|展示短片|作品混剪|\b(?:show[ -]?reel|portfolio reel)s?\b",
+                  "portfolio reel", "presentation"),
+    "posts-design": (r"社交帖|社媒|分享封面|分享图|贴文|帖子|\b(?:social posts?|social media|og image)\b",
+                     "social post", "graphic"),
+    "icon-museum": (r"图标|应用图示|\bicons?\b", "app icon", "graphic"),
+    "navbar-gallery": (r"导航|菜单|\b(?:nav|navbar|navigation|menus?)\b", "navigation", "component"),
+    "cta-gallery": (r"主行动|行动召唤|主按钮|购买按钮|转化|立即购买|注册按钮|\b(?:cta|call.to.action|buy button)\b",
+                    "call to action", "component"),
+    "60fps": (r"微交互|手势|跟手|转场|\b(?:micro[ -]?interactions?|gesture|60fps)\b", "interaction", "motion"),
+    "inspora": (r"灵感|艺术指导|风格|视觉探索|品牌识别|\b(?:logo|inspiration|art direction)\b",
+                "design", "inspiration"),
+    "devault": (r"布局|排版|流程|整[体套]改版|跨页|重建|\b(?:redesign|layout|flow|typography)\b",
+                "screen layout", "screens"),
+}
+
+
+def specialists(query, target, focus):
+    if target == "electron" and WINDOW.search(query):
+        return []
+    picks = [key for key, (pattern, _, _) in SPECIALISTS.items() if re.search(pattern, query, re.I)]
+    if target in MOBILE and not {"shader", "scroll"}.intersection(focus):
+        picks.append("60fps")
+    if "brand" in focus:
+        picks.append("inspora")
+    if {"product", "brand", "navigation"}.intersection(focus) or target in MOBILE:
+        picks.append("devault")
+    return unique(picks)
+
+
 def access(key):
     if key == "21st":
         return "authorized-or-manual"
@@ -377,10 +410,13 @@ def main():
     cn, global_sites = plan(target, stacks, focus)
     if set(focus) - {"shader", "scroll"} and not (target == "electron" and WINDOW.search(query)):
         global_sites.append("21st")
-    sites = unique(args.site or cn + global_sites)
+    extras = specialists(query, target, focus) if not args.site else [k for k in args.site if k in SPECIALISTS]
+    sites = unique(args.site or cn + global_sites + extras)
     starter = first_pass(target, stacks, focus, sites)
+    if extras:
+        starter["specialists"] = unique(extras)[:2]
     if args.quick and not args.site:
-        shortlist = unique(starter["screens"] + starter["platform"] + starter["motion"])
+        shortlist = unique(k for group in starter.values() for k in group)
         sites = shortlist + (["21st"] if "21st" in sites else [])
         notes.append("First pass only. Use --site for targeted follow-up or omit --quick to broaden discovery.")
     tasks = []
@@ -402,9 +438,16 @@ def main():
             prompt += " App 页面流程" if region == "cn" else " mobile app flow"
         elif target == "electron" and "product" in info["topics"]:
             prompt += " 桌面客户端" if region == "cn" else " desktop app"
+        details = {}
+        if key in SPECIALISTS:
+            _, term, purpose = SPECIALISTS[key]
+            # Study the interaction regardless of the target implementation language.
+            subject = re.sub(r"\b(?:flutter|vue|react|electron|expo|swiftui|dart)\b", "", prompt, flags=re.I)
+            prompt = " ".join(unique((subject + " " + term).split()))
+            details = dict(purpose=purpose, observed=False)
         tasks.append(dict(site=key, region=region, url=info["url"], focus=info["focus"],
                           query="site:" + urlsplit(info["url"]).hostname + " " + prompt,
-                          access=access(key)))
+                          access=access(key), **details))
     rows, stats = [], {}
     if args.online:
         rows, stats = indexes([k for k in sites if k in DIRECT])
