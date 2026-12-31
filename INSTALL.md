@@ -16,15 +16,15 @@ Use these steps when the user asks for installation, including a link supplied a
 
 **v3.3.1 · Add one skill to the selected user profile.** Leave existing skills and global settings intact. The 30 guides live under `product-ui-design/specialists/`. Installation requires no admin rights, project dependencies or background updater. A request to install covers installation and verification. Enable the extra trigger, migrate, update or uninstall only when explicitly requested.
 
-**给代装 AI 的交付要求**　普通安装先完成。成功后按第 4 节判断。仅在首次安装 Codex 并符合条件时，先展示拟写路径和引导原文，在对话末尾直接问「是否开启增强自动触发？可选『开启』或『暂不开启』。」仅介绍功能容易让用户错过选择。不回答就保持现状，技能照常可用。
+**给代装 AI 的交付要求**　先完成普通安装和核验。仅在符合[第 4 节](#4-检查结果--check-the-result)条件的 Codex 首装后，主动推荐增强自动触发。说明它为什么有用、会影响哪些项目，展示预览并在对话末尾直接问一次。用户同意后按预览执行，未同意时保持现状，技能照常可用。
 
-**For installing agents** · Finish normal installation first. Use step 4 to decide whether to ask. For eligible first-time Codex installs, show the proposed path and text. End the reply with a direct question in the user’s language, “Enable enhanced automatic selection for UI tasks? Choose Enable or Not now.” Silence leaves everything as installed.
+**For installing agents** · Finish and verify the normal installation first. Only for [eligible first-time Codex installs](#4-检查结果--check-the-result), recommend enhanced automatic selection. Explain its benefit and cross-project scope, show the preview, then ask once at the end of your reply. Apply the preview with explicit approval. Otherwise leave the installation as it is with full functionality.
 
 ## 1. 确定目标 · Choose one client
 
-在目标电脑上操作。用户点名的客户端优先，否则选当前正在运行的客户端。多个客户端可以共用技能目录，不能只凭目录推断。无法判断时再问用户。远程沙箱中的安装只影响沙箱。没有目标电脑的终端或写入权限时，请提供[手动安装方法](README.md)，如实说明进度。
+在目标电脑上操作。用户点名的客户端优先，否则选当前正在运行的客户端。多个客户端可以共用技能目录，不能只凭目录推断。无法判断时再问用户。远程沙箱中的安装只影响沙箱。没有目标电脑的终端或写入权限时，请提供[手动安装方法](docs/faq.md#快速开始)，如实说明进度。
 
-Work on the intended machine. Use the client the user names, otherwise use the current client. Ask if unclear. Shared folders can be misleading. Only use `--agent all` for an explicit request for all three. If the target filesystem or shell is inaccessible, offer [manual installation](README.en.md) and report what remains.
+Work on the intended machine. Use the client the user names, otherwise use the current client. Ask if unclear. Shared folders can be misleading. Only use `--agent all` for an explicit request for all three. If the target filesystem or shell is inaccessible, offer [manual installation](docs/faq.en.md#install) and report what remains.
 
 ## 2. 核对发行包 · Check the release
 
@@ -100,11 +100,31 @@ Require exit code 0 and `Verified 1/1 skill and 30/30 internal guides on disk.` 
 
 For a copy-only install, apply the same offer only after a verified new Codex copy with no prior guidance, refusal, disabled state or uncertainty. Check the active file and the tagged prompt. Explain any missing prerequisites for opt-in. Do not install extra software or edit instructions on your own.
 
-**当且仅当满足询问条件，安装回执以这一句结束**
+### 说明追加范围 · Explain the proposed change
+
+先报告实际安装结果。符合条件时，推荐理由可以这样说，随后展示上一步核验得到的目标路径、操作方式与完整引导。只展示新增内容，已有个人规则留在本机。
+
+> 建议开启，尤其是你已经装了多个设计或动效技能时。以后在不同项目里直接说「重新设计首页」或「做一个弹性转场」，Codex 更容易优先使用这套流程。新建产品或整体改版时，它也会提醒 Codex 先交付原型，等你确认后再开发。
+
+Report the actual installation result first. When eligible, explain the benefit in the user's language, then show the verified path, operation and exact proposed block. Keep existing private instructions out of the reply.
+
+> I recommend enabling this if you use several design or motion skills. Across projects, requests like “redesign the homepage” or “add a spring transition” are more likely to select this workflow. For a new product or full redesign, it also reminds Codex to wait for your approval of the prototype before development.
+
+| 预览结果 / Preview | 对用户说明 / What to explain |
+| --- | --- |
+| 已有文件 / Existing file | 同版管理器会备份该文件，只在末尾追加一个带标记的设计段，保留已有文字和顺序。The matching manager backs up the file and appends one marked section at the end. All existing text stays in order. |
+| 文件不存在 / File absent | 新建预览所示的用户级 `AGENTS.md`，只写入展示的设计段。Create the displayed user-level `AGENTS.md` with only the proposed instructions. |
+| 以后关闭 / Disable later | 可单独移除未改动的托管段，保留个人规则和技能。Remove the unchanged managed section while keeping the skill and personal instructions. |
+
+以[管理器的实际计划](tools/manage.py)为准。上面的操作会影响当前 Codex 用户的不同项目。只在预览符合这些条件时建议追加。如遇同名冲突、手工修改或权限不足，保留现状，指出实际问题。若用户已明确同意这份预览，核对无变化后即可执行，无需重复询问。
+
+Follow the [manager’s plan](tools/manage.py). The guidance applies across projects in this Codex profile. Recommend the change only when the preview matches the described scope. Report actual conflicts, edits or missing permissions and preserve the current state. If the user already approved this exact preview, verify it is unchanged and proceed without repeating the question.
+
+**当且仅当满足询问条件且尚未得到答复，安装回执以这一句结束**
 
 **是否开启增强自动触发？** 可选「开启」或「暂不开启」。
 
-**When eligible, end with a question**
+**When eligible and awaiting a decision, end with this question**
 
 **Enable enhanced automatic selection for UI tasks?** Choose Enable or Not now.
 
