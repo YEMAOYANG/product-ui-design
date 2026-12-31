@@ -20,6 +20,10 @@ def build(output):
         raise ValueError("Expected a single root skill entry")
     if (source / "LICENSE").read_text(encoding="utf-8") != (root / "LICENSE").read_text(encoding="utf-8"):
         raise ValueError("The skill must include the project license")
+    handoff = (source / "POST_INSTALL.md").read_text(encoding="utf-8")
+    block = (root / "examples/AGENTS.ui.md").read_text(encoding="utf-8").strip()
+    if handoff.count("```markdown\n" + block + "\n```") != 1:
+        raise ValueError("The copy-only preview must match the manager's rule block")
     receipt = dict(name=name, agent="portable", version=manage.version(root), files=files, guides=guides)
     record = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
 

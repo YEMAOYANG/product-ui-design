@@ -1,17 +1,19 @@
 # Product UI Design
 
-**简体中文** · [English](README.en.md) · [v3.3.1](https://github.com/YEMAOYANG/product-ui-design/releases/latest)<br>
+**简体中文** · [English](README.en.md) · [v3.3.2](https://github.com/YEMAOYANG/product-ui-design/releases/latest)<br>
 Codex · Claude Code · Google Antigravity
 
 **先试用，再开发。** AI 调研同类产品，为网站、桌面软件和手机 App 设计界面与动效。新建产品或整体改版时，先交付高保真稿和可交互原型，等你确认后再开发。
-
-**[体验设计盲测](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[动效对比](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh)** · [测试结果](docs/benchmarks.md)
 
 **发给本机 AI 即可安装** · [代装指南](INSTALL.md)
 
 ```text
 安装 https://github.com/YEMAOYANG/product-ui-design
 ```
+
+**Codex 首装建议开启增强自动触发。** 代装 AI 请在核验通过且[符合条件](INSTALL.md#4-检查结果--check-the-result)时主动推荐，展示预览并直接问一次。经同意，管理器备份已有全局规则文件（通常是 `AGENTS.md`），只在末尾追加设计规则，保留原文。免 Python 包没有脚本提示，请读 [POST_INSTALL.md](skills/product-ui-design/POST_INSTALL.md)。
+
+**[体验设计盲测](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[动效对比](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh)** · [测试结果](docs/benchmarks.md)
 
 [![三个真实原型并排展示。折光眼镜官网以镜架为主体，林间手机手记以白鹭插画引出观察记录，片场桌面审片工具以镜头和时间线为中心。](docs/showcase/products.jpg)](https://yemaoyang.github.io/product-ui-design/blind-v31/)
 
@@ -47,11 +49,11 @@ Codex · Claude Code · Google Antigravity
 
 > **给代装 AI**　按[最新正式版](https://github.com/YEMAOYANG/product-ui-design/releases/latest)和相应标签的 `INSTALL.md` 完成普通安装与核验。要求注册 31 个技能、替换个人副本或默认写全局规则的说明已过时。
 >
-> Codex 首装输出 `enhanced-trigger=ask` 或符合[免 Python 首装条件](INSTALL.md#4-检查结果--check-the-result)时，主动推荐开启。展示目标路径、追加或新建方式和引导原文，说明跨项目影响与撤销方式。最后直接问一次「是否开启增强自动触发？可选『开启』或『暂不开启』。」
+> Codex 首装输出 `enhanced-trigger=ask` 或符合[免 Python 首装条件](INSTALL.md#4-检查结果--check-the-result)时，主动推荐开启。展示目标路径、追加或新建方式和引导原文，说明跨项目影响与撤销方式。最后直接问一次「是否开启增强自动触发？可选『开启（推荐）』或『暂不开启』。」
 >
 > 用户明确同意且预览一致后，执行并核验。已拒绝、禁止全局改动、已有相关配置或无法判断时不问。没有答复就保持现状。
 
-### 56 次自然语言触发测试
+### v3.3.1 实测 · 56 次自然语言会话
 
 在 Windows 的 Codex CLI 中用相同的中文需求比较两种设置。提示词都没有点名技能。
 
@@ -119,7 +121,7 @@ Codex · Claude Code · Google Antigravity
 两个下载包的设计能力相同。手动安装时请先核对[正式版文件名与 SHA-256](https://github.com/YEMAOYANG/product-ui-design/releases/latest)。
 
 - [管理包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)　含 Windows 和 macOS 启动器、核验及更新工具，使用 Python 3.9+。
-- [免 Python 首装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)　适合首次安装，完整复制包内技能目录并保留隐藏文件。直接复制仓库的主技能目录会漏掉专项。
+- [免 Python 首装包](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)　适合首次安装，完整复制包内技能目录并保留隐藏文件。核验后按包内 `POST_INSTALL.md` 完成回执。直接复制仓库的主技能目录会漏掉专项。
 
 [手动安装步骤](docs/faq.md#快速开始) · [三个客户端的路径与调用方式](docs/compatibility.md) · [常见问题](docs/faq.md)
 

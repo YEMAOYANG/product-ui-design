@@ -14,15 +14,17 @@
 
 ### 不开增强也能自动触发吗？
 
-可以。是否选中取决于客户端、请求和其他可用技能。新开会话，试着说「重做这个订单页，减少误点退款」。如果你想固定用这套流程，可以直接点名。多套技能并存时建议开启 Codex 增强引导。[查看 56 次测试](benchmarks.md)
+可以。是否选中取决于客户端、请求和其他可用技能。新开会话，试着说「重做这个订单页，减少误点退款」。想固定用这套流程，可以直接点名。多套设计或动效技能并存时，建议开启增强自动触发，方便 Codex 在不同项目中优先选用本技能。[查看 56 次测试](benchmarks.md)
 
 ### 会覆盖我的全局 AGENTS.md 吗？
 
-默认安装不改全局规则。增强只针对 Codex。管理器会在符合条件的首装核验后输出 `enhanced-trigger=ask` 和引导预览，由代装 AI 在对话里询问。脚本不等待终端输入。自己运行时可用同版管理包[手动预览、启用或关闭](../INSTALL.md#可选增强触发--optional-codex-trigger)。免 Python 复制安装的判断条件见[首装例外](../INSTALL.md#4-检查结果--check-the-result)。
+默认安装不改全局规则。仅在[符合条件的 Codex 首装](../INSTALL.md#4-检查结果--check-the-result)核验通过后，代装 AI 会主动推荐增强自动触发，展示实际路径、追加或新建方式和完整引导，在对话末尾直接问一次「是否开启增强自动触发？可选『开启（推荐）』或『暂不开启』。」
 
-- **确认开启后**，管理器优先使用非空的 `AGENTS.override.md`，否则选择 `AGENTS.md`。已有文件先备份，只在末尾追加[带标记的设计段](../examples/AGENTS.ui.md)。目标文件不存在才新建。不会将其他技能注册到全局规则中。
-- **暂不开启或不答复**，不写入或记录选择。安装时明确不希望被问，可在预览和安装命令中加入 `--no-trigger-prompt`。同版复装、普通更新不会反复询问。
-- **已有个人引用或托管段**，原文保留。手写内容由你管理。无法辨认的配置跳过询问。关闭仅撤销未改动的托管段并保留技能。路径变化、段落被编辑等情况需要先核对，不会强行覆盖。
+- **开启（推荐）**　明确同意且预览一致后，同版管理器只改 Codex 用户级规则。优先使用非空的 `AGENTS.override.md`，否则选择 `AGENTS.md`。已有文件先备份，仅在末尾追加[带标记的设计段](../examples/AGENTS.ui.md)，保留原文和顺序。文件不存在才新建。关闭时仅移除未改动的托管段，保留技能与个人规则。
+- **暂不开启或不答复**　不改规则、不记录选择，全部设计功能照常可用。拒绝全局改动或不希望被问时，在预览和安装命令中都加 `--no-trigger-prompt`。
+- **已有个人引用或托管段**　保留原文，不重复询问。配置无法判断、技能被禁用、出现冲突、同版复装、更新或迁移时也不问。
+
+管理器输出 `enhanced-trigger=ask` 和预览后直接退出，不等待终端输入。免 Python 复制安装没有这行提示，代装 AI 按随包的 [POST_INSTALL.md](../skills/product-ui-design/POST_INSTALL.md) 判断是否提问。自行安装时，可用同版管理包和 Python 3.9+ [预览、启用或关闭](../INSTALL.md#可选增强触发--optional-codex-trigger)。代装 AI 缺少工具时会说明条件，等你同意且工具可用后再核对预览，不自行安装软件或手改规则。
 
 ### 没有联网、截图或真机权限怎么办？
 
@@ -40,7 +42,7 @@
 
 两份发行包的设计能力相同。先核对[正式版](https://github.com/YEMAOYANG/product-ui-design/releases/latest)中的文件名和 SHA-256。
 
-- **首次安装，无需 Python。** 在独立目录解压 [product-ui-design-skill.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)。先检查[默认目录和旧位置](compatibility.md)，如有同名技能、链接路径或目标已存在就停止。将完整的 `product-ui-design/` 文件夹复制到下表的个人技能目录，保留隐藏的 `.product-ui-design.json`。不要直接解压到已用目录。单独复制仓库的 `skills/product-ui-design/` 会漏掉专项。
+- **首次安装，无需 Python。** 在独立目录解压 [product-ui-design-skill.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)。先检查[默认目录和旧位置](compatibility.md)，如有同名技能、链接路径或目标已存在就停止。按[免 Python 首装步骤](../INSTALL.md#免-python-首装--first-install-without-python)核对隐藏收据 `.product-ui-design.json` 和 `POST_INSTALL.md`。将完整的 `product-ui-design/` 文件夹复制到下表的个人技能目录，逐项比对文件后读取目标中的 `POST_INSTALL.md`。单独复制仓库的 `skills/product-ui-design/` 会漏掉专项。
 - **使用安装器。** 解压 [product-ui-design.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)，在其根目录执行命令。使用 Python 3.9+ 标准库，Windows 可将 `python3` 换成 `py -3` 或 `python`。无需管理员权限，安装不执行第三方脚本，不给业务项目添加依赖。
 
 | Codex 启动器 | Windows | macOS |

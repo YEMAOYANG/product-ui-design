@@ -14,15 +14,17 @@ A standard install registers one skill with 30 internal guides. Existing standal
 
 ### Can Codex select it with the optional instructions off?
 
-Yes. Selection depends on the host, the task and the available skills. Start a fresh session with “Rework the order page to prevent accidental refunds.” Mention the skill explicitly to request it. We recommend enabling the optional guidance if you have several design skills. [See the 56 sessions](benchmarks.md)
+Yes. Selection depends on the host, the task and the available skills. Start a fresh session with “Rework the order page to prevent accidental refunds.” Mention the skill explicitly to request it. If you have several design or motion skills, we recommend enabling the guidance to help Codex favor this skill across projects. [See the 56 sessions](benchmarks.md)
 
 ### Will this overwrite my global AGENTS.md?
 
-Default installation leaves global rules alone. The extra guidance is specific to Codex. After an eligible, verified first install, the manager prints `enhanced-trigger=ask` and a preview. The installing agent asks in chat. Scripts continue without waiting for terminal input. With a matching manager you can [preview, enable or disable it manually](../INSTALL.md#可选增强触发--optional-codex-trigger). See the [copy-only exception](../INSTALL.md#4-检查结果--check-the-result) for first installs without Python.
+Default installation leaves global rules alone. After an [eligible first Codex install](../INSTALL.md#4-检查结果--check-the-result) passes verification, the agent recommends enhanced selection, shows the actual path, whether to append or create, and the full proposed text. It ends the reply by asking once, “Enable enhanced automatic selection for UI tasks? Choose Enable (recommended) or Not now.”
 
-- **After approval**, the manager prefers a nonempty `AGENTS.override.md`, otherwise `AGENTS.md`. It backs up an existing file and appends a [marked design section](../examples/AGENTS.ui.md), creating a file only if absent. The guidance does not register other skills globally.
-- **Not now or no reply** leaves settings untouched and records no preference. To skip the offer, pass `--no-trigger-prompt` at preview and install. Same-version reinstalls and normal updates do not ask again.
-- **Existing mentions or managed sections** remain in place. You control personal instructions. Skip the question on uncertain detection. Disabling removes only the unchanged managed section and keeps the skill. If the path or section has changed, stop for review.
+- **Enable (recommended).** With your explicit consent and a matching preview, the manager edits only the active user-level Codex instructions. It prefers nonempty `AGENTS.override.md`, otherwise `AGENTS.md`. It backs up an existing file and appends a [marked design section](../examples/AGENTS.ui.md) at the end, preserving all existing text and its order. It creates a file only if missing. Disabling removes only the unchanged managed section and keeps the skill and personal instructions.
+- **Not now or no reply.** All features stay available. No rules change and no preference is recorded. To decline global edits or skip the question, pass `--no-trigger-prompt` at preview and install.
+- **Existing mentions or managed sections** stay in place without another question. The agent also skips the offer for uncertain settings, disabled skills, conflicts, same-version reinstalls, updates and migrations.
+
+The manager prints `enhanced-trigger=ask` and a preview when eligible, then exits without waiting for terminal input. A copy-only install has no such output. The agent uses the bundled [POST_INSTALL.md](../skills/product-ui-design/POST_INSTALL.md) to decide whether to ask. To [preview, enable or disable manually](../INSTALL.md#可选增强触发--optional-codex-trigger), use the matching manager and Python 3.9+. If either is missing, the agent explains what is needed and waits for approval and access to both tools before comparing the preview. It does not install software or edit rules by hand.
 
 ### What if browsing, screenshots or real devices are unavailable?
 
@@ -40,7 +42,7 @@ Run updates manually on each machine. The manager schedules no background work. 
 
 Both release packages include the same design capabilities. Check the filename and SHA-256 against the [release notes](https://github.com/YEMAOYANG/product-ui-design/releases/latest).
 
-- **First install without Python.** Extract [product-ui-design-skill.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip) in a separate location. Check [current and legacy paths](compatibility.md) first. Stop if a matching skill, linked path or existing destination is found. Copy the entire `product-ui-design/` folder into the appropriate user skills directory below, including the hidden `.product-ui-design.json`. Avoid extracting over an existing folder. Copying the repository's `skills/product-ui-design/` alone omits the guides.
+- **First install without Python.** Extract [product-ui-design-skill.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip) in a separate location. Check [current and legacy paths](compatibility.md) first. Stop if a matching skill, linked path or existing destination is found. Follow the [copy-only checks](../INSTALL.md#免-python-首装--first-install-without-python) for the hidden `.product-ui-design.json` receipt and `POST_INSTALL.md`. Copy the complete `product-ui-design/` folder into the appropriate user skills directory below. Compare every file, then read the installed `POST_INSTALL.md`. Copying the repository's `skills/product-ui-design/` alone omits the guides.
 - **Installer.** Extract [product-ui-design.zip](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip) and run commands from its root. It uses Python 3.9+ and the standard library. On Windows, substitute `py -3` or `python` for `python3`. Installation needs no administrator rights, runs no third-party scripts and adds no project dependencies.
 
 | Codex launchers | Windows | macOS |

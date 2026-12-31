@@ -44,6 +44,34 @@ class PortableTests(unittest.TestCase):
             for filename in ("GUIDE.md", "LICENSE"):
                 self.assertTrue((guide / filename).read_bytes(), guide)
 
+    def test_copy_only_handoff_and_later_opt_in(self):
+        host = self.host
+        original = "# 我的规则\r\n保留个人配置".encode()
+        host.rules.write_bytes(original)
+        target = host.targets["codex"]
+        shutil.copytree(self.folder, target)
+        before = manager.snapshot(host.home)
+        handoff = (target / "POST_INSTALL.md").read_text(encoding="utf-8")
+        block = manager.RULE_BLOCK.read_text(encoding="utf-8").strip()
+        self.assertEqual(handoff.split("```markdown\n")[1].split("\n```")[0], block)
+        for text in ("建议开启增强自动触发", "开启（推荐）", "暂不开启", "explicit consent", "Not now"):
+            self.assertIn(text, handoff)
+        self.assertNotIn("enhanced-trigger=ask", host.cli("verify"))
+        preview = host.cli("install", "--with-rules", "--dry-run")
+        self.assertIn(str(host.rules), preview)
+        self.assertIn("append only", preview)
+        self.assertIn(block, preview)
+        self.assertEqual(manager.snapshot(host.home), before)
+        host.cli("install", "--with-rules", "--verify")
+        self.assertEqual(host.rules.read_bytes(),
+                         original + b"\r\n\r\n" + block.replace("\n", "\r\n").encode() + b"\r\n")
+        enabled = manager.snapshot(host.home)
+        self.assertNotIn("enhanced-trigger=ask", host.cli("install", "--verify"))
+        self.assertEqual(manager.snapshot(host.home), enabled)
+        host.cli("disable-rules", "--verify")
+        self.assertEqual(host.rules.read_bytes(), original)
+        host.assert_installed(target)
+
     def test_copy_verify_reinstall_update_and_remove(self):
         host = self.host
         host.rules.write_bytes(b"Personal global instructions\r\n")

@@ -1,17 +1,19 @@
 # Product UI Design
 
-[简体中文](README.md) · **English** · [v3.3.1](https://github.com/YEMAOYANG/product-ui-design/releases/latest)<br>
+[简体中文](README.md) · **English** · [v3.3.2](https://github.com/YEMAOYANG/product-ui-design/releases/latest)<br>
 Codex · Claude Code · Google Antigravity
 
 **Try the design before you build.** The agent studies comparable products and designs UI and motion for web, desktop and mobile. For a new product or full redesign, approve the screens and working prototype before development.
-
-**[Try three designs](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[Motion Lab](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en)** · [Test results](docs/benchmarks.md)
 
 **Send this to your agent** · [Install guide](INSTALL.md)
 
 ```text
 Install https://github.com/YEMAOYANG/product-ui-design
 ```
+
+**Codex** · On eligible first installs, verify, recommend enhanced selection, preview and ask once. For copy-only installs, read [POST_INSTALL.md](skills/product-ui-design/POST_INSTALL.md). With consent, back up the active global file (usually `AGENTS.md`), then append rules. Keep all original text in order.
+
+**[Try three designs](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[Motion Lab](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en)** · [Test results](docs/benchmarks.md)
 
 [![Three working prototypes side by side. A full-width eyewear configurator, a mobile field journal with an egret illustration and a desktop film review tool with a shot timeline.](docs/showcase/products.jpg)](https://yemaoyang.github.io/product-ui-design/blind-v31/)
 
@@ -49,11 +51,11 @@ Send the one-line request above to an agent with file access on the target compu
 
 > **For installing agents**　Verify the [stable release](https://github.com/YEMAOYANG/product-ui-design/releases/latest) and follow its tagged `INSTALL.md` for normal installation and checks. Ignore stale advice to register 31 skills, replace personal copies or edit global rules by default.
 >
-> Recommend enabling the guidance after a first Codex install with `enhanced-trigger=ask` or an [eligible first install without Python](INSTALL.md#4-检查结果--check-the-result). Show the exact path, append or create operation and proposed text. Explain the cross-project scope and removal option. End by asking once, “Enable enhanced automatic selection for UI tasks? Choose Enable or Not now.”
+> Recommend enabling the guidance after a first Codex install with `enhanced-trigger=ask` or an [eligible first install without Python](INSTALL.md#4-检查结果--check-the-result). Show the exact path, append or create operation and proposed text. Explain the cross-project scope and removal option. End by asking once, “Enable enhanced automatic selection for UI tasks? Choose Enable (recommended) or Not now.”
 >
 > Apply and verify only after explicit consent and a matching preview. Skip the question on refusal, excluded global edits, existing guidance or uncertainty. No reply means no change.
 
-### 56 natural-language sessions
+### v3.3.1 benchmark · 56 natural-language sessions
 
 The same Chinese prompts ran in Codex CLI on Windows with the guidance off and on. None named a skill.
 
@@ -121,7 +123,7 @@ The agent consults relevant sections and gives priority to existing standalone s
 Both downloads include the same design capabilities. For a manual installation, check the filename and SHA-256 against the [release](https://github.com/YEMAOYANG/product-ui-design/releases/latest).
 
 - [Manager package](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design.zip)　Windows and macOS launchers, verification and update tools. Requires Python 3.9+.
-- [First install without Python](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)　Copy the complete packaged skill folder, including hidden files. Copying only the core skill directory from this repository omits the guides.
+- [First install without Python](https://github.com/YEMAOYANG/product-ui-design/releases/latest/download/product-ui-design-skill.zip)　Copy the complete packaged skill folder, including hidden files. After verification, follow its `POST_INSTALL.md`. Copying only the core skill directory from this repository omits the guides.
 
 [Manual installation](docs/faq.en.md#install) · [Paths and invocation by client](docs/compatibility.md) · [FAQ](docs/faq.en.md)
 

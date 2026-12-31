@@ -1,5 +1,12 @@
 # Changelog · 更新记录
 
+## 3.3.2
+
+- 将增强自动触发的推荐放到中英文首页安装指令旁和[代装指南](INSTALL.md)开头。符合条件的 Codex 首装通过核验后，代装 AI 展示生效路径和规则原文，说明跨项目选用的好处，直接询问一次。免 Python 包自带同版 [POST_INSTALL.md](skills/product-ui-design/POST_INSTALL.md)。
+- 默认保留已有配置。明确同意且预览一致才备份并在末尾追加，原文和顺序不变。暂不开启、已有引导、复装和手动更新均不重复询问。修复 Windows 受限进程可能无法访问自身暂存目录的问题。设计与审稿流程不变。
+- Both READMEs, the installation guide and the verified Codex receipt now recommend enhanced selection on eligible first installs. The copy-only archive includes a matching preview and decision guide. The agent explains the benefit, shows the active path and exact text, then asks once.
+- With explicit consent and a matching preview, the manager backs up the existing file and appends one section, preserving its contents and order. Reinstalls and manual updates skip the offer. Windows staging now works with restricted tokens. The design and approval workflow is unchanged.
+
 ## 3.3.1
 
 - Codex 首次安装并核验成功后，代装 AI 可按安装器给出的路径和引导原文，直接询问是否开启增强自动触发。只有明确同意才写入。已有个人引用、已启用、无法判断、明确拒绝、重复安装、手动更新及其他客户端均跳过询问。

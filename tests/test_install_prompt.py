@@ -8,7 +8,9 @@ import test_manager as manager
 TAG = "v" + (manager.ROOT / "VERSION").read_text(encoding="utf-8").strip()
 STATUS = "[codex] enhanced-trigger="
 QUESTION = "是否开启增强自动触发？"
+QUESTION_EN = "Enable enhanced automatic selection for UI tasks?"
 VERIFIED = "[codex] Verified 1/1 skill and 30/30 internal guides on disk."
+BLOCK = manager.RULE_BLOCK.read_text(encoding="utf-8").strip()
 
 
 class InstallPromptTests(unittest.TestCase):
@@ -22,14 +24,32 @@ class InstallPromptTests(unittest.TestCase):
     def assert_quiet(self, output):
         self.assertNotIn(STATUS + "ask", output)
         self.assertNotIn(QUESTION, output)
+        self.assertNotIn(QUESTION_EN, output)
+        self.assertNotIn("推荐开启增强自动触发", output)
 
     def assert_offer(self, output, path):
         self.assertIn(VERIFIED, output)
         self.assertEqual(output.count(STATUS + "ask"), 1, output)
         self.assertEqual(output.count(QUESTION), 1, output)
+        self.assertEqual(output.count(QUESTION_EN), 1, output)
         self.assertLess(output.index(VERIFIED), output.index(STATUS + "ask"))
-        self.assertLess(output.index(VERIFIED), output.index(QUESTION))
-        self.assertIn(str(path), output)
+        offer = output.split(STATUS + "ask", 1)[1]
+        operation = "末尾追加 / Append only to" if path.exists() else "新建 / Create"
+        self.assertIn(f"{operation} → {path}\n{BLOCK}\n", offer)
+        self.assertEqual(offer.count(BLOCK), 1)
+        for phrase in (
+            "推荐开启增强自动触发", "多个设计或动效技能", "跨项目", "自然语言", f"优先选用 {manager.SKILL}",
+            "先备份已有文件", "仅在末尾追加", "完整保留原文和顺序", "文件不存在时才新建",
+            "只移除本工具添加且未改动的托管段", "明确同意", "路径、操作和原文与预览一致", "拒绝或未答复就保持现状",
+            "recommend enabling", "several design or motion skills", "across projects", f"prioritize {manager.SKILL}",
+            "backs up", "appends only", "original text in order", "only if missing", "unchanged section",
+            "explicit consent", "matching preview", "no reply means no change",
+        ):
+            self.assertIn(phrase, offer)
+        self.assertTrue(offer.rstrip().endswith(
+            QUESTION_EN + " Choose Enable (recommended) or Not now.\n"
+            + QUESTION + "可选「开启（推荐）」或「暂不开启」。"
+        ), output)
         self.assertNotIn("rules", json.loads((self.core / manager.RECEIPT).read_bytes()))
 
     def test_new_codex_asks_once_only_after_verifying_and_does_not_create_rules(self):
@@ -59,7 +79,12 @@ class InstallPromptTests(unittest.TestCase):
         output = self.cli("install", "--verify")
         self.assert_offer(output, override)
         self.assertNotIn("PRIVATE_USER_TEXT", output)
-        self.assertIn(manager.RULE_BLOCK.read_text(encoding="utf-8").strip(), output)
+        self.assertEqual(manager.snapshot(self.host.codex), before)
+
+    def test_empty_file_is_an_append_target_not_a_new_file(self):
+        self.host.rules.touch()
+        before = manager.snapshot(self.host.codex)
+        self.assert_offer(self.cli("install", "--verify"), self.host.rules)
         self.assertEqual(manager.snapshot(self.host.codex), before)
 
     def test_adding_other_clients_after_codex_does_not_repeat_the_question(self):
@@ -74,12 +99,17 @@ class InstallPromptTests(unittest.TestCase):
         self.assert_offer(output, self.host.rules)
         self.assertGreater(output.index(STATUS + "ask"), output.rindex("Verified 1/1"))
         self.assertEqual(manager.snapshot(self.host.codex), before)
-        self.assert_quiet(self.cli("install", "--with-rules", "--dry-run"))
+        preview = self.cli("install", "--with-rules", "--dry-run")
+        self.assert_quiet(preview)
+        self.assertIn(f"append only to {self.host.rules}", preview)
+        self.assertIn(BLOCK, preview)
         self.assertEqual(manager.snapshot(self.host.codex), before)
         self.assert_quiet(self.cli("install", "--with-rules", "--verify"))
         contents = self.host.rules.read_bytes()
         self.assertTrue(contents.startswith(b"Personal instructions\n"))
         self.assertEqual(contents.count(b"product-ui-design:begin"), 1)
+        backups = self.host.home / ".product-ui-design/backups"
+        self.assertEqual([f.read_bytes() for f in backups.glob("*/AGENTS.md")], [b"Personal instructions\n"])
 
     def test_uppercase_personal_opt_out_does_not_count_as_enabled(self):
         self.host.rules.write_bytes(b"Please do not use Product-UI-Design.")

@@ -14,6 +14,28 @@ import route_skills as routes
 
 
 class SuiteTests(unittest.TestCase):
+    def test_first_install_guidance_visible_in_short_previews(self):
+        for name, text in (("README.md", "建议开启增强自动触发"), ("README.en.md", "recommend enhanced")):
+            intro = (ROOT / name).read_text(encoding="utf-8")[:800]
+            for phrase in (text, "POST_INSTALL.md", "AGENTS.md"):
+                self.assertIn(phrase, intro)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows staging inherits the skills directory ACL")
+    def test_windows_staging_uses_an_exclusive_path_and_cleans_up_after_failure(self):
+        with tempfile.TemporaryDirectory() as parent, patch.object(manage.secrets, "token_hex", return_value="abc"):
+            root = Path(parent)
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                with manage.staging_directory(root) as stage:
+                    (stage / "s").write_bytes(b"partial")
+                    raise RuntimeError("interrupted")
+            self.assertFalse(stage.exists())
+            stage.mkdir()
+            (stage / "personal").write_bytes(b"keep")
+            with self.assertRaises(FileExistsError):
+                with manage.staging_directory(root):
+                    self.fail("Reused an existing directory")
+            self.assertEqual((stage / "personal").read_bytes(), b"keep")
+
     def test_default_readme_and_language_links(self):
         zh = (ROOT / "README.md").read_text(encoding="utf-8")
         en = (ROOT / "README.en.md").read_text(encoding="utf-8")

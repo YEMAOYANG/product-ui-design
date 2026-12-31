@@ -22,7 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
             command = ["/bin/sh", action + ".command"]
         run = subprocess.run(command, cwd=ROOT, env=env, check=True, timeout=45,
                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
-        if run.stdout.count(b"[codex] enhanced-trigger=ask") != int(index == 0):
+        offer = b"[codex] enhanced-trigger=ask"
+        question = "是否开启增强自动触发？可选「开启（推荐）」或「暂不开启」。".encode()
+        if any(run.stdout.count(text) != int(index == 0) for text in (offer, question)):
             raise RuntimeError(f"Expected a single offer on first install only: {run.stdout!r}")
         print(f"{action}: verified launcher behavior, trigger offer count {int(index == 0)}")
         core = home / ".agents/skills/product-ui-design"
