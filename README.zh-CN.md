@@ -13,7 +13,9 @@ Codex · Claude Code · Google Antigravity
 
 **Codex 首装建议开启增强自动触发。** 代装 AI 请在核验通过且[符合条件](INSTALL.md#4-检查结果--check-the-result)时主动推荐，展示预览并直接问一次。经同意，管理器备份已有全局规则文件（通常是 `AGENTS.md`），只在末尾追加设计规则，保留原文。免 Python 包没有脚本提示，请读 [POST_INSTALL.md](skills/product-ui-design/POST_INSTALL.md)。
 
-**[体验设计盲测](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[动效对比](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh)** · [测试结果](docs/benchmarks.md)
+我们另装了 5 个同类技能，用 16 条没有点名技能的设计需求做对照。**开启增强后，Codex 读取主技能的比例从 0/16 升至 16/16。**
+
+**[体验设计盲测](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[动效对比](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=zh)** · **[80 次触发实测](https://yemaoyang.github.io/product-ui-design/trigger-v332/)**
 
 [![三个真实原型并排展示。折光眼镜官网以镜架为主体，林间手机手记以白鹭插画引出观察记录，片场桌面审片工具以镜头和时间线为中心。](docs/showcase/products.jpg)](https://yemaoyang.github.io/product-ui-design/blind-v31/)
 
@@ -53,17 +55,20 @@ Codex · Claude Code · Google Antigravity
 >
 > 用户明确同意且预览一致后，执行并核验。已拒绝、禁止全局改动、已有相关配置或无法判断时不问。没有答复就保持现状。
 
-### v3.3.1 实测 · 56 次自然语言会话
+### v3.3.2 实测 · 80 次独立会话
 
-在 Windows 的 Codex CLI 中用相同的中文需求比较两种设置。提示词都没有点名技能。
+**装了多个设计技能，更建议开启。** 以登机牌翻面动效为例，用户问「能不能让人感觉像把手里的票翻到了背面？」关闭时，Codex 读了 `motion-design`。开启后，它同时读取了 `product-ui-design` 和 `motion-design`。
 
-| 安装环境与任务 | 关闭增强 | 开启增强 |
+| Codex CLI 实测 | 关闭增强 | 开启增强 |
 | --- | ---: | ---: |
-| 只装主技能，12 道设计题 | 12/12 | 12/12 |
-| 另装 5 个同类技能，同样的设计题 | 1/12 | **12/12** |
-| 只装主技能，4 道非设计题的误触发 | 0/4 | 0/4 |
+| 另装 5 个同类技能，主技能触发 | 0/16 | **16/16** |
+| 只装主技能，主技能触发 | 16/16 | **16/16** |
+| 新建或整体改版，开场说明先做原型、等确认再开发 | 0/10 | **10/10** |
+| 非设计任务误触发 | 0/8 | **0/8** |
 
-每题每种设置一次，读到主技能正文才算触发。这组小样本只衡量技能选择，不能预测长期触发率或设计质量。[逐题结果与方法](docs/benchmarks.md) · [56 条匿名记录 CSV](docs/trigger-v331.csv)
+**[打开交互报告，逐题对比 AI 的选择](https://yemaoyang.github.io/product-ui-design/trigger-v332/)** · [方法与数据](docs/benchmarks.md) · [80 条记录 CSV](docs/trigger-v332.csv)
+
+同一批 16 道设计题和 4 道非设计题，在两种安装环境中分别开关增强，各跑一次。开场表态和误触发合并两种环境统计。触发按命令输出含主技能正文计算。若还要求整条命令成功，混装为 0/16 → 15/16，单装为 15/16 → 16/16。结果只反映这批中文需求下的技能选择和开场表态，无法预测长期命中率或交付质量。
 
 ## 能做什么
 

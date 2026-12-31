@@ -13,7 +13,9 @@ Install https://github.com/YEMAOYANG/product-ui-design
 
 **Codex** · On eligible first installs, verify, recommend enhanced selection, preview and ask once. For copy-only installs, read [POST_INSTALL.md](skills/product-ui-design/POST_INSTALL.md). With consent, back up the active global file (usually `AGENTS.md`), then append rules. Keep all original text in order.
 
-**[Try three designs](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[Motion Lab](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en)** · [Test results](docs/benchmarks.md)
+**We recommend enabling enhanced selection.** With five other design skills installed, Codex read the main skill on **16/16 design requests with guidance on, up from 0/16 with it off**. No prompt named a skill.
+
+**[Try three designs](https://yemaoyang.github.io/product-ui-design/blind-v31/)** · **[Motion Lab](https://yemaoyang.github.io/product-ui-design/motion-lab/?lang=en)** · **[80-session report](https://yemaoyang.github.io/product-ui-design/trigger-v332/?lang=en)**
 
 [![Three working prototypes side by side. A full-width eyewear configurator, a mobile field journal with an egret illustration and a desktop film review tool with a shot timeline.](docs/showcase/products.jpg)](https://yemaoyang.github.io/product-ui-design/blind-v31/)
 
@@ -55,17 +57,20 @@ Send the one-line request above to an agent with file access on the target compu
 >
 > Apply and verify only after explicit consent and a matching preview. Skip the question on refusal, excluded global edits, existing guidance or uncertainty. No reply means no change.
 
-### v3.3.1 benchmark · 56 natural-language sessions
+### v3.3.2 benchmark · 80 independent sessions
 
-The same Chinese prompts ran in Codex CLI on Windows with the guidance off and on. None named a skill.
+**The guidance helps when several skills fit.** One request asked for a boarding pass to flip over like a paper ticket. With guidance off, Codex read `motion-design`. With it on, Codex read both `product-ui-design` and `motion-design`.
 
-| Setup and task | Off | On |
+| Observed in Codex CLI | Off | On |
 | --- | ---: | ---: |
-| Main skill only, 12 design requests | 12/12 | 12/12 |
-| Five additional design skills, same requests | 1/12 | **12/12** |
-| Main skill only, false triggers on four non-design requests | 0/4 | 0/4 |
+| Main skill read with five other design skills installed | 0/16 | **16/16** |
+| Main skill read when installed alone | 16/16 | **16/16** |
+| New builds and redesigns where Codex said it would show a prototype and wait for approval | 0/10 | **10/10** |
+| False triggers on non-design tasks | 0/8 | **0/8** |
 
-One run per prompt per condition. Only a successful read of the main skill body counted. The sample measures skill selection and cannot predict long-term rates or design quality. [Method and results by prompt](docs/benchmarks.md) · [56 anonymized records in CSV](docs/trigger-v331.csv)
+**[Explore the side-by-side results](https://yemaoyang.github.io/product-ui-design/trigger-v332/?lang=en)** · [Method and data](docs/benchmarks.md) · [All 80 records in CSV](docs/trigger-v332.csv)
+
+Each of 16 design prompts and four controls ran once per setup and setting. The last two rows pool both setups. We counted a read when the command output contained the main skill body. Requiring the entire command to exit successfully gives 0/16 → 15/16 in the mixed setup and 15/16 → 16/16 with the main skill alone. This sample measures selection and opening statements on Chinese prompts. It cannot predict long-term rates or design quality.
 
 ## What you can ask for
 

@@ -14,7 +14,9 @@ A standard install registers one skill with 30 internal guides. Existing standal
 
 ### Can Codex select it with the optional instructions off?
 
-Yes. Selection depends on the host, the task and the available skills. Start a fresh session with “Rework the order page to prevent accidental refunds.” Mention the skill explicitly to request it. If you have several design or motion skills, we recommend enabling the guidance to help Codex favor this skill across projects. [See the 56 sessions](benchmarks.md)
+Yes. Start a fresh session with “Rework the order page to prevent accidental refunds.” You can also ask for `product-ui-design` by name. We recommend enabling the guidance if you have several design or motion skills.
+
+In [80 Codex CLI sessions with v3.3.2](https://yemaoyang.github.io/product-ui-design/trigger-v332/?lang=en), none of the 16 Chinese design prompts named a skill. With only the main user skill installed, Codex read its body for all 16 prompts with or without the guidance. With five more design skills installed, it did so for 0/16 with the guidance off and 16/16 with it on. We ran each prompt once per setting. Selection can vary with the client, request and available skills. [Results and counting rules](benchmarks.md)
 
 ### Will this overwrite my global AGENTS.md?
 

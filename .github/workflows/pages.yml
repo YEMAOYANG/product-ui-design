@@ -1,10 +1,12 @@
-name: Motion Lab on Pages
+name: Product UI Design on Pages
 
 on:
   push:
     branches: [main]
     paths:
       - 'pages/**'
+      - 'docs/trigger-v332.csv'
+      - 'tests/test_trigger_report.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -27,6 +29,11 @@ jobs:
           test -s pages/index.html
           test -s pages/motion-lab/index.html
           for file in pages/motion-lab/*.js; do node --check "$file"; done
+          test -s pages/trigger-v332/index.html
+          test -s pages/trigger-v332/style.css
+          node --check pages/trigger-v332/report.js
+          node --check pages/trigger-v332/sessions.js
+          python3 -B -m unittest discover -s tests -p test_trigger_report.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: pages
@@ -42,6 +49,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish Motion Lab
+      - name: Publish demos and benchmark report
         id: deployment
         uses: actions/deploy-pages@v4

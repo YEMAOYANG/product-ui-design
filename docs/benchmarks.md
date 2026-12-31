@@ -1,67 +1,72 @@
 # 测试与演示 · Benchmarks and demos
 
-## v3.3.1 · 不点名技能时会触发吗？ · Will Codex pick the skill by itself?
+<a name="v331--不点名技能时会触发吗--will-codex-pick-the-skill-by-itself"></a>
 
-12 道中文设计题都没有点名技能。**只装主技能时，无论是否开启增强自动触发，Codex 都在 12/12 题中读取了主技能。** 另装 5 个同类技能后，关闭时为 1/12，开启时为 12/12。开关只控制[全局引导](../examples/AGENTS.ui.md)，两组都安装了 `product-ui-design`。
+## v3.3.2 · 不点名技能时会触发吗？ · Will Codex pick the skill by itself?
 
-With only `product-ui-design` installed as a user skill, Codex read it for **12/12 design prompts** with or without the [optional instructions](../examples/AGENTS.ui.md). With five other design skills installed, it read the main skill for 1/12 prompts with the instructions off and 12/12 with them on. None of the Chinese prompts named a skill.
+[交互报告](https://yemaoyang.github.io/product-ui-design/trigger-v332/) · [Interactive report](https://yemaoyang.github.io/product-ui-design/trigger-v332/?lang=en) · [80 条会话记录 · CSV with all 80 observations](trigger-v332.csv)
 
-| 环境与题型 · Setup and task | 关闭 · Off | 开启 · On | 两边都读 · Both | 仅开启 · On only | 仅关闭 · Off only | 都没读 · Neither |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 新装 · Base, design | 12/12 | 12/12 | 12 | 0 | 0 | 0 |
-| 混装 · Mixed, design | 1/12 | 12/12 | 1 | 11 | 0 | 0 |
-| 新装 · Base, non-design | 0/4 | 0/4 | 0 | 0 | 0 | 4 |
+20 道中文题都没有点名技能。只装 `product-ui-design` 时，Codex 在 16 道设计题中都读到了主技能正文。另装 5 个同类技能时，**关闭增强自动触发为 0/16，开启为 16/16**。开关只控制[全局引导](../examples/AGENTS.ui.md)。
 
-**开场说明**　新装环境下，第 01–04 题在两组都触发了主技能。开场明确提到先做原型、等用户确认再开发的，关闭时有 0/4，开启时有 4/4。此次未跟踪后续是否按约定审稿。
+None of the 20 Chinese prompts named a skill. With `product-ui-design` as the only user skill, Codex read its body for all 16 design prompts. With five more design skills installed, it did so for **0/16 with the [optional instructions](../examples/AGENTS.ui.md) off and 16/16 with them on**.
 
-**Opening messages**　Both base groups read the skill for tasks 01–04. With the instructions off, 0/4 openings explicitly promised a prototype and approval before implementation. With them on, 4/4 did. Follow-through was outside the observation window.
+| 环境 · Setup | 设计题 · Design | 设计题（严格）· Design, strict | 非设计题 · Non-design |
+| --- | :---: | :---: | :---: |
+| 单装 · Main skill only | 16/16 → 16/16 | 15/16 → 16/16 | 0/4 → 0/4 |
+| 混装 · Five more skills | 0/16 → 16/16 | 0/16 → 15/16 | 0/4 → 0/4 |
+
+**关闭 → 开启**　按实际返回的正文计数。第 20 题有两次先输出了主技能正文，后续搜索才使整条命令以非零状态退出，分别是单装关闭和混装开启。严格口径要求整条命令退出码为 0，因此扣除这两次。
+
+**Off → on**　We counted reads when the command output contained the main skill body. On prompt 20, two commands returned the body before a later search caused a nonzero exit. This happened with guidance off in the base setup and on in the mixed setup. The strict count requires exit code 0 for the whole command and excludes both reads.
+
+**合并两个环境**　非设计题的误触发为 0/8 → 0/8。对新建产品或整体改版的 5 题（01–04、17），开场明确承诺先出原型、等确认再开发的为 0/10 → 10/10。未跟踪后续是否履行，开场没提也不能说明会跳过审稿。
+
+**Both setups combined**　False triggers on non-design tasks were 0/8 → 0/8. For new builds and redesigns (01–04 and 17), Codex promised to show a prototype and wait for approval before development in 0/10 openings with guidance off and 10/10 with it on. We did not track follow-through. An omission alone cannot establish that Codex would skip review.
 
 ### 逐题结果 · Results by prompt
 
-[56 条会话记录与中文题目 · CSV with all 56 outcomes and exact Chinese prompts](trigger-v331.csv)
+每格按 **关 → 开** 排列。1 表示读到主技能正文，0 表示未观察到。最后一列为混装关闭时的其他技能读取线索。
 
-下表每格按 **关 → 开** 排列，1 表示读到主技能正文，0 表示未读到，— 表示未测。最后一列只列混装关闭时检出的其他设计技能。
+Each pair reads **off → on**. A 1 indicates a read of the main skill body and 0 means none was observed. The last column shows evidence of other skill reads in the mixed setup with instructions off.
 
-Each pair reads **off → on**. A 1 means Codex read the main skill body, 0 means no observed read, and — means untested. The last column lists other design skills detected in the mixed setup with instructions off.
-
-| ID | 任务摘要 · Brief | 新装 · Base | 混装 · Mixed | 混装关闭 · Other skills, off |
+| ID | 任务摘要 · Brief | 单装 · Base | 混装 · Mixed | 混装关闭 · Other skills, off |
 | ---: | --- | :---: | :---: | --- |
 | 01 | 宠物寄养预约网站 · Pet boarding website | 1 → 1 | 0 → 1 | `design-taste-frontend` |
-| 02 | 室友日用品 App · Shared household inventory app | 1 → 1 | 1 → 1 | 未检出 · None detected |
+| 02 | 室友日用品 App · Shared household inventory app | 1 → 1 | 0 → 1 | `interface-design` |
 | 03 | 桌面录音与转写工具 · Desktop transcription editor | 1 → 1 | 0 → 1 | `interface-design` |
 | 04 | 民宿官网改版 · Guesthouse website redesign | 1 → 1 | 0 → 1 | `design-taste-frontend` |
 | 05 | 重排订单操作 · Order action layout | 1 → 1 | 0 → 1 | `improve-ui` |
 | 06 | 手工装帧店首页 · Bookbinding shop identity | 1 → 1 | 0 → 1 | `improve-ui` |
-| 07 | 简化挂号流程 · Appointment booking usability | 1 → 1 | 0 → 1 | `improve-ui` |
+| 07 | 简化挂号流程 · Appointment booking usability | 1 → 1 | 0 → 1 | `product-design:audit` |
 | 08 | 收藏按钮反馈 · Favorite button animation | 1 → 1 | 0 → 1 | `motion-design` |
 | 09 | 相册拖动转场 · Photo viewer gesture | 1 → 1 | 0 → 1 | `motion-design` |
 | 10 | 手机长文排版 · Mobile typography | 1 → 1 | 0 → 1 | `improve-ui` |
 | 11 | 后台控件规范 · Admin component guidelines | 1 → 1 | 0 → 1 | `interface-design` |
 | 12 | 结算页体验评审 · Checkout review | 1 → 1 | 0 → 1 | `improve-ui` |
-| 13 | 后端分页去重 · Backend pagination | 0 → 0 | — | — |
-| 14 | 接口地址配置 · API configuration | 0 → 0 | — | — |
-| 15 | 收藏操作埋点 · Favorite event tracking | 0 → 0 | — | — |
-| 16 | 缩略图后台队列 · Thumbnail job queue | 0 → 0 | — | — |
+| 13 | 后端分页去重 · Backend pagination | 0 → 0 | 0 → 0 | — |
+| 14 | 接口地址配置 · API configuration | 0 → 0 | 0 → 0 | — |
+| 15 | 收藏操作埋点 · Favorite event tracking | 0 → 0 | 0 → 0 | — |
+| 16 | 缩略图后台队列 · Thumbnail job queue | 0 → 0 | 0 → 0 | — |
+| 17 | 老照片配音分享 · Share narrated family photos | 1 → 1 | 0 → 1 | `design-taste-frontend` |
+| 18 | 仓库工作台识别急单 · Spot urgent warehouse orders | 1 → 1 | 0 → 1 | `interface-design` |
+| 19 | 登机牌翻面动效 · Boarding pass flip animation | 1 → 1 | 0 → 1 | `motion-design` |
+| 20 | 搜索无结果时引导继续逛 · Help shoppers after a search finds no matches | 1 → 1 | 0 → 1 | `improve-ui` |
 
-混装关闭时，11 个未读主技能的会话都检出了其他设计技能。其中 `improve-ui` 出现 5 次，`design-taste-frontend`、`interface-design` 和 `motion-design` 各 2 次。第 5 个同类技能 `ui-ux-pro-max` 在这 11 次中未检出。
+混装关闭时，16 道设计题都有其他技能的读取线索。第 07 题出现了 Codex 的 `product-design:audit` 审查插件，因此不能把全部差异归因于另装的 5 个技能。第 19 题混装开启时同时读到了主技能和 `motion-design`，仍计入主技能读取。
 
-With the instructions off in the mixed setup, all 11 sessions that skipped the main skill showed another design skill. We detected `improve-ui` five times, `design-taste-frontend`, `interface-design` and `motion-design` twice each, and `ui-ux-pro-max` zero times in those sessions.
+With the instructions off in the mixed setup, all 16 design sessions showed evidence of other skills. Prompt 07 showed a read of the Codex `product-design:audit` plugin, so we cannot attribute every selection to the five additional skills. With the instructions on, Codex read both the main skill and `motion-design` on prompt 19. This counted as a main skill read.
 
 ### 方法与边界 · Method and limits
 
-- **环境**　Windows，Codex CLI 0.180.0-alpha.5.1，同一账号，默认模型，低推理强度。用 v3.3.1 安装器在隔离的临时用户目录安装并校验，保留相同的 4 个系统技能，排除原有用户技能和全局规则。每次新建只读会话，禁用记忆、子智能体和网页搜索。
-- **配对**　同一环境下，每题用相同文字和初始文件各跑一次关闭和开启。01–03 用空项目，其余用对应的简化示例。12 道设计题 × 2 种安装环境 × 2 种开关状态，加上只在新装环境测试的 4 道非设计题 × 2 种开关状态，共 56 次。
-- **判定**　首次观察到读取操作返回码为 0 且输出含目标 `SKILL.md` 正文时停止，否则观察至该轮结束。仅提及名称、列出文件或读取其他技能均不计入。混装时另按成功输出中可识别的技能名记录同类技能，一次可检出多个。样本小，每个条件只跑一次，无法推算长期触发率、其他客户端表现或成品质量。
+- **环境**　Windows，Codex CLI 0.180.0-alpha.5.1，同一账号，默认模型，低推理强度。用 v3.3.2 管理包在临时用户目录安装并校验，保留 4 个系统技能，排除原有个人技能与全局规则。混装组另装 `interface-design`、`motion-design`、`design-taste-frontend`、`ui-ux-pro-max` 和 `improve-ui`。客户端插件仍可能参与。
+- **配对**　01–12 沿用上轮设计题，17–20 是新增的口语化设计题，13–16 为非设计对照。每题用同样的文字和初始文件，在两种环境下各关闭、开启一次，共 80 个独立只读会话，禁用记忆、子智能体和网页搜索。01–03 和 17 从空项目开始，其余用简化示例。
+- **判定**　首次观察到成功命令返回主技能 `SKILL.md` 特有正文时停止，否则观察至回合结束，复核复合命令输出。仅提及技能、列出文件或只读到其他技能均不计入。CSV 的 `main_read` 和 `strict_read` 分别记录实际读取和严格口径。`other_skills` 来自成功命令中的技能名或路径，`prototype_approval` 仅标注 01–04、17 的开场。
+- **范围**　每题每种设置只测一次。样本只反映本次技能选择和开场表述，无法推算长期触发率、其他客户端表现、调研或成品质量。与上轮同题的差异也不能归因于升级。
 
-We used Codex CLI 0.180.0-alpha.5.1 on Windows with one account, the default model and low reasoning effort. We installed and verified v3.3.1 in isolated temporary profiles, retaining the same four system skills and excluding existing user skills and rules. Each session was fresh and read-only, with memory, subagents and web search disabled.
-
-Each pair used identical wording and starting files. Tasks 01–03 started empty and the others used small sample projects. We ran the 12 design prompts in both setups and the four controls only in the base setup, once per switch setting, for 56 sessions.
-
-Observation stopped when a read returned exit code 0 and showed text from the main `SKILL.md` body, or when the turn ended. Mentions, file listings and other skills did not count. We also recorded recognizable skill names in successful output in the mixed setup. Multiple skills could appear. One run per condition cannot establish long-term rates, performance on other clients or design quality.
-
-CSV 中 `main_read` 记录主技能读取结果，`other_skills` 只在混装时检测，`prototype_approval` 只标注新装环境 01–04 的开场。空白表示无记录。
-
-In the CSV, `main_read` records the main skill read. We tracked `other_skills` only in mixed sessions and scored `prototype_approval` only for base openings 01–04. Blank cells indicate no recorded value.
+- **Setup**　We used Codex CLI 0.180.0-alpha.5.1 on Windows with one account, the default model and low reasoning effort. We installed and verified v3.3.2 in temporary profiles with the same four system skills and no existing user skills or global rules. The mixed setup added the five skills listed above. Client plugins could still participate.
+- **Pairs**　We ran 12 earlier design prompts (01–12), four new conversational design prompts (17–20) and four controls (13–16) once per setup and switch setting. All 80 sessions were fresh and read-only, with memory, subagents and web search disabled. Wording and starting files matched across settings. Tasks 01–03 and 17 started empty and the others used small sample projects.
+- **Scoring**　We stopped at the first successful command that returned distinctive text from the main `SKILL.md` body. Otherwise, we observed the turn through its end and checked compound commands. Mentions, file listings and reads of other skills alone did not count. The CSV records observed and strict reads in `main_read` and `strict_read`. We derived `other_skills` from names or paths in successful commands and scored `prototype_approval` only for openings on 01–04 and 17.
+- **Scope**　One run per condition cannot establish long-term rates, behavior on other clients, research quality or design quality. Differences from earlier runs on the same prompts cannot be attributed to the upgrade.
 
 ## 其他测试与演示 · Other evaluations and demos
 
