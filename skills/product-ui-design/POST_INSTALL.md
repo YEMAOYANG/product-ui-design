@@ -8,8 +8,8 @@ For the installing agent only, after a verified new installation. Skip on design
 
 1. 核对本次确实新建了目标技能。对照隐藏收据 `.product-ui-design.json` 的版本、文件清单和摘要，确认 1 个入口和 30 份指南。只报告实际核验结果。
    Confirm that this operation created the skill. Check the hidden receipt's version, file list and hashes, one entry and 30 guides. Report only verified results.
-2. 仅限 Codex。检查 `CODEX_HOME`（默认 `~/.codex`）中的非空 `AGENTS.override.md`，否则检查 `AGENTS.md`。非 Codex、已有相关引用或托管段、明确拒绝、不允许全局修改、禁用、链接、冲突、核验失败或无法确认时，保留原状，不问也不写。已由管理器处理的同一次安装不重复提问。
-   Codex only. Prefer a nonempty `AGENTS.override.md` in `CODEX_HOME` (default `~/.codex`), otherwise use `AGENTS.md`. Skip the offer and leave files alone for other clients, existing references or managed blocks, refusal, excluded global edits, disabled skills, links, conflicts, failed or uncertain checks. Never repeat a manager offer.
+2. 仅限 Codex。用户明确拒绝、不希望被问或要求不改全局设置时，只报告安装结果，跳过推荐和提问。否则检查 `CODEX_HOME`（默认 `~/.codex`）中的非空 `AGENTS.override.md`，没有生效的覆盖文件时检查 `AGENTS.md`。已有相关引用或托管段、禁用、链接、冲突、核验失败或无法确认时，保留原状，不问也不写。已由管理器处理的同一次安装不重复提问。
+   Codex only. If the user declines, requests no questions or rules out global edits, report the install result without recommending or asking. Otherwise prefer a nonempty `AGENTS.override.md` in `CODEX_HOME` (default `~/.codex`), falling back to `AGENTS.md`. Skip the offer and leave files alone for existing references or managed blocks, disabled skills, links, conflicts, failed or uncertain checks. Never repeat a manager offer.
 3. 符合条件时，在对话里说明理由，展示实际路径、追加或新建方式及下方原文。只展示拟新增的内容。用用户的语言在末尾直接问一次。
    When eligible, explain the benefit in chat. Show the actual path, whether the file will be created or appended to, and only the proposed text below. End with one direct question in the user's language.
 

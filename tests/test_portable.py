@@ -54,7 +54,8 @@ class PortableTests(unittest.TestCase):
         handoff = (target / "POST_INSTALL.md").read_text(encoding="utf-8")
         block = manager.RULE_BLOCK.read_text(encoding="utf-8").strip()
         self.assertEqual(handoff.split("```markdown\n")[1].split("\n```")[0], block)
-        for text in ("建议开启增强自动触发", "开启（推荐）", "暂不开启", "explicit consent", "Not now"):
+        for text in ("建议开启增强自动触发", "开启（推荐）", "暂不开启", "不希望被问",
+                     "explicit consent", "Not now", "requests no questions"):
             self.assertIn(text, handoff)
         self.assertNotIn("enhanced-trigger=ask", host.cli("verify"))
         preview = host.cli("install", "--with-rules", "--dry-run")
