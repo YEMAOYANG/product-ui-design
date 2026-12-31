@@ -24,6 +24,9 @@ import os, runpy, sys
 def guard(event, args):
     if event == "builtins.input":
         raise RuntimeError("A non-interactive installer cannot ask via stdin")
+    if (event == "open" and os.environ.get("RULE_FILE_ONLY") and isinstance(args[0], str)
+            and os.path.dirname(args[0]) == os.environ["CODEX_HOME"] and args[2] & os.O_CREAT):
+        raise PermissionError("Only the existing rule file is writable")
     if event in ("socket.connect", "socket.getaddrinfo", "urllib.Request"):
         raise RuntimeError("Unexpected network operation in manager test")
     if event == "os.rename" and args[1] == os.environ.get("FAIL_ON_RENAME"):
@@ -334,6 +337,32 @@ class ManagerTests(unittest.TestCase):
         self.assert_blocked(("install", "--with-rules"))
         self.assertEqual(original.read_bytes(), b"Keep this linked file")
         self.assertTrue(self.rules.samefile(original))
+
+    def test_file_only_permission_can_undo_an_exact_append(self):
+        original = "保留我的规则\r\n第二行".encode()
+        self.rules.write_bytes(original)
+        self.env["RULE_FILE_ONLY"] = "1"
+        self.cli("install", "--with-rules", "--verify")
+        self.assertTrue(self.rules.read_bytes().startswith(original))
+        inode = self.rules.stat().st_ino
+        self.cli("disable-rules", "--verify")
+        self.assertEqual(self.rules.read_bytes(), original)
+        self.assertEqual(self.rules.stat().st_ino, inode)
+        self.assert_installed(self.targets["codex"])
+
+    def test_file_only_permission_preserves_edits_after_managed_section(self):
+        self.rules.write_bytes(b"Personal")
+        self.cli("install", "--with-rules", "--verify")
+        with self.rules.open("ab") as stream:
+            stream.write(b"Later text")
+        before = self.rules.read_bytes()
+        target = self.targets["codex"]
+        installed = files(target)
+        self.env["RULE_FILE_ONLY"] = "1"
+        self.assertIn("requires write access", self.cli("disable-rules", "--verify", success=False))
+        self.assertEqual(self.rules.read_bytes(), before)
+        self.assertEqual(files(target), installed)
+        self.cli("verify", "--with-rules")
 
     def test_disabling_never_leaves_a_partial_update_on_failure(self):
         self.rules.write_bytes(b"Original preferences")

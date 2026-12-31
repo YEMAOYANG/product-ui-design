@@ -170,16 +170,29 @@ def write_rules(edit, backup):
                     stream.truncate(len(prefix))
                 raise
         return
-    # Disabling or uninstalling can remove a managed block from the middle.
-    temp = tempfile.NamedTemporaryFile(dir=file.parent, delete=False)
+    # Windows may report a directory as writable but allow only AGENTS.md.
+    # A single exclusive create avoids tempfile's lengthy retry on denial.
+    path = file.parent / (".p" + secrets.token_hex(8) + ".tmp")
+    try:
+        temp = open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
+    except PermissionError:
+        # Only an exact suffix can be undone safely without a sibling file.
+        if not old.startswith(new):
+            raise PermissionError(f"Removing a section before later edits requires write access to {file.parent}")
+        with file.open("r+b", buffering=0) as stream:
+            if stream.read() != old or os.fstat(stream.fileno()).st_nlink != 1:
+                raise ValueError(f"Concurrent modification: {file}")
+            stream.truncate(len(new))
+        return
     try:
         with temp:
             temp.write(new)
-        if old is not None:
-            shutil.copymode(file, temp.name)
-        os.replace(temp.name, file)
+        shutil.copymode(file, path)
+        if file.read_bytes() != old or file.stat().st_nlink != 1:
+            raise ValueError(f"Concurrent modification: {file}")
+        os.replace(path, file)
     finally:
-        Path(temp.name).unlink(missing_ok=True)
+        path.unlink(missing_ok=True)
 
 
 def skill_name(directory):
